@@ -2,12 +2,14 @@
 % arara: lualatex: {shell: no, synctex: no, interaction: batchmode}
 % arara: lualatex: {shell: no, synctex: no, interaction: batchmode} if found('log', '(undefined references|Please rerun|Rerun to get)')
 
-\documentclass[french,11pt,a4paper]{article}
+\documentclass[french,10pt,a4paper]{article}
 %\usepackage[utf8]{inputenc}
 %\usepackage[T1]{fontenc}
 %\usepackage{amssymb}
 \usepackage{amssymb}
 \usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{Fira Sans}
 \setmonofont[Scale=MatchLowercase]{Inconsolatazi4}
 \usepackage[normalulem]{CreationBoites}
 \usepackage{xstring}
@@ -1041,6 +1043,76 @@ Le trousseau de clés pour les boîtes \textit{classiques} est \MontreCode{[Boit
 
 \pagebreak
 
+\section{Quelques éléments de personnalisation}
+
+\subsection{Idée générale}
+
+L'idée générale est en fait, grâce à l'argument optionnel entre \MontreCode{<...>}, de permettre à l'utilisation de rajouter du code \texttt{tcbox} pour sa ou ses boîtes.
+
+Tout style du type \MontreCode{\textbackslash tcbset\{...\}} pourra être ainsi défini et  utilisé !
+
+\subsection{Affichage d'un petit logo en bas à droite (v1)}
+
+Il est possible, via le \textsf{style} \MontreCode{cblogocoin={...}}, d'afficher un petit logo en bas à droite de la boîte, en mode \textsf{finish}, et dans ce cas ce style est à donner dans l'argument obligatoire entre \MontreCode{<...>}.
+
+\begin{demohigh}[language=latex/latex2,style/main=cyan!10,style/code=cyan!10]
+\begin{abprop}[Pluriel]<cblogocoin={\faLightbulb}>
+On essaye avec les couleurs stockées, comme celle de \textcolor{cbcoulbord}{la bordure}.
+
+Avec le petit logo en bas à droite !
+\end{abprop}
+\end{demohigh}
+
+\subsection{Affichage d'un logo (v2)}
+
+Le \textsf{style} \MontreCode{cbrajouterlogo={...}} (ou son alias \MontreCode{tcbrajouterlogo={...}}) permet d'afficher un logo, une icône, un emoji ou une image à l'intérieur de la boîte, en mode \textsf{finish}, avec un choix de position, d'opacité et de rotation. Il est compatible avec tous les styles \og Alt \fg{} (\MontreCode{cp}, \MontreCode{ab}, \MontreCode{ha}, \MontreCode{tx}, \MontreCode{dc}).
+
+Ce style peut être donné dans l'argument optionnel de l'environnement, entre \MontreCode{<...>}, pour une boîte en particulier.
+
+\smallskip
+
+Les clés disponibles (toutes optionnelles) sont les suivantes :
+
+\begin{itemize}
+  \item \MontreCode{logo} : contenu affiché (icône, texte, \MontreCode{\textbackslash includegraphics}, etc.), vide par défaut ;
+  \item \MontreCode{pos} : ancre de l'intérieur de la boîte servant de repère (\MontreCode{south east}, \MontreCode{north west}, etc.), \MontreCode{south east} par défaut ;
+  \item \MontreCode{ancre} : ancrage du logo lui-même, \MontreCode{center} par défaut ;
+  \item \MontreCode{dx} et \MontreCode{dy} : décalages horizontal et vertical par rapport à \MontreCode{pos}, \MontreCode{-1.5em} et \MontreCode{1.5em} par défaut ;
+  \item \MontreCode{opacite} : opacité du logo, \MontreCode{0.625} par défaut ;
+  \item \MontreCode{rotation} : angle de rotation (en degrés), \MontreCode{-20} par défaut ;
+  \item \MontreCode{echelle} : facteur d'échelle, \MontreCode{1} par défaut.
+\end{itemize}
+
+\begin{demohigh}[language=latex/latex2,style/main=cyan!10,style/code=cyan!10]
+\begin{abprop}[Pluriel]<cbrajouterlogo={logo={\color{cbcoulbord}{\faLightbulb}}}>
+On essaye avec les couleurs stockées, comme celle de \textcolor{cbcoulbord}{la bordure}.
+
+Avec le petit logo en bas à droite !
+\end{abprop}
+\end{demohigh}
+
+\pagebreak
+
+Il est possible de modifier la position, l'opacité ou la rotation :
+
+\begin{demohigh}[language=latex/latex2,style/main=cyan!10,style/code=cyan!10]
+\begin{abprop}[Pluriel]<cbrajouterlogo={logo=\faLightbulb,pos=north east,dx=-2em,dy=-0.75em,rotation=0,opacite=0.4,echelle=1.5}>
+Avec le logo en haut à droite, sans rotation, plus grand et plus discret !
+
+\lipsum[1][1-4]
+\end{abprop}
+\end{demohigh}
+
+Quelques remarques :
+
+\begin{itemize}
+  \item Si la valeur de \MontreCode{logo} contient une virgule (par exemple \MontreCode{\textbackslash includegraphics[width=1cm,height=1cm]{...}}), il faut l'entourer d'accolades : \MontreCode{logo={...}}.
+  \item Il n'y a qu'un seul \textsf{finish} par boîte : si plusieurs styles de ce type sont donnés, le dernier remplace les précédents.
+  \item Le style \MontreCode{cblogocoin} (v1) et les clés \MontreCode{Logo}, \MontreCode{Emoji} et \MontreCode{Icone} de \MontreCode{\textbackslash CreationBoite} restent disponibles, et ne concernent que la première génération de boîtes.
+\end{itemize}
+
+\pagebreak
+
 \section{Galerie}
 
 \setKVdefault[cpaltboites]{SouligneLabel=false} %souligné par défaut
@@ -1315,6 +1387,10 @@ s'appliquent à tous les environnements créés via \MontreCode{\textbackslash C
 \pagebreak
 
 \section{Historique}
+
+\verb|v0.21a|~:~~~~macro/style \textit{interne} pour un 'logo' (v2)
+
+\verb|v0.20f|~:~~~~macro/style \textit{interne} pour un 'logocoin'
 
 \verb|v0.20e|~:~~~~correction d'un oubli avec les arguments optionnels des boîtes créées
 

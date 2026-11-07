@@ -3,13 +3,15 @@
 
 \NeedsTeXFormat{LaTeX2e}
 
-\ProvidesPackage{CreationBoites}[2026/08/21 0.20e Macros pour creer des boites tcbox simples, avec personnalisation(s)]
+\ProvidesPackage{CreationBoites}[2026/11/07 0.21a Macros pour creer des boites tcbox simples, avec personnalisation(s)]
 
 %====VARIABLES
-\def\cbpackagedate{2026/08/21}
-\def\cbpackageversion{0.20e}
+\def\cbpackagedate{2026/11/07}
+\def\cbpackageversion{0.21a}
 
 %====HISTORIQUE
+% v 0.21a  Ajout d'une autre macro générique pour un logo avec paramètres
+% v 0.20f  Ajout d'une macro générique pour un logo coin BasDroit
 % v 0.20e  Bugfix mineurs sur les arguments optionnels
 % v 0.20d  Boîte alternative exo 'expérimental'
 % v 0.20c  Possibilité d'utiliser un compteur personnalisé pour les boîtes
@@ -885,7 +887,7 @@
       [%
       altaltbaseboite={#1},%
       #7,##2,%
-      title={\cbgenabtitre{#1}{#2}{#3}{#4}{#5}{#6}},
+      title={\cbgenabtitre{white}{#2}{#3}{#4}{#5}{#6}},
       ]
   }%
   {%
@@ -1118,6 +1120,49 @@
     }%
     {}%
 }
+
+%====MACRO COIN LOGO
+\tikzset{cblogocoinparam/.style={opacity=0.625,rotate=-20,inner sep=0pt}}
+
+\tcbset{%donc utilisable via <cblogocoin={...}>
+  cblogocoin/.style args={#1}{%
+    finish={%
+      \begin{tcbclipinterior}%
+        \node[cblogocoinparam] at ([xshift=-1.5em,yshift=1.5em]interior.south east) {#1};
+      \end{tcbclipinterior}%
+    }%
+  }%
+}
+
+%====MACRO LOGO (finish) : cbrajouterlogo={clés}
+\pgfkeys{
+  /cblogo/.is family,
+  /cblogo,
+  logo/.store in=\cblogocontenu,   % contenu du node (image, icône, emoji...)
+  pos/.store in=\cblogopos,        % ancre de l'interior : south east, north west...
+  ancre/.store in=\cblogoancre,    % ancrage du node lui-même
+  dx/.store in=\cblogodx,          % décalage horizontal
+  dy/.store in=\cblogody,          % décalage vertical
+  opacite/.store in=\cblogoopacite,
+  rotation/.store in=\cblogorotation,
+  echelle/.store in=\cblogoechelle,
+}
+
+\newcommand\cbintlogodessine[1]{%
+  \pgfkeys{/cblogo/.cd,%valeurs par défaut, puis clés utilisateur
+    logo={},pos=south east,ancre=center,%
+    dx=-1.5em,dy=1.5em,%
+    opacite=0.625,rotation=-20,echelle=1,%
+    #1}%
+  \begin{tcbclipinterior}%
+    \node[anchor=\cblogoancre,opacity=\cblogoopacite,rotate=\cblogorotation,%
+          scale=\cblogoechelle,inner sep=0pt]
+      at ([xshift=\cblogodx,yshift=\cblogody]interior.\cblogopos) {\cblogocontenu};%
+  \end{tcbclipinterior}%
+}
+
+\tcbset{cbrajouterlogo/.style args={#1}{finish={\cbintlogodessine{#1}}}}
+\tcbset{tcbrajouterlogo/.style args={#1}{cbrajouterlogo={#1}}}
 
 %====STYLE 'BOITE' EXERCICES
 \def\cbhlbstrut{(qÉ/B)}%pour avoir toujours une hauteur homogène
