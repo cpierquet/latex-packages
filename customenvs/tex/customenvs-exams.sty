@@ -2,9 +2,10 @@
 % licence.........: Released under the LaTeX Project Public License v1.3c or later, see http://www.latex-project.org/lppl.txt
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{customenvs-exams}[2026/09/28 0.1.7 customenvs for exam documents]
+\ProvidesPackage{customenvs-exams}[2026/11/06 0.1.8 customenvs for exam documents]
 
 %====HISTORY
+%v0.1.8  Enhancements with BlocExo (optional argument)
 %v0.1.7  Enhancements with BlocExo (GenMacro)
 %v0.1.6  Bugfix with QCM (swap key with 1 column)
 %v0.1.5  Enhancements with BlocExo (bulle 'bordures')
@@ -626,7 +627,7 @@
 \setlength\tcboxcalloutbarleftmargin{0.5cm}
 \setlength\tcboxcalloutbarbarwidth{0.3mm}
 
-\NewDocumentEnvironment{BlocExo}{ O{} m }%
+\NewDocumentEnvironment{BlocExo}{ O{} m D<>{} }%
 {%
   \useKVdefault[StyleLocalBlocExo]%
   \setKV[StyleLocalBlocExo]{#1}%
@@ -789,7 +790,7 @@
   }%
   \IfStrEq{\EnvtExoAltBordures}{simple}%
     {%
-      \noindent\tcolorbox[monstyleblocexo,monstyleblocexobreakable,monstylebloexobordures,notitle]
+      \noindent\tcolorbox[monstyleblocexo,monstyleblocexobreakable,monstylebloexobordures,notitle,#3]
       {\tmpstyleblocexo\EnvtExoAltCpltTitre%
         \IfStrEq{\EnvtExoAltEtoiles}{}{}%les étoiles au début...
         {%
@@ -807,7 +808,7 @@
       }%
     }%
     {%
-      \noindent\tcolorbox[monstyleblocexo,monstyleblocexotitre,monstyleblocexobreakable,monstylebloexobordures]
+      \noindent\tcolorbox[monstyleblocexo,monstyleblocexotitre,monstyleblocexobreakable,monstylebloexobordures,#3]
     }%
 }%
 {%
@@ -819,7 +820,7 @@
     \color{#1}~~%
     {\blocexolabelpersopolice%
       \textperiodcentered\textperiodcentered\textperiodcentered~%
-      #2~
+      #2~%
       \textperiodcentered\textperiodcentered\textperiodcentered%
       \,%
     }%
@@ -831,8 +832,8 @@
   }%
 }
 \NewDocumentCommand\GenereBlocExo{ m m m }{%
-  \NewDocumentEnvironment{#1}{ O{} m }%
-    {\begin{BlocExo}[##1,ComplementTitre={#2}]{#3}}%
+  \NewDocumentEnvironment{#1}{ O{} m D<>{} }%
+    {\begin{BlocExo}[##1,ComplementTitre={#2}]{#3}<##3>}%
     {\end{BlocExo}}%
 }
 
