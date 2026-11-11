@@ -3,6 +3,66 @@
 % Released under the LaTeX Project Public License v1.3c or later, see http://www.latex-project.org/lppl.txt
 % macros [int] de tkz-grapheur-fr
 
+%====macro spour branche [Auto]
+\newif\iftkzgrphcalx
+\IfFileExists{calx.sty}{\tkzgrphcalxtrue}{\tkzgrphcalxfalse}
+
+\iftkzgrphcalx
+  \newcommand\tkzGrph@ifSingular[3]{%
+    \xintifNonFinitefloatexpr{#1}{#2}{#3}%
+  }%
+\else
+  \newcommand\tkzGrph@ifSingular[3]{#3}%
+\fi
+
+\def\tkzGrph@flushbranch{%
+  \ifx\tkzGrph@curbranch\@empty\else
+    \xdef\tkzGrph@allplots{%
+      \tkzGrph@allplots
+      plot[pflplotstyle] coordinates {\tkzGrph@curbranch}%
+    }%
+    \gdef\tkzGrph@curbranch{}%
+  \fi
+  % réinitialise "pas de point précédent"
+  \global\let\tkzGrph@prevy\relax
+}
+
+\def\tkzGrph@splitbranches(#1,#2) #3\tkzGrph@STOP{%
+  \tkzGrph@ifSingular{#2}%
+    {%--- y non-fini : couper la branche ---
+      \tkzGrph@flushbranch
+    }%
+    {%--- y fini : tester le saut asymptotique ---
+      \ifx\tkzGrph@prevy\relax\else
+        % Si le point précédent est à l'opposé de la fenêtre → asymptote
+        \xintifboolexpr{%
+          ((#2)>(\pflMaxoffsetV)-0.01 && (\tkzGrph@prevy)<(\pflMinoffsetV)+0.01)
+          ||
+          ((#2)<(\pflMinoffsetV)+0.01 && (\tkzGrph@prevy)>(\pflMaxoffsetV)-0.01)%
+        }{\tkzGrph@flushbranch}{}%
+      \fi
+      % accumuler le point courant
+      \xdef\tkzGrph@prevy{#2}%
+      \xdef\tkzGrph@curbranch{\tkzGrph@curbranch(#1,#2)}%
+    }%
+  % récursion sur le reste
+  \def\tkzGrph@rest{#3}%
+  \ifx\tkzGrph@rest\@empty\else
+    \expandafter\tkzGrph@splitbranches\tkzGrph@rest\tkzGrph@STOP
+  \fi
+}
+
+\def\tkzGrph@buildallplots#1{%
+  \gdef\tkzGrph@allplots{}%        accumulateur de branches finies
+  \gdef\tkzGrph@curbranch{}%       branche en cours de construction
+  \global\let\tkzGrph@prevy\relax% aucun point précédent
+  \def\tkzGrph@rest{#1}%
+  \ifx\tkzGrph@rest\@empty\else
+    \tkzGrph@splitbranches#1\tkzGrph@STOP
+  \fi
+  \tkzGrph@flushbranch% vide la dernière branche
+}
+
 %====PATCH SIMPLEKV
 % synchronisation booléen FR↔EN (défaut false côté FR)
 \newcommand\tkzgrphSetKVboolFalse[3][]{%

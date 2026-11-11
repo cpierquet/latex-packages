@@ -826,7 +826,8 @@
   Coeffs=\def\pflsplinecoeffs{#1},coeffs=\def\pflsplinecoeffs{#1},%
   ValeursInterdites=\def\pflstvalinter{#1},forbiddenvalues=\def\pflstvalinter{#1},%
   DeltaVI=\def\pfldeltavi{#1},deltafv=\def\pfldeltavi{#1},%
-  Type=\def\pfltypespline{#1},type=\def\pfltypespline{#1}%pas sûr que ce soit utile... to be checked
+  Type=\def\pfltypespline{#1},type=\def\pfltypespline{#1},%
+  TypeTrace=\tikzset{pflplotstyle/.style={#1}},tracetype=\tikzset{pflplotstyle/.style={#1}}%
 }
 \setKVdefault[GraphiqueTikzStatsCourbe]{%
   Couleur=black,color=black,%
@@ -841,7 +842,9 @@
   Coeffs=3,coeffs=3,%
   ValeursInterdites={},forbiddenvalues={},%
   DeltaVI={auto},deltafv={auto},%
-  Type={},type={}%
+  Type={},type={},%
+  Auto=false,auto=false,%
+  TypeTrace=smooth,tracetype=smooth%
 }
 
 \NewDocumentCommand\tkzGrphDefineCurve{ O{} D<>{f} m }{%
@@ -850,6 +853,7 @@
   \setKV[GraphiqueTikzStatsCourbe]{#1}%
   % sync KV
   \tkzgrphSetKVboolFalse[GraphiqueTikzStatsCourbe]{trace}{Trace}%
+  \tkzgrphSetKVboolFalse[GraphiqueTikzStatsCourbe]{auto}{Auto}%
   % définition de la vraie fonction
   \xintdeffloatfunc #2(x) := #3 ;%
   % définition de la fonction normalisée :
@@ -869,68 +873,101 @@
     {\xdef\pflststep{\xintfloateval{(\pflststfinn-\pflststdebutn)/100}}}%
     {\xdef\pflststep{\xintfloateval{\pflststepcurve/\pflstampx*\pflstlargeur}}}%
   % tracé avec clip dans la fenêtre normalisée
-  %bifurcation BI/noVI
-  \IfStrEq{\pflstvalinter}{}%
-    {%
+  \xdef\pflststyfinn{\xintfloateval{(\pflstymax-\pflstymin)/\pflstampy*\pflsthauteur}}
+  \xdef\pfloffsetV{\xintfloateval{(\pflststyfinn)/10}}%
+  \xdef\pflMinoffsetV{\xintfloateval{(0)-(\pfloffsetV)}}%
+  \xdef\pflMaxoffsetV{\xintfloateval{(\pflststyfinn)+(\pfloffsetV)}}%
+  \ifboolKV[GraphiqueTikzStatsCourbe]{Auto}%
+    {%branche Auto : détection automatique des singularités via calx
+      % bornes de CLAMP au dessin (larges, pour le mode Auto)
+      \xdef\pflMinclampV{\xintfloateval{(\pflststyfinn)*(-10)}}%
+      \xdef\pflMaxclampV{\xintfloateval{(\pflststyfinn)*11}}%
+      %pas forcé pour les asymptotes
+      \xdef\pflststep{\xintfloateval{(\pflststfinn-\pflststdebutn)/250}}%test pour les branches infinies
+      \edef\tkzGrph@coordlist{%
+        \xintthecoords\xintfloatexpr
+          seq(
+            (t, if(#2norm(t)>\pflMaxclampV 'or' #2norm(t)<\pflMinclampV,0/0,#2norm(t))),
+            t=\pflststdebutn..[\pflststep]..\pflststfinn,\pflststfinn)
+          %seq((t,min(max(#2norm(t),\pflMinoffsetV),\pflMaxoffsetV)),
+          %    t=\pflststdebutn..[\pflststep]..\pflststfinn,\pflststfinn)
+        \relax\space}%
+      \expandafter\tkzGrph@buildallplots\expandafter{\tkzGrph@coordlist}%
       \begin{scope}%
         \clip (0,0) rectangle (\pflstlargeur,\pflsthauteur) ;%
         \ifboolKV[GraphiqueTikzStatsCourbe]{Trace}%
           {%
-            \path[draw,pflcourbe,color=\pflstcoulcurve,\pflststylecurve,name path global=\pflstnamecurve,spath/save global=\pflstnamecurve]
-              plot[smooth] coordinates {%
-                \xintthecoords\xintfloatexpr
-                  seq((t,#2norm(t)),
-                      t=\pflststdebutn..[\pflststep]..\pflststfinn,\pflststfinn)
-                \relax} ;%
+            \path[draw,pflcourbe,color=\pflstcoulcurve,\pflststylecurve,%
+                  name path global=\pflstnamecurve,spath/save global=\pflstnamecurve]
+              \tkzGrph@allplots ;%
           }%
           {%
-            \path[draw=none,pflcourbe,color=\pflstcoulcurve,\pflststylecurve,name path global=\pflstnamecurve,spath/save global=\pflstnamecurve]
-              plot[smooth] coordinates {%
-                \xintthecoords\xintfloatexpr
-                  seq((t,#2norm(t)),
-                      t=\pflststdebutn..[\pflststep]..\pflststfinn,\pflststfinn)
-                \relax} ;%
+            \path[draw=none,pflcourbe,color=\pflstcoulcurve,\pflststylecurve,%
+                  name path global=\pflstnamecurve,spath/save global=\pflstnamecurve]
+              \tkzGrph@allplots ;%
           }%
       \end{scope}%
     }%
-    {%
-      \xdef\pflststyfinn{\xintfloateval{(\pflstymax-\pflstymin)/\pflstampy*\pflsthauteur}}
-      \xdef\pfloffsetV{\xintfloateval{(\pflststyfinn)/20}}%
-      \xdef\pflMinoffsetV{\xintfloateval{(0)-(\pfloffsetV)}}%
-      \xdef\pflMaxoffsetV{\xintfloateval{(\pflststyfinn)+(\pfloffsetV)}}%
-      \IfStrEq{\pfldeltavi}{auto}%
-       {%
-         \xdef\pfldeltavi{\xintfloateval{((\pflststfinn)-(\pflststdebutn))/250}}%
-       }%
-       {}%
-      \xdef\pflststep{\xintfloateval{(\pflststfinn-\pflststdebutn)/250}}%
-      %génération des branches, si VI
-      \xdef\pfllistebornes{\pflststdebutn}%
-      \foreach \i in \pflstvalinter {%
-        \xdef\pfllistebornes{\pfllistebornes,\xintfloateval{(\i-\pflstxmin)/\pflstampx*\pflstlargeur-(\pfldeltavi)},\xintfloateval{(\i-\pflstxmin)/\pflstampx*\pflstlargeur+(\pfldeltavi)}}%
+    {%version initiale manuelle
+      %bifurcation BI/noVI
+      \IfStrEq{\pflstvalinter}{}%
+      {%
+        \begin{scope}%
+          \clip (0,0) rectangle (\pflstlargeur,\pflsthauteur) ;%
+          \ifboolKV[GraphiqueTikzStatsCourbe]{Trace}%
+          {%
+            \path[draw,pflcourbe,color=\pflstcoulcurve,\pflststylecurve,name path global=\pflstnamecurve,spath/save global=\pflstnamecurve]
+            plot[pflplotstyle] coordinates {%
+              \xintthecoords\xintfloatexpr
+              seq((t,min(max(#2norm(t),\pflMinoffsetV),\pflMaxoffsetV)),
+              t=\pflststdebutn..[\pflststep]..\pflststfinn,\pflststfinn)
+              \relax} ;%
+          }%
+          {%
+            \path[draw=none,pflcourbe,color=\pflstcoulcurve,\pflststylecurve,name path global=\pflstnamecurve,spath/save global=\pflstnamecurve]
+            plot[pflplotstyle] coordinates {%
+              \xintthecoords\xintfloatexpr
+              seq((t,min(max(#2norm(t),\pflMinoffsetV),\pflMaxoffsetV)),
+              t=\pflststdebutn..[\pflststep]..\pflststfinn,\pflststfinn)
+              \relax} ;%
+          }%
+        \end{scope}%
       }%
-      \xdef\pfllistebornes{\pfllistebornes,\pflststfinn}%
-      \setsepchar{,}%
-      \readlist*\tkzintlistebornes{\pfllistebornes}%
-      \xdef\tkzgrphnbbranches{\fpeval{\tkzintlisteborneslen/2}}%
-      \begin{scope}%
-        \clip (0,0) rectangle (\pflstlargeur,\pflsthauteur) ;%
-        \ifboolKV[GraphiqueTikzStatsCourbe]{Trace}%
+      {%
+        \IfStrEq{\pfldeltavi}{auto}%
+        {%
+          \xdef\pfldeltavi{\xintfloateval{((\pflststfinn)-(\pflststdebutn))/250}}%
+        }%
+        {}%
+        \xdef\pflststep{\xintfloateval{(\pflststfinn-\pflststdebutn)/250}}%
+        %génération des branches, si VI
+        \xdef\pfllistebornes{\pflststdebutn}%
+        \foreach \i in \pflstvalinter {%
+          \xdef\pfllistebornes{\pfllistebornes,\xintfloateval{(\i-\pflstxmin)/\pflstampx*\pflstlargeur-(\pfldeltavi)},\xintfloateval{(\i-\pflstxmin)/\pflstampx*\pflstlargeur+(\pfldeltavi)}}%
+        }%
+        \xdef\pfllistebornes{\pfllistebornes,\pflststfinn}%
+        \setsepchar{,}%
+        \readlist*\tkzintlistebornes{\pfllistebornes}%
+        \xdef\tkzgrphnbbranches{\fpeval{\tkzintlisteborneslen/2}}%
+        \begin{scope}%
+          \clip (0,0) rectangle (\pflstlargeur,\pflsthauteur) ;%
+          \ifboolKV[GraphiqueTikzStatsCourbe]{Trace}%
           {%
             \path[draw,pflcourbe,color=\pflstcoulcurve,\pflststylecurve,name path global=\pflstnamecurve,spath/save global=\pflstnamecurve]
             \foreach \ib [evaluate=\ib as \ibdeb using {int(2*\ib-1)},evaluate=\ib as \ibfin using {int(2*\ib)}] in {1,...,\tkzgrphnbbranches}{%
-              plot[smooth] coordinates {%
+              plot[pflplotstyle] coordinates {%
                 \xintthecoords\xintfloatexpr seq((t,min(max(#2norm(t),\pflMinoffsetV),\pflMaxoffsetV)), t={\tkzintlistebornes[\ibdeb]}..[\pflststep]..{\tkzintlistebornes[\ibfin]},{\tkzintlistebornes[\ibfin]}) \relax}
-             } ;%
+            } ;%
           }%
           {%
             \path[draw=none,pflcourbe,color=\pflstcoulcurve,\pflststylecurve,name path global=\pflstnamecurve,spath/save global=\pflstnamecurve]
             \foreach \ib [evaluate=\ib as \ibdeb using {int(2*\ib-1)},evaluate=\ib as \ibfin using {int(2*\ib)}] in {1,...,\tkzgrphnbbranches}{%
-              plot[smooth] coordinates {%
+              plot[pflplotstyle] coordinates {%
                 \xintthecoords\xintfloatexpr seq((t,min(max(#2norm(t),\pflMinoffsetV),\pflMaxoffsetV)), t={\tkzintlistebornes[\ibdeb]}..[\pflststep]..{\tkzintlistebornes[\ibfin]},{\tkzintlistebornes[\ibfin]}) \relax}
-             } ;%
+            } ;%
           }%
-      \end{scope}
+        \end{scope}
+      }%
     }%
 }
 \NewCommandCopy\tkzGrphDefinirCourbe\tkzGrphDefineCurve
@@ -1305,7 +1342,7 @@
   Taillec=\def\pflststylesizec{#1},sizec=\def\pflststylesizec{#1},%
   Tailleo=\def\pflststylesizeo{#1},sizeo=\def\pflststylesizeo{#1},%
   Epaisseur=\setlength\pflststylethick{#1},thick=\setlength\pflststylethick{#1}%
-  
+
 }
 \setKVdefault[GraphiqueTikzStatsMarkPointsBeta]{%
   Couleur=black,color=black,%
@@ -1622,6 +1659,84 @@
     % }%
 % }
 
+%====PTS DISCONTINUITÉ (version normalisée)
+\defKV[tkzGrphptdiscont]{%
+  Couleur=\def\pfldiscontcouleur{#1},color=\def\pfldiscontcouleur{#1},%
+  Pos=\def\pfldiscontpos{#1},pos=\def\pfldiscontpos{#1},%
+  Echelle=\def\pfldiscontechelle{#1},scale=\def\pfldiscontechelle{#1},%
+  Type=\def\pfldisconttype{#1},type=\def\pfldisconttype{#1}%
+}
+\setKVdefault[tkzGrphptdiscont]{%
+  Couleur=black,color=black,%
+  Pos=D,pos=D,%
+  Echelle=1,scale=1,%
+  Type=par,type=par%
+}
+
+\NewDocumentCommand\tkzGrphAfficherPtsDiscont{ O{} m }{%
+  \restoreKV[tkzGrphptdiscont]%
+  \setKV[tkzGrphptdiscont]{#1}%
+  \setsepchar[.]{§./}%
+  \readlist*\SPLlisteDiscont{#2}%
+  \foreach \i in {1,...,\SPLlisteDiscontlen}{%
+    %---- conversion coordonnées mathématiques → espace normalisé
+    \xdef\pfldiscontXn{\xintfloateval{%
+      (\SPLlisteDiscont[\i,1]-\pflstxmin)/\pflstampx*\pflstlargeur}}%
+    \xdef\pfldiscontYn{\xintfloateval{%
+      (\SPLlisteDiscont[\i,2]-\pflstymin)/\pflstampy*\pflsthauteur}}%
+    %---- angle visuel corrigé par le rapport d'échelle
+    \xdef\pfldiscontAngle{\xintfloateval{%
+      atan(\SPLlisteDiscont[\i,3]*\pflsthauteur*\pflstampx
+           /(\pflstlargeur*\pflstampy))}}%
+    \begin{scope}[shift={(\pfldiscontXn,\pfldiscontYn)},%
+                  rotate=\pfldiscontAngle,%
+                  scale=\pfldiscontechelle]
+      \IfStrEq{\pfldisconttype}{rond}%
+        {\draw[pflcourbediscont,fill=white,draw=\pfldiscontcouleur]
+           (0,0) circle[radius=3pt];}{}%
+      \IfStrEq{\pfldisconttype}{o}%
+        {\draw[pflcourbediscont,fill=white,draw=\pfldiscontcouleur]
+           (0,0) circle[radius=3pt];}{}%
+      \IfStrEq{\pfldiscontpos}{D}%
+        {%
+          \IfStrEq{\pfldisconttype}{par}%
+            {\draw[pflcourbediscont,color=\pfldiscontcouleur]
+               (0,0) to[out=90,in=170] (4pt,5pt) ;
+             \draw[pflcourbediscont,color=\pfldiscontcouleur]
+               (0,0) to[out=-90,in=-170] (4pt,-5pt) ;}{}%
+          \IfStrEq{\pfldisconttype}{demirond}%
+            {\draw[pflcourbediscont,color=\pfldiscontcouleur]
+               (0,0) to[out=90,in=180] (3pt,3pt) ;
+             \draw[pflcourbediscont,color=\pfldiscontcouleur]
+               (0,0) to[out=-90,in=180] (3pt,-3pt) ;}{}%
+          \IfStrEq{\pfldisconttype}{cro}%
+            {\draw[pflcourbediscont,color=\pfldiscontcouleur]
+               (0,0) |- (4pt,5pt) ;
+             \draw[pflcourbediscont,color=\pfldiscontcouleur]
+               (0,0) |- (4pt,-5pt) ;}{}%
+        }%
+        {%
+          \IfStrEq{\pfldisconttype}{par}%
+            {\draw[pflcourbediscont,color=\pfldiscontcouleur]
+               (0,0) to[out=90,in=-10] (-4pt,5pt) ;
+             \draw[pflcourbediscont,color=\pfldiscontcouleur]
+               (0,0) to[out=-90,in=10] (-4pt,-5pt) ;}{}%
+          \IfStrEq{\pfldisconttype}{demirond}%
+            {\draw[pflcourbediscont,color=\pfldiscontcouleur]
+               (0,0) to[out=90,in=0] (-3pt,3pt) ;
+             \draw[pflcourbediscont,color=\pfldiscontcouleur]
+               (0,0) to[out=-90,in=0] (-3pt,-3pt) ;}{}%
+          \IfStrEq{\pfldisconttype}{cro}%
+            {\draw[pflcourbediscont,color=\pfldiscontcouleur]
+               (0,0) |- (-4pt,5pt) ;
+             \draw[pflcourbediscont,color=\pfldiscontcouleur]
+               (0,0) |- (-4pt,-5pt) ;}{}%
+        }%
+    \end{scope}%
+  }%
+}
+\NewCommandCopy\tkzgdiscont\tkzGrphAfficherPtsDiscont
+
 %====INTÉGRALES
 \defKV[GraphiqueTikzIntegrStats]{%
   Couleurs=\def\pfldomtikzcolors{#1},colors=\def\pfldomtikzcolors{#1},%
@@ -1793,7 +1908,7 @@
       % \path[name intersections={of=#4 and tmpintborneb,name=ZZZB}] ;
       % \draw[color=\pfldomtikzcolorbord,pfltrait] (YYYA-1)-- (ZZZA-1) ;
       % \draw[color=\pfldomtikzcolorbord,pfltrait] (YYYB-1)-- (ZZZB-1) ;
-      \path[draw=none,pflcourbe,name path=tmpintbornea] 
+      \path[draw=none,pflcourbe,name path=tmpintbornea]
         ({\absnoeudAn},{0})--({\absnoeudAn},{\pflsthauteur}) ;%
       \path[name intersections={of=#3 and tmpintbornea,name=YYYA,total=\t}]
         \pgfextra{\xdef\pflintYYYAtot{\t}} ;%
@@ -1948,7 +2063,7 @@
 
 %====RÉGRESSIONS
 \if@loadxintreg
- 
+
 \NewDocumentCommand\tkzGrphDrawFit{ O{} D<>{cbajust} m D<>{} m m }{%
   % #1=clés tracé  #2=nom courbe  #3=type  #4=arrondis  #5=listeX  #6=listeY
   \IfStrEq{#3}{lin}%
@@ -3246,7 +3361,7 @@
   Sens=gd,side=lr,%
   Style=o,style=o%
 }
- 
+
 \NewDocumentCommand\tkzGrphDrawTangent{ O{} m m }{%
   % #1=clés  #2=nom du path (mode path) ou expression xint (mode Formule)
   % #3=x0 en valeur réelle (ou nœud TikZ si Noeud=true, mode path seulement)
@@ -3967,7 +4082,7 @@
     \fi
   \end{scope}%
 }
- 
+
 % WRAPPER : \tkzGrphDrawSequence[clés]{fct}{u0}{u1}
 \NewDocumentCommand\tkzGrphDrawSequence{ O{} m O{0} O{0} }{%
   % #1=clés  #2=fct  #3=u0 (optionnel)  #4=u1 (optionnel)
@@ -3990,5 +4105,110 @@
 }
 \NewCommandCopy\tkzGrphNuageSuite\tkzGrphDrawSequence
 \NewCommandCopy\tkzgrphseq\tkzGrphDrawSequence
+
+%====NUAGE DE POINTS DEPUIS CSV
+\defKV[tkzGrphCSVNuage]{%
+  MaxLignes=\def\tkzGrphCSVMaxLignes{#1},%
+  Couleur=\def\tkzGrphCSVCouleur{#1},color=\def\tkzGrphCSVCouleur{#1},%
+  Style=\def\tkzGrphCSVStyle{#1},style=\def\tkzGrphCSVStyle{#1},%
+  Epaisseur=\def\tkzGrphCSVEpais{#1},thick=\def\tkzGrphCSVEpais{#1}%
+}
+\setKVdefault[tkzGrphCSVNuage]{%
+  MaxLignes=100000,%
+  Couleur=black,%
+  Style=o,%
+  Epaisseur=0.95pt%
+}
+ 
+\NewDocumentCommand\tkzGrphNuageCSV{ O{} D(){semicolon} m m m }{%
+  % #1 = clés : MaxLignes, Couleur/color, Style/style, Epaisseur/thick
+  % #2 = séparateur CSV (entre parenthèses) : semicolon (défaut), comma, pipe, tab, bar
+  % #3 = fichier csv
+  % #4 = nom de la colonne X (en-tête du CSV)
+  % #5 = nom de la colonne Y (en-tête du CSV)
+  \@ifpackageloaded{csvsimple}%
+  {%
+    \restoreKV[tkzGrphCSVNuage]%
+    \setKV[tkzGrphCSVNuage]{#1}%
+    \xdef\tkzGrphCSVCpt{0}%
+    \csvreader[head to column names,separator=#2]{#3}{}%
+    {%
+      \xintifboolexpr{\tkzGrphCSVCpt < \tkzGrphCSVMaxLignes}%
+      {%
+        \edef\tmpCSVx{\csname#4\endcsname}%
+        \edef\tmpCSVy{\csname#5\endcsname}%
+        % normalisation : coordonnées mathématiques → espace [0,Largeur]×[0,Hauteur]
+        \xdef\tmpCSVxN{\xintfloateval{(\tmpCSVx-\pflstxmin)/\pflstampx*\pflstlargeur}}%
+        \xdef\tmpCSVyN{\xintfloateval{(\tmpCSVy-\pflstymin)/\pflstampy*\pflsthauteur}}%
+        \tkzGrphMarkPts*%
+          [Style=\tkzGrphCSVStyle,%
+           Couleur=\tkzGrphCSVCouleur,%
+           Epaisseur=\tkzGrphCSVEpais]%
+          {(\tmpCSVxN,\tmpCSVyN)}%
+        \xdef\tkzGrphCSVCpt{\inteval{\tkzGrphCSVCpt+1}}%
+      }{}%
+    }%
+  }%
+  {%
+    \PackageWarning{tkz-grapheur}%
+      {.: csvsimple not loaded : \tkzGrphNuageCSV not available :.}%
+  }%
+}
+\NewCommandCopy\tkzgNuageCSV\tkzGrphNuageCSV
+\NewCommandCopy\tkzGrphScatterCSV\tkzGrphNuageCSV
+ 
+%====CRÉATION DE LISTES X/Y DEPUIS CSV
+\NewDocumentCommand\tkzGrphListesCSV{ O{} D(){semicolon} m m m m m }{%
+  % #1 = clés : MaxLignes
+  % #2 = séparateur CSV
+  % #3 = fichier csv
+  % #4 = nom colonne X   #5 = nom colonne Y
+  % #6 = nom macro liste X (sans \)   #7 = nom macro liste Y (sans \)
+  \@ifpackageloaded{csvsimple}%
+  {%
+    \restoreKV[tkzGrphCSVNuage]%
+    \setKV[tkzGrphCSVNuage]{#1}%
+    \xdef\tmpCSVlistX{}%
+    \xdef\tmpCSVlistY{}%
+    \xdef\tkzGrphCSVCpt{0}%
+    \csvreader[head to column names,separator=#2]{#3}{}%
+    {%
+      \xintifboolexpr{\tkzGrphCSVCpt < \tkzGrphCSVMaxLignes}%
+      {%
+        \edef\tmpCSVx{\csname#4\endcsname}%
+        \edef\tmpCSVy{\csname#5\endcsname}%
+        \xdef\tmpCSVlistX{\tmpCSVlistX\ifx\tmpCSVlistX\empty\else,\fi\tmpCSVx}%
+        \xdef\tmpCSVlistY{\tmpCSVlistY\ifx\tmpCSVlistY\empty\else,\fi\tmpCSVy}%
+        \xdef\tkzGrphCSVCpt{\inteval{\tkzGrphCSVCpt+1}}%
+      }{}%
+    }%
+    \expandafter\xdef\csname#6\endcsname{\tmpCSVlistX}%
+    \expandafter\xdef\csname#7\endcsname{\tmpCSVlistY}%
+  }%
+  {%
+    \PackageWarning{tkz-grapheur}%
+      {.: csvsimple not loaded : \tkzGrphListesCSV not available :.}%
+  }%
+}
+\NewCommandCopy\tkzgListesCSV\tkzGrphListesCSV
+
+%====Wrapper Courbe
+\NewDocumentCommand\tkzGrphCurve{ D(){fct} O{} D<>{} m }{%
+  \IfStrEqCase{#1}{%
+    {fct}{%
+      \IfBlankTF{#3}%
+        {\tkzGrphDefineCurve[#2]{#4}}%
+        {\tkzGrphDefineCurve[#2]<#3>{#4}}%
+    }%
+    {spl}{%
+      \IfBlankTF{#3}%
+        {\tkzGrphDefineSpline[#2]{#4}}%
+        {\tkzGrphDefineSpline[#2]{#4}<#3>}%
+    }%
+    {interpo}{%
+      \tkzGrphDefineInterpoCurve[#2]{#4}%
+    }%
+  }%
+}
 
 \endinput

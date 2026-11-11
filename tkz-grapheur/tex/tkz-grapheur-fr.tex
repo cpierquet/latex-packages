@@ -996,11 +996,11 @@
   % que le polynôme final.  C'est donc ici #1 le name space. (OK !)
   \xintFor* ##1 in {\xintSeq{1}{\tmpN}}\do{%
     \xintdeffloatfunc #1_##1(x) =
-    iter(1; (i==##1)?{omit}{@*(x - tmp_x_\xintiieval{i})}, i=1..\tmpN)/
-    iter(1; (i==##1)?{omit}{@*(tmp_x_##1 - tmp_x_\xintiieval{i})}, i=1..\tmpN);%
+    iter(1; (i==##1)?{omit}{@*(x - tmp_x_\xintiieval{i})}, i=\xintiiexpr 1..\tmpN\relax)/
+    iter(1; (i==##1)?{omit}{@*(tmp_x_##1 - tmp_x_\xintiieval{i})}, i=\xintiiexpr 1..\tmpN\relax);%
     }%
   % Définition du polynôme somme des y_i * L_i(x) \xintdeffunc Lagrange(x)
-  \xintdeffloatfunc #1(x) = add(tmp_y_\xinteval{i} * #1_\xinteval{i}(x), i=1..\tmpN);%
+  \xintdeffloatfunc #1(x) = add(tmp_y_\xintiieval{i} * #1_\xintiieval{i}(x), i=\xintiiexpr 1..\tmpN\relax);%
 }
 \NewCommandCopy\DefineLagrangeCurve\GenererPolynomeLagrange
 
@@ -2703,6 +2703,43 @@
       }%
   }%
 }
+
+% \NewDocumentCommand\SimulerMonteCarlo{ O{} D<>{f} m O{\nbptsmcok} O{\nbptsmcko} }{%
+  % \restoreKV[graphiquetikzmontecarlo]%
+  % \setKV[graphiquetikzmontecarlo]{#1}%
+  % \StrCut{\graphtikzmccols}{/}{\tmpMCcolOK}{\tmpMCcolKO}%
+  % \StrCut{\graphtikzmcxbornes}{,}{\tmpMCxmin}{\tmpMCxmax}%
+  % \StrCut{\graphtikzmcybornes}{,}{\tmpMCymin}{\tmpMCymax}%
+  % \xdef#4{0}%
+  % \xdef#5{0}%
+  % \xdef\nbptsmc{#3}%
+  %--- phase calcul : accumulation des coordonnées dans deux listes ---
+  % \gdef\tmpMClistOK{}%
+  % \gdef\tmpMClistKO{}%
+  % \foreach \i in {1,...,#3}{%
+    % \xdef\tmpMCrandX{\xintfloateval{random()*((\tmpMCxmax)-(\tmpMCxmin))+(\tmpMCxmin)}}%
+    % \xdef\tmpMCrandY{\xintfloateval{random()*((\tmpMCymax)-(\tmpMCymin))+(\tmpMCymin)}}%
+    % \xdef\tmpMCrandfX{\xintfloateval{#2(\tmpMCrandX)}}%
+    % \xintifboolexpr{ \tmpMCrandfX > \tmpMCrandY }%
+      % {%
+        % \xdef#4{\xinteval{#4+1}}%
+        % \xdef\tmpMClistOK{\tmpMClistOK(\tmpMCrandX,\tmpMCrandY)}%
+      % }%
+      % {%
+        % \xdef#5{\xinteval{#5+1}}%
+        % \xdef\tmpMClistKO{\tmpMClistKO(\tmpMCrandX,\tmpMCrandY)}%
+      % }%
+  % }%
+  %--- phase tracé : 2 paths TikZ au lieu de N ---
+  % \ifx\tmpMClistOK\empty\else
+    % \draw[\tmpMCcolOK,fill=\tmpMCcolOK]
+      % foreach \p in \tmpMClistOK { \p circle[pflpointmc] };%
+  % \fi
+  % \ifx\tmpMClistKO\empty\else
+    % \draw[\tmpMCcolKO,fill=\tmpMCcolKO]
+      % foreach \p in \tmpMClistKO { \p circle[pflpointmc] };%
+  % \fi
+% }
 
 %====MÉTHODES INTÉGRALES
 \defKV[graphiquetikzintegr]{%
