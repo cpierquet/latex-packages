@@ -2,9 +2,10 @@
 % licence.........: Released under the LaTeX Project Public License v1.3c or later, see http://www.latex-project.org/lppl.txt
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{customenvs-exams}[2026/11/06 0.1.8 customenvs for exam documents]
+\ProvidesPackage{customenvs-exams}[2026/11/24 0.1.9 customenvs for exam documents]
 
 %====HISTORY
+%v0.1.9  Boîte 'AideCalculs'
 %v0.1.8  Enhancements with BlocExo (optional argument)
 %v0.1.7  Enhancements with BlocExo (GenMacro)
 %v0.1.6  Bugfix with QCM (swap key with 1 column)
@@ -1062,6 +1063,63 @@
       \end{tcboxedraster}
     \end{tcboxedraster}
   \end{tcboxedraster}
+}
+
+%===boîte aide calculs bac EAM
+\newif\ifAideCalculsLogo
+
+\pgfkeys{
+  /AideCalculs/.is family, /AideCalculs,
+  couleur/.store in = \AideCalculs@Couleur,
+  police/.store in  = \AideCalculs@Police,
+  titre/.store in   = \AideCalculs@Titre,
+  logo/.is if       = AideCalculsLogo,
+  %-- valeurs par défaut
+  couleur           = gray,
+  police            = \small,
+  titre             = {\underline{\sffamily\bfseries Aide aux calculs}},
+  logo              = false
+}
+
+\tcbset{
+  AideCalculsAvecLogo/.style = {
+    finish = {%
+      \draw (frame.north west) node[below right,inner sep=0.5mm,opacity=0.75,\AideCalculs@Couleur!55!black] {\includegraphics[height=3mm,page=2061]{ce-bootstrapicons-all.pdf}} ;%
+      \draw (frame.north east) node[xscale=-1,below right,inner sep=0.5mm,opacity=0.75,\AideCalculs@Couleur!55!black] {\includegraphics[height=3mm,page=2061]{ce-bootstrapicons-all.pdf}} ;%
+      \draw (frame.south west) node[yscale=-1,below right,inner sep=0.5mm,opacity=0.75,\AideCalculs@Couleur!55!black] {\includegraphics[height=3mm,page=2061]{ce-bootstrapicons-all.pdf}} ;%
+      \draw (frame.south east) node[scale=-1,below right,inner sep=0.5mm,opacity=0.75,\AideCalculs@Couleur!55!black] {\includegraphics[height=3mm,page=2061]{ce-bootstrapicons-all.pdf}} ;%
+    }
+  },
+  AideCalculsSansLogo/.style = {},
+}
+
+\NewDocumentEnvironment{AideCalculs}{ O{} D<>{} }%
+{%
+  \pgfkeys{/AideCalculs, #1}%
+  \ifAideCalculsLogo%
+    \tcbset{AideCalculsAvecLogo}%
+  \else%
+    \tcbset{AideCalculsSansLogo}%
+  \fi%
+  \tcolorbox[%
+    enhanced,hbox,varwidth upper,
+    fontupper = \AideCalculs@Police,
+    colback   = \AideCalculs@Couleur!12,
+    colframe  = \AideCalculs@Couleur!55!black,
+    boxrule   = 0.8pt,
+    arc       = 3pt,
+    halign    = left,
+    left      = 5pt,
+    right     = 5pt,
+    top       = 3pt,
+    bottom    = 3pt,
+    #2]
+  \ifx\AideCalculs@Titre\empty\else
+    {\AideCalculs@Titre}\\[\smallskipamount]%
+  \fi
+}%
+{%
+  \endtcolorbox%
 }
 
 \endinput
