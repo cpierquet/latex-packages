@@ -1,0 +1,8 @@
+\defaultfontfeatures[IntelOneMonoCode]
+   {Extension=.otf,
+    UprightFont=IntelOneMono-Regular,
+    ItalicFont=IntelOneMono-Italic,
+    BoldFont=IntelOneMono-Bold,
+    BoldItalicFont=IntelOneMono-BoldItalic,
+    StylisticSet=1
+}

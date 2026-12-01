@@ -1,0 +1,346 @@
+% !TeX TXS-program:compile = txs:///arara
+% arara: lualatex: {shell: no, synctex: no, interaction: batchmode}
+
+\documentclass{article}
+\usepackage[margin=0.75in]{geometry}
+\usepackage{intelonemono-otf}
+\usepackage{listings}
+\usepackage{xcolor}
+\setlength{\parindent}{0pt}
+
+\newcommand\demotext{For \textsterling 45, almost anything can be found floating in fields.\\
+	!`THE DAZED BROWN FOX QUICKLY GAVE 12345--67890 JUMPS!\\
+	--- ?`But aren't Kafka's Schlo\ss{} and \AE sop's \OE uvres often na\"\i ve vis-\`a-vis the d\ae monic ph\oe nix's official r\^ole in fluffy souffl\'es?
+}
+
+\newcommand\samplettxt{oO08 iIlL1 g9qCGQ <=>}
+\newcommand\samplett[1][]{#1\samplettxt}
+\newcommand\samplettit[1][]{\textit{#1\samplettxt}}
+\newcommand\samplettbf[1][]{\textbf{#1\samplettxt}}
+\newcommand\samplettbfit[1][]{\textbf{\textit{#1\samplettxt}}}
+\newcommand\sampletttbl[1][]{& \samplett[#1] &  \samplettit[#1] & \samplettbf[#1] & \samplettbfit[#1]}
+
+% échantillon pour les ligatures / jeux stylistiques
+\newcommand\ligtxt{-> => != == === !== <= >= <-> :: // /* */ www || -- ---}
+\newfontfamily\intelonemonocodeextra{IntelOneMonoCode}[Scale=MatchLowercase,StylisticSet={1,2,3}]
+
+\begin{document}
+
+\part*{intelonemono-otf (v1.5.0)}
+
+\section{Usages}
+
+With \lstinline[language={[latex]TeX},basicstyle=\ttfamily]|\usepackage{fontspec}| (so with \lstinline[language={[latex]TeX},basicstyle=\ttfamily]|XeTeX| or \lstinline[language={[latex]TeX},basicstyle=\ttfamily]|LuaLaTeX| compilation), you can use \texttt{Intel One Mono} fonts, with or without ligatures.
+
+\smallskip
+
+The ligatures of \texttt{Intel One Mono} are \textit{not} active by default: they are enabled by the stylistic set \texttt{ss01}. So the \texttt{Mono} version (without ligatures) is the font as it is, and the \texttt{Code} version (with ligatures) is the same font with \lstinline[language={[latex]TeX},basicstyle=\ttfamily]|StylisticSet=1|.
+
+\smallskip
+
+Following OpenType fonts are supported (official repo : \texttt{https://github.com/intel/intel-one-mono}) :
+
+\begin{lstlisting}[language={[latex]TeX},basicstyle=\footnotesize\ttfamily,commentstyle=\itshape\color{gray},keywordstyle=\color{magenta},tabsize=4,frame=single]
+IntelOneMono-Bold.otf                      IntelOneMono-BoldItalic.otf
+IntelOneMono-Italic.otf                    IntelOneMono-Light.otf
+IntelOneMono-LightItalic.otf               IntelOneMono-Medium.otf
+IntelOneMono-MediumItalic.otf              IntelOneMono-Regular.otf
+\end{lstlisting}
+
+\section{The default settings}
+
+The \texttt{fontspec} config for the \textit{normal} version :
+
+\begin{lstlisting}[language={[latex]TeX},basicstyle=\footnotesize\ttfamily,commentstyle=\itshape\color{gray},keywordstyle=\color{magenta},tabsize=4,frame=single]
+\defaultfontfeatures[IntelOneMono]
+    {Extension=.otf,
+    UprightFont=IntelOneMono-Regular,
+    ItalicFont=IntelOneMono-Italic,
+    BoldFont=IntelOneMono-Bold,
+    BoldItalicFont=IntelOneMono-BoldItalic}
+\end{lstlisting}
+
+The \texttt{fontspec} config for the other versions are :
+
+\begin{lstlisting}[language={[latex]TeX},basicstyle=\footnotesize\ttfamily,commentstyle=\itshape\color{gray},keywordstyle=\color{magenta},tabsize=4,frame=single]
+\defaultfontfeatures[IntelOneMono-Medium]
+    {Extension=.otf,
+    UprightFont=IntelOneMono-Medium,
+    ItalicFont=IntelOneMono-MediumItalic,
+    BoldFont=IntelOneMono-Bold,
+    BoldItalicFont=IntelOneMono-BoldItalic}
+\end{lstlisting}
+
+\begin{lstlisting}[language={[latex]TeX},basicstyle=\footnotesize\ttfamily,commentstyle=\itshape\color{gray},keywordstyle=\color{magenta},tabsize=4,frame=single]
+\defaultfontfeatures[IntelOneMono-Light]
+    {Extension=.otf,
+    UprightFont=IntelOneMono-Light,
+    ItalicFont=IntelOneMono-LightItalic,
+    BoldFont=IntelOneMono-Medium,
+    BoldItalicFont=IntelOneMono-MediumItalic}
+\end{lstlisting}
+
+It's possible to use ligatures with \texttt{Code} alias, instead of \texttt{Mono}. The \texttt{fontspec} config is the same, with the stylistic set \texttt{ss01} (here for the \textit{normal} version, \texttt{IntelOneMonoCode-Medium} and \texttt{IntelOneMonoCode-Light} are built in the same way) :
+
+\begin{lstlisting}[language={[latex]TeX},basicstyle=\footnotesize\ttfamily,commentstyle=\itshape\color{gray},keywordstyle=\color{magenta},tabsize=4,frame=single]
+\defaultfontfeatures[IntelOneMonoCode]
+    {Extension=.otf,
+    UprightFont=IntelOneMono-Regular,
+    ItalicFont=IntelOneMono-Italic,
+    BoldFont=IntelOneMono-Bold,
+    BoldItalicFont=IntelOneMono-BoldItalic,
+    StylisticSet=1}
+\end{lstlisting}
+
+\pagebreak
+
+\subsection{With config files}
+
+The idea is to propose \texttt{fontspec} config files to load correctly \texttt{IntelOneMono} features.
+
+\begin{lstlisting}[language={[latex]TeX},basicstyle=\footnotesize\ttfamily,commentstyle=\itshape\color{gray},keywordstyle=\color{magenta},tabsize=4,frame=single]
+\usepackage{fontspec}
+%w/o ligatures
+\setmonofont{IntelOneMono}[options]                %version regular
+\setmonofont{IntelOneMono-Medium}[options]         %version medium
+\setmonofont{IntelOneMono-Light}[options]          %version light
+%w ligatures
+\setmonofont{IntelOneMonoCode}[options]            %version regular
+\setmonofont{IntelOneMonoCode-Medium}[options]     %version medium
+\setmonofont{IntelOneMonoCode-Light}[options]      %version light
+\end{lstlisting}
+
+\subsection{With the package loading}
+
+With \lstinline[language={[latex]TeX},basicstyle=\ttfamily]|\usepackage[scale=...]{intelonemono-otf}|, \lstinline[language={[latex]TeX},basicstyle=\ttfamily]|fontspec| is loaded, and \lstinline[language={[latex]TeX},basicstyle=\ttfamily]|fontfamily| are defined :
+
+\begin{lstlisting}[language={[latex]TeX},basicstyle=\footnotesize\ttfamily,commentstyle=\itshape\color{gray},keywordstyle=\color{magenta},tabsize=4,frame=single]
+%w/o ligatures
+\newfontfamily\intelonemono{IntelOneMono}
+\newfontfamily\intelonemonomedium{IntelOneMono-Medium}
+\newfontfamily\intelonemonolight{IntelOneMono-Light}
+%w ligatures
+\newfontfamily\intelonemonocode{IntelOneMonoCode}
+\newfontfamily\intelonemonocodemedium{IntelOneMonoCode-Medium}
+\newfontfamily\intelonemonocodelight{IntelOneMonoCode-Light}
+\end{lstlisting}
+
+\subsection{Other stylistic sets}
+
+\texttt{Intel One Mono} proposes other stylistic sets, that can be added with the \texttt{fontspec} options (in the same way as \texttt{ss01} for the \texttt{Code} version) :
+
+\medskip
+
+\begin{tabular}{lp{12cm}}
+	\texttt{ss01} & programming ligatures (\texttt{StylisticSet=1}, used by the \texttt{Code} versions) \\
+	\texttt{ss02} & arrow forms for \texttt{<=} and \texttt{>=} (with \texttt{ss01}) \\
+	\texttt{ss03} & \texttt{www} ligature (with \texttt{ss01}) \\
+	\texttt{ss04} & round-top \texttt{3} \\
+	\texttt{ss11} & raised colon (between figures only) \\
+	\texttt{ss12} & raised colon (global) \\
+\end{tabular}
+
+\medskip
+
+\begin{lstlisting}[language={[latex]TeX},basicstyle=\footnotesize\ttfamily,commentstyle=\itshape\color{gray},keywordstyle=\color{magenta},tabsize=4,frame=single]
+\setmonofont{IntelOneMonoCode}[StylisticSet={1,2,3}]   %ligatures + arrows + www
+\newfontfamily\intelonemonocodeextra{IntelOneMonoCode}[StylisticSet={1,2,3}]
+\end{lstlisting}
+
+\section{Font Samples}
+
+\subsection{Normal version (Regular - Italic - Bold - BoldItalic)}
+
+\setmonofont{IntelOneMono}[Scale=MatchLowercase]
+
+\texttt{\demotext}\par\bigskip
+
+\texttt{\textit{\demotext}}\par\bigskip
+
+\texttt{\textbf{\demotext}}\par\bigskip
+
+\texttt{\textbf{\textit{\demotext}}}\par
+
+\subsection{Medium version (Medium - MediumItalic - Bold - BoldItalic)}
+
+\setmonofont{IntelOneMono-Medium}[Scale=MatchLowercase]
+
+\texttt{\demotext}\par\bigskip
+
+\texttt{\itshape\demotext}\par\bigskip
+
+\texttt{\bfseries\demotext}\par\bigskip
+
+\texttt{\bfseries\itshape\demotext}\par
+
+\subsection{Light version (Light - LightItalic - Medium - MediumItalic)}
+
+\setmonofont{IntelOneMono-Light}[Scale=MatchLowercase]
+
+\texttt{\demotext}\par\bigskip
+
+\texttt{\itshape\demotext}\par\bigskip
+
+\texttt{\bfseries\demotext}\par\bigskip
+
+\texttt{\bfseries\itshape\demotext}\par
+
+\pagebreak
+
+\section{Simple code samples}
+
+\setmonofont{CMU Typewriter Text}[Scale=MatchLowercase]
+
+\noindent{\small \begin{tabular}{lllll}
+	\hline
+	Type & Normal & Italic & Bold & BoldItalic \\ \hline
+	ttdefault \sampletttbl[\ttfamily] \\ \hline
+	Imonoregular \sampletttbl[\intelonemono]\\ \hline
+	Imonomedium \sampletttbl[\intelonemonomedium] \\ \hline
+	Imonolight \sampletttbl[\intelonemonolight] \\ \hline
+	Icoderegular \sampletttbl[\intelonemonocode]\\ \hline
+	Icodemedium \sampletttbl[\intelonemonocodemedium] \\ \hline
+	Icodelight \sampletttbl[\intelonemonocodelight] \\ \hline
+\end{tabular}}
+
+\section{Algorithm samples, without ligatures}
+
+\subsection{Normal version}
+
+\setmonofont{IntelOneMono}[Scale=MatchLowercase]
+
+\begin{lstlisting}[language=python,basicstyle=\footnotesize\ttfamily,commentstyle=\itshape\color{gray},keywordstyle=\bfseries\color{magenta},tabsize=4,frame=single]
+def Fibonacci(n) :
+  # Check if input is 0 then it will print incorrect input
+  if n < 0 :
+    print("Incorrect input")
+  elif n == 0 :
+    return 0
+  elif n == 1 or n == 2 :
+    return 1
+  else :
+    return Fibonacci(n-1) + Fibonacci(n-2)
+\end{lstlisting}
+
+\subsection{Medium version}
+
+\setmonofont{IntelOneMono-Medium}[Scale=MatchLowercase]
+
+\begin{lstlisting}[language=python,basicstyle=\footnotesize\ttfamily,commentstyle=\itshape\color{gray},keywordstyle=\bfseries\color{magenta},tabsize=4,frame=single]
+def Fibonacci(n) :
+  # Check if input is 0 then it will print incorrect input
+  if n < 0 :
+    print("Incorrect input")
+  elif n == 0 :
+    return 0
+  elif n == 1 or n == 2 :
+    return 1
+  else :
+    return Fibonacci(n-1) + Fibonacci(n-2)
+\end{lstlisting}
+
+\subsection{Light version}
+
+\setmonofont{IntelOneMono-Light}[Scale=MatchLowercase]
+
+\begin{lstlisting}[language=python,basicstyle=\footnotesize\ttfamily,commentstyle=\itshape\color{gray},keywordstyle=\bfseries\color{magenta},tabsize=4,frame=single]
+def Fibonacci(n) :
+  # Check if input is 0 then it will print incorrect input
+  if n < 0 :
+    print("Incorrect input")
+  elif n == 0 :
+    return 0
+  elif n == 1 or n == 2 :
+    return 1
+  else :
+    return Fibonacci(n-1) + Fibonacci(n-2)
+\end{lstlisting}
+
+\pagebreak
+
+\section{Algorithm code, with ligatures}
+
+\setmonofont{CMU Typewriter Text}[Scale=MatchLowercase]
+
+Regular version of the fonts, with ligatures enable, can be uses with \texttt{code} alias (\lstinline[language={[latex]TeX},basicstyle=\ttfamily]|\intelonemonocode|).
+
+\makeatletter
+\renewcommand*\verbatim@nolig@list{}
+\makeatother
+
+\begin{lstlisting}[language={[latex]TeX},basicstyle=\footnotesize\intelonemonocode,commentstyle=\itshape\color{gray},keywordstyle=\bfseries\color{magenta},tabsize=4,frame=single,columns=flexible,showstringspaces=false]
+\lstset{
+  language=python,
+  basicstyle=\footnotesize\intelonemonocode,
+  commentstyle=\itshape\color{gray},
+  keywordstyle=\bfseries\color{magenta},
+  tabsize=4,
+  frame=single,
+  columns=flexible,
+  showstringspaces=false
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=python,basicstyle=\footnotesize\intelonemonocode,commentstyle=\itshape\color{gray},keywordstyle=\bfseries\color{magenta},tabsize=4,frame=single,columns=flexible,showstringspaces=false]
+const similar = "oO08 iIlL1 g9qCGQ"
+const diacritics_etc = "â é ù ï ø ç Ã Ē Æ œ"
+
+window.toggleFavorite = (alias) => {
+  try {
+    let favorites = JSON.parse(localStorage.getItem('favorites')) || []
+    if (favorites.indexOf(alias) > -1) {
+      favorites = favorites.filter((v) => {
+        return v !== alias
+      })
+    } else {
+      favorites.push(alias)
+    }
+    localStorage.setItem('favorites', JSON.stringify(Array.from(new Set(favorites))))
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.error('could not save favorite', err)
+  }
+  renderSelectList()
+  return false
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=python,basicstyle=\footnotesize\intelonemonocode,commentstyle=\itshape\color{gray},keywordstyle=\bfseries\color{magenta},tabsize=4,frame=single,columns=flexible,showstringspaces=false]
+def Fibonacci(n) :
+  # Check if input is 0 then it will print incorrect input
+  if n < 0 :
+    print("Incorrect input")
+  elif n == 0 :
+    return 0
+  elif 1 <= n <= 2 :
+    return 1
+  else :
+    return Fibonacci(n-1) + Fibonacci(n-2)
+\end{lstlisting}
+
+\subsection{Weights and stylistic sets}
+
+Ligatures (\texttt{ss01}) in the three weights, and with the extra sets \texttt{ss02} and \texttt{ss03} (\lstinline[language={[latex]TeX},basicstyle=\ttfamily]|StylisticSet={1,2,3}|) :
+
+\medskip
+
+\noindent{\small \begin{tabular}{ll}
+	\hline
+	Version & Sample \\ \hline
+	\texttt{\string\intelonemonocode} & {\intelonemonocode\detokenize{-> => != == === !== <= >= <-> :: // /* */ www || -- ---}} \\
+	\texttt{\string\intelonemonocodemedium} & {\intelonemonocodemedium\detokenize{-> => != == === !== <= >= <-> :: // /* */ www || -- ---}} \\
+	\texttt{\string\intelonemonocodelight} & {\intelonemonocodelight\detokenize{-> => != == === !== <= >= <-> :: // /* */ www || -- ---}} \\
+	\texttt{\string\intelonemonocodeextra} & {\intelonemonocodeextra\detokenize{-> => != == === !== <= >= <-> :: // /* */ www || -- ---}} \\ \hline
+\end{tabular}}
+
+\pagebreak
+
+\section{History}
+
+\setmonofont{CMU Typewriter Text}[Scale=MatchLowercase]
+
+\begin{verbatim}
+v0.1.5: Initial version
+\end{verbatim}
+
+\end{document}

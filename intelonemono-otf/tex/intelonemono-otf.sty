@@ -1,0 +1,32 @@
+% intelonemono-otf.sty
+% C. Pierquet 2026
+% Intel One Mono typeface is available under the SIL Open Font License 1.1 license
+% (https://github.com/intel/intel-one-mono)
+% Modelled on cascadiamono-otf.sty
+% This file is distributed under the terms of the LaTeX Project Public
+% License from CTAN archives in directory  macros/latex/base/lppl.txt.
+% Either version 1.3 or, at your option, any later version.
+
+\ProvidesPackage{intelonemono-otf}[2026/12/01 v1.5.0 Supports Intel One Mono fonts for lualatex and xelatex.]
+
+\RequirePackage{xkeyval}
+
+\newcommand*{\IntelOneMono@scale}{MatchLowercase}
+\DeclareOptionX{scale}{\renewcommand*{\IntelOneMono@scale}{#1}}
+\ProcessOptionsX\relax
+
+\RequirePackage{fontspec}
+\defaultfontfeatures{
+  HyphenChar = None,
+  Scale      = \IntelOneMono@scale}
+% version sans ligatures
+\newfontfamily\intelonemono{IntelOneMono}
+\newfontfamily\intelonemonomedium{IntelOneMono-Medium}
+\newfontfamily\intelonemonolight{IntelOneMono-Light}
+% version "code" avec ligatures (jeu stylistique ss01)
+\newfontfamily\intelonemonocode{IntelOneMonoCode}
+\newfontfamily\intelonemonocodemedium{IntelOneMonoCode-Medium}
+\newfontfamily\intelonemonocodelight{IntelOneMonoCode-Light}
+\defaultfontfeatures{}
+
+\endinput
