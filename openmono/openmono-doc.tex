@@ -1,0 +1,275 @@
+% !TeX TXS-program:compile = txs:///arara
+% arara: lualatex: {shell: no, synctex: no, interaction: batchmode}
+
+\documentclass{article}
+\usepackage[margin=0.75in]{geometry}
+\usepackage[tt=false]{openmono}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{array}
+\setlength{\parindent}{0pt}
+
+% --- families used in the samples (one per weight, then one per width)
+\NewOpenMonoFamily\omthin{weight=Thin}
+\NewOpenMonoFamily\omxlight{weight=ExtraLight}
+\NewOpenMonoFamily\omlight{weight=Light}
+\NewOpenMonoFamily\omregular{weight=Regular}
+\NewOpenMonoFamily\ommedium{weight=Medium}
+\NewOpenMonoFamily\omsemibold{weight=SemiBold}
+\NewOpenMonoFamily\ombold{weight=Bold}
+\NewOpenMonoFamily\omxbold{weight=ExtraBold}
+\NewOpenMonoFamily\omblack{weight=Black}
+\NewOpenMonoFamily\omsemicond{width=SemiCondensed}
+\NewOpenMonoFamily\omcond{width=Condensed}
+\NewOpenMonoFamily\omxcond{width=ExtraCondensed}
+\NewOpenMonoFamily\omultra{width=UltraCondensed}
+\NewOpenMonoFamily\omnolig{ligatures=false}
+\NewOpenMonoFamily\omcvone{cv=1}
+\NewOpenMonoFamily\omcvtwo{cv=2}
+\NewOpenMonoFamily\omcvthree{cv=3}
+\NewOpenMonoFamily\omcvfour{cv=4}
+\NewOpenMonoFamily\omcvall{cv={1,2,3,4}}
+
+\newcommand\demotext{For \textsterling 45, almost anything can be found floating in fields.\\
+	!`THE DAZED BROWN FOX QUICKLY GAVE 12345--67890 JUMPS!\\
+	--- ?`But aren't Kafka's Schlo\ss{} and \AE sop's \OE uvres often na\"\i ve vis-\`a-vis the d\ae monic ph\oe nix's official r\^ole in fluffy souffl\'es?
+}
+
+\newcommand\samplettxt{oO08 iIlL1 g9q <=>}
+\newcommand\samplett[1][]{#1\samplettxt}
+\newcommand\samplettit[1][]{\textit{#1\samplettxt}}
+\newcommand\samplettbf[1][]{\textbf{#1\samplettxt}}
+\newcommand\samplettbfit[1][]{\textbf{\textit{#1\samplettxt}}}
+\newcommand\sampletttbl[1][]{& \samplett[#1] &  \samplettit[#1] & \samplettbf[#1] & \samplettbfit[#1]}
+
+\newcommand\ligtxt{\detokenize{-> => != == === !== <= >= <-> :: // /* */ || -- ---}}
+
+\lstdefinestyle{doc}{language={[latex]TeX},basicstyle=\footnotesize\ttfamily,commentstyle=\itshape\color{gray},keywordstyle=\color{magenta},tabsize=4,frame=single}
+\lstdefinestyle{code}{language=python,basicstyle=\footnotesize\openmono,commentstyle=\itshape\color{gray},keywordstyle=\bfseries\color{magenta},tabsize=4,frame=single,columns=flexible,showstringspaces=false}
+\NewDocumentCommand\code{v}{\texttt{#1}}
+
+\begin{document}
+
+\part*{openmono (v 1.001)}
+
+\section{Usages}
+
+With \code{\usepackage{fontspec}} (so with \texttt{XeTeX} or \texttt{LuaLaTeX} compilation), the \texttt{openmono} package loads the \texttt{OpenMono} fonts (\texttt{https://openmono.com}, built on Iosevka), choosing the weight and the width by options.
+
+\smallskip
+
+\texttt{OpenMono} comes in 9 weights and 5 widths, upright and italic, so 90 \texttt{TTF} files for the main family. The files are named \texttt{OpenMono-<Width><Weight><Italic>.ttf}, the width \texttt{Normal} and the weight \texttt{Regular} being omitted, except when both are (\texttt{OpenMono-Regular.ttf} and \texttt{OpenMono-Italic.ttf}) :
+
+\begin{lstlisting}[style=doc]
+Weights : Thin ExtraLight Light Regular Medium SemiBold Bold ExtraBold Black
+Widths  : Normal (widest, 600/1000 em) SemiCondensed Condensed ExtraCondensed
+          UltraCondensed (450/1000 em)
+
+OpenMono-Regular.ttf                    OpenMono-Italic.ttf
+OpenMono-Bold.ttf                       OpenMono-BoldItalic.ttf
+OpenMono-Condensed.ttf                  OpenMono-CondensedItalic.ttf
+OpenMono-CondensedExtraBold.ttf         OpenMono-CondensedExtraBoldItalic.ttf
+OpenMono-UltraCondensedBlack.ttf        OpenMono-UltraCondensedBlackItalic.ttf
+\end{lstlisting}
+
+The package does \textit{not} use \texttt{fontspec} configuration files (it would need 45 of them): the file names are built from the options. Only the fonts you use must be installed (one family = 4 files, about 1\,MB each).
+
+\section{Package loading}
+
+\begin{lstlisting}[style=doc]
+\usepackage{openmono}                                   % Regular, Normal width
+\usepackage[weight=Light]{openmono}
+\usepackage[weight=Medium,width=SemiCondensed]{openmono}
+\usepackage[tt=false]{openmono}                         % do not change \ttfamily
+\end{lstlisting}
+
+With the package, \code{fontspec} is loaded, \code{\ttfamily} becomes \texttt{OpenMono} (unless \code{tt=false}) and the family \code{\openmono} is defined.
+
+\subsection{Options}
+
+\begin{tabular}{l>{\raggedright\arraybackslash}p{12.5cm}}
+	\code{weight=}     & base weight : \texttt{Thin}, \texttt{ExtraLight}, \texttt{Light}, \texttt{Regular} (default), \texttt{Medium}, \texttt{SemiBold}, \texttt{Bold}, \texttt{ExtraBold} or \texttt{Black} \\
+	\code{boldweight=} & weight of \code{\bfseries} (default \texttt{auto}, see below) \\
+	\code{width=}      & \texttt{Normal} (default), \texttt{SemiCondensed}, \texttt{Condensed}, \texttt{ExtraCondensed} or \texttt{UltraCondensed} \\
+	\code{wide}        & alias of \code{width=Normal} \\
+	\code{scale=}      & \texttt{fontspec} scale (default \texttt{MatchLowercase}) \\
+	\code{ligatures=}  & \texttt{true} (default) or \texttt{false} \\
+	\code{cv=}         & character variants, f.i. \code{cv={1,3}} \\
+	\code{rawfeature=} & raw OpenType features, f.i. \code{rawfeature={+zero}} \\
+	\code{tt=}         & \texttt{true} (default) or \texttt{false} : \texttt{OpenMono} as \code{\ttfamily} font \\
+\end{tabular}
+
+\smallskip
+
+Values are case-insensitive. The package options set the defaults of the families defined with \code{\NewOpenMonoFamily}.
+
+\subsection{Other families}
+
+\code{\NewOpenMonoFamily{\macro}{options}} defines a font family with the same options (the ones of the package are the default values) :
+
+\begin{lstlisting}[style=doc]
+\NewOpenMonoFamily\monocond{width=Condensed,weight=Medium}
+\NewOpenMonoFamily\mononolig{ligatures=false}
+\NewOpenMonoFamily\monoblack{weight=Thin,boldweight=Black}
+{\monocond Some narrow code}
+\end{lstlisting}
+
+\subsection{The bold weight}
+
+By default, \code{\bfseries} uses the weight three steps above the base weight (\texttt{Regular} gives \texttt{Bold}), capped at \texttt{Black}, in the same width :
+
+\medskip
+
+\begin{tabular}{llllllllll}
+	base & Thin & ExtraLight & Light & Regular & Medium & SemiBold & Bold & ExtraBold & Black \\
+	bold & Regular & Medium & SemiBold & Bold & ExtraBold & Black & Black & Black & Black \\
+\end{tabular}
+
+\medskip
+
+It can be changed with \code{boldweight=} (f.i. \code{[weight=Light,boldweight=Bold]{openmono}}).
+
+\section{What the package does}
+
+For the following loading :
+
+\begin{lstlisting}[style=doc]
+\usepackage[weight=Light,width=Condensed]{openmono}
+\end{lstlisting}
+
+the package calls (the same way for \code{\NewOpenMonoFamily}) :
+
+\begin{lstlisting}[style=doc]
+\setmonofont{OpenMono}[Extension=.ttf,
+    UprightFont=OpenMono-CondensedLight,
+    ItalicFont=OpenMono-CondensedLightItalic,
+    BoldFont=OpenMono-CondensedSemiBold,
+    BoldItalicFont=OpenMono-CondensedSemiBoldItalic,
+    HyphenChar=None, Scale=MatchLowercase]
+\end{lstlisting}
+
+With \code{ligatures=false}, \code{Contextuals=AlternateOff} is added, with \code{cv={1,3}}, \code{CharacterVariant={1,3}}.
+
+\pagebreak
+
+\section{Font Samples}
+
+\subsection{Weights (Normal width)}
+
+\noindent{\footnotesize \begin{tabular}{lllll}
+	\hline
+	Weight (bold) & Normal & Italic & Bold & BoldItalic \\ \hline
+	Thin (Regular)            \sampletttbl[\omthin] \\ \hline
+	ExtraLight (Medium)       \sampletttbl[\omxlight] \\ \hline
+	Light (SemiBold)          \sampletttbl[\omlight] \\ \hline
+	Regular (Bold)            \sampletttbl[\omregular] \\ \hline
+	Medium (ExtraBold)        \sampletttbl[\ommedium] \\ \hline
+	SemiBold (Black)          \sampletttbl[\omsemibold] \\ \hline
+	Bold (Black)              \sampletttbl[\ombold] \\ \hline
+	ExtraBold (Black)         \sampletttbl[\omxbold] \\ \hline
+	Black (Black)             \sampletttbl[\omblack] \\ \hline
+\end{tabular}}
+
+\subsection{Widths (Regular)}
+
+\noindent{\footnotesize \begin{tabular}{lllll}
+	\hline
+	Width & Normal & Italic & Bold & BoldItalic \\ \hline
+	Normal          \sampletttbl[\omregular] \\ \hline
+	SemiCondensed   \sampletttbl[\omsemicond] \\ \hline
+	Condensed       \sampletttbl[\omcond] \\ \hline
+	ExtraCondensed  \sampletttbl[\omxcond] \\ \hline
+	UltraCondensed  \sampletttbl[\omultra] \\ \hline
+\end{tabular}}
+
+\subsection{Text}
+
+\omregular\demotext\par\bigskip
+
+\omlight\demotext\par\bigskip
+
+\omcond\demotext\par
+
+\pagebreak
+
+\section{Ligatures and character variants}
+
+The 55 code ligatures of \texttt{OpenMono} are in the \texttt{calt} feature, and so active by default. They can be disabled with \code{ligatures=false} :
+
+\medskip
+
+\noindent{\small \begin{tabular}{ll}
+	\hline
+	Version & Sample \\ \hline
+	default (ligatures)       & {\omregular\ligtxt} \\
+	\code{ligatures=false}    & {\omnolig\ligtxt} \\ \hline
+\end{tabular}}
+
+\medskip
+
+The four character variants of the font (\texttt{cv01} to \texttt{cv04}, off by default) are available with \code{cv=} :
+
+\medskip
+
+\noindent{\small \begin{tabular}{lll}
+	\hline
+	cv & Description & Sample \\ \hline
+	-          & default                       & {\omregular 0O agf} \\
+	\code{cv=1} & zero with a tall slash        & {\omcvone 0O agf} \\
+	\code{cv=2} & single-storey \texttt{a}      & {\omcvtwo 0O agf} \\
+	\code{cv=3} & tailed \texttt{f}             & {\omcvthree 0O agf} \\
+	\code{cv=4} & double-storey \texttt{g}      & {\omcvfour 0O agf} \\
+	\code{cv={1,2,3,4}} & all of them           & {\omcvall 0O agf} \\ \hline
+\end{tabular}}
+
+\section{Algorithm samples}
+
+\subsection{With ligatures (default)}
+
+\begin{lstlisting}[style=code]
+def Fibonacci(n) :
+  # Check if input is 0 then it will print incorrect input
+  if n < 0 :
+    print("Incorrect input")
+  elif n == 0 :
+    return 0
+  elif 1 <= n <= 2 :
+    return 1
+  else :
+    return Fibonacci(n-1) + Fibonacci(n-2)
+\end{lstlisting}
+
+\subsection{Without ligatures}
+
+\begin{lstlisting}[style=code,basicstyle=\footnotesize\omnolig]
+def Fibonacci(n) :
+  # Check if input is 0 then it will print incorrect input
+  if n < 0 :
+    print("Incorrect input")
+  elif n == 0 :
+    return 0
+  elif 1 <= n <= 2 :
+    return 1
+  else :
+    return Fibonacci(n-1) + Fibonacci(n-2)
+\end{lstlisting}
+
+\subsection{Condensed, light}
+
+\begin{lstlisting}[style=code,basicstyle=\footnotesize\omcond]
+const similar = "oO08 iIlL1 g9qCGQ"
+window.toggleFavorite = (alias) => {
+  let favorites = JSON.parse(localStorage.getItem('favorites')) || []
+  if (favorites.indexOf(alias) > -1) {
+    favorites = favorites.filter((v) => v !== alias)
+  }
+}
+\end{lstlisting}
+
+\section{History}
+
+\begin{verbatim}
+v1.001: Initial version
+\end{verbatim}
+
+\end{document}
