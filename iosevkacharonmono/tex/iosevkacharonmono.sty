@@ -1,0 +1,28 @@
+% iosevkacharonmono.sty
+% C. Pierquet 2026
+% Iosevka Charon Mono typeface (https://github.com/jul-sh/iosevka-charon),
+% a derivative of Iosevka (https://github.com/be5invis/Iosevka),
+% is available under the SIL Open Font License 1.1 license.
+% Modelled on cascadiamono-otf.sty
+% This file is distributed under the terms of the LaTeX Project Public
+% License from CTAN archives in directory  macros/latex/base/lppl.txt.
+% Either version 1.3 or, at your option, any later version.
+
+\ProvidesPackage{iosevkacharonmono}[2026/12/02 v34.801 Supports Iosevka Charon Mono fonts for lualatex and xelatex.]
+
+\RequirePackage{xkeyval}
+
+\newcommand*{\IosevkaCharonMono@scale}{MatchLowercase}
+\DeclareOptionX{scale}{\renewcommand*{\IosevkaCharonMono@scale}{#1}}
+\ProcessOptionsX\relax
+
+\RequirePackage{fontspec}
+\defaultfontfeatures{
+  HyphenChar = None,
+  Scale      = \IosevkaCharonMono@scale}
+\newfontfamily\iosevkacharonmono{IosevkaCharonMono}
+\newfontfamily\iosevkacharonmonomedium{IosevkaCharonMono-Medium}
+\newfontfamily\iosevkacharonmonolight{IosevkaCharonMono-Light}
+\defaultfontfeatures{}
+
+\endinput

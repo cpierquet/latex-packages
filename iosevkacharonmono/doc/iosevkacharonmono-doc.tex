@@ -1,0 +1,227 @@
+% !TeX TXS-program:compile = txs:///arara
+% arara: lualatex: {shell: no, synctex: no, interaction: batchmode}
+
+\documentclass{article}
+\usepackage[margin=0.75in]{geometry}
+\usepackage{iosevkacharonmono}
+\usepackage{listings}
+\usepackage{xcolor}
+\setlength{\parindent}{0pt}
+
+\newcommand\demotext{For \textsterling 45, almost anything can be found floating in fields.\\
+	!`THE DAZED BROWN FOX QUICKLY GAVE 12345--67890 JUMPS!\\
+	--- ?`But aren't Kafka's Schlo\ss{} and \AE sop's \OE uvres often na\"\i ve vis-\`a-vis the d\ae monic ph\oe nix's official r\^ole in fluffy souffl\'es?
+}
+
+\newcommand\samplettxt{oO08 iIlL1 g9qCGQ <=>}
+\newcommand\samplett[1][]{#1\samplettxt}
+\newcommand\samplettit[1][]{\textit{#1\samplettxt}}
+\newcommand\samplettbf[1][]{\textbf{#1\samplettxt}}
+\newcommand\samplettbfit[1][]{\textbf{\textit{#1\samplettxt}}}
+\newcommand\sampletttbl[1][]{& \samplett[#1] &  \samplettit[#1] & \samplettbf[#1] & \samplettbfit[#1]}
+
+% families for the OpenType features samples
+\newfontfamily\charonoldstyle{IosevkaCharonMono}[Scale=MatchLowercase,Numbers=OldStyle]
+\newfontfamily\charonlining{IosevkaCharonMono}[Scale=MatchLowercase,Numbers=Lining]
+\newfontfamily\charonfractions{IosevkaCharonMono}[Scale=MatchLowercase,Fractions=On]
+
+\lstdefinestyle{doc}{language={[latex]TeX},basicstyle=\footnotesize\ttfamily,commentstyle=\itshape\color{gray},keywordstyle=\color{magenta},tabsize=4,frame=single}
+\lstdefinestyle{code}{language=python,basicstyle=\footnotesize\iosevkacharonmono,commentstyle=\itshape\color{gray},keywordstyle=\bfseries\color{magenta},tabsize=4,frame=single,showstringspaces=false}
+\NewDocumentCommand\code{v}{\texttt{#1}}
+
+\begin{document}
+
+\part*{iosevkacharonmono (v34.801)}
+
+\section{Usages}
+
+With \code{\usepackage{fontspec}} (so with \texttt{XeTeX} or \texttt{LuaLaTeX} compilation), you can use \texttt{Iosevka Charon Mono} fonts, a monospace derivative of Iosevka (\texttt{https://github.com/jul-sh/iosevka-charon}).
+
+\smallskip
+
+These fonts have \textit{no ligatures} (no \texttt{calt}/\texttt{liga} features), so there is only one version, without \texttt{Code} alias.
+
+\smallskip
+
+Following TrueType fonts are supported (version 34.801) :
+
+\begin{lstlisting}[style=doc]
+IosevkaCharonMono-Bold.ttf                 IosevkaCharonMono-BoldItalic.ttf
+IosevkaCharonMono-Italic.ttf               IosevkaCharonMono-Light.ttf
+IosevkaCharonMono-LightItalic.ttf          IosevkaCharonMono-Medium.ttf
+IosevkaCharonMono-MediumItalic.ttf         IosevkaCharonMono-Regular.ttf
+\end{lstlisting}
+
+\section{The default settings}
+
+The \texttt{fontspec} config for the \textit{normal} version :
+
+\begin{lstlisting}[style=doc]
+\defaultfontfeatures[IosevkaCharonMono]
+    {Extension=.ttf,
+    UprightFont=IosevkaCharonMono-Regular,
+    ItalicFont=IosevkaCharonMono-Italic,
+    BoldFont=IosevkaCharonMono-Bold,
+    BoldItalicFont=IosevkaCharonMono-BoldItalic}
+\end{lstlisting}
+
+The \texttt{fontspec} config for the other versions are :
+
+\begin{lstlisting}[style=doc]
+\defaultfontfeatures[IosevkaCharonMono-Medium]
+    {Extension=.ttf,
+    UprightFont=IosevkaCharonMono-Medium,
+    ItalicFont=IosevkaCharonMono-MediumItalic,
+    BoldFont=IosevkaCharonMono-Bold,
+    BoldItalicFont=IosevkaCharonMono-BoldItalic}
+\end{lstlisting}
+
+\begin{lstlisting}[style=doc]
+\defaultfontfeatures[IosevkaCharonMono-Light]
+    {Extension=.ttf,
+    UprightFont=IosevkaCharonMono-Light,
+    ItalicFont=IosevkaCharonMono-LightItalic,
+    BoldFont=IosevkaCharonMono-Medium,
+    BoldItalicFont=IosevkaCharonMono-MediumItalic}
+\end{lstlisting}
+
+\pagebreak
+
+\subsection{With config files}
+
+The idea is to propose \texttt{fontspec} config files to load correctly \texttt{IosevkaCharonMono} features.
+
+\begin{lstlisting}[style=doc]
+\usepackage{fontspec}
+\setmonofont{IosevkaCharonMono}[options]           %version regular
+\setmonofont{IosevkaCharonMono-Medium}[options]    %version medium
+\setmonofont{IosevkaCharonMono-Light}[options]     %version light
+\end{lstlisting}
+
+\subsection{With the package loading}
+
+With \code{\usepackage[scale=...]{iosevkacharonmono}}, \texttt{fontspec} is loaded, and \texttt{fontfamily} are defined (default scale : \texttt{MatchLowercase}) :
+
+\begin{lstlisting}[style=doc]
+\newfontfamily\iosevkacharonmono{IosevkaCharonMono}
+\newfontfamily\iosevkacharonmonomedium{IosevkaCharonMono-Medium}
+\newfontfamily\iosevkacharonmonolight{IosevkaCharonMono-Light}
+\end{lstlisting}
+
+\subsection{OpenType features}
+
+The fonts have no ligatures and no stylistic sets or character variants, but they have some useful features, available with the usual \texttt{fontspec} options (the zero is slashed by default) :
+
+\medskip
+
+\begin{tabular}{lll}
+	\code{Numbers=OldStyle}  & \texttt{onum}              & {\charonoldstyle 0123456789 ABC 1/2} \\
+	\code{Numbers=Lining}    & \texttt{lnum}              & {\charonlining 0123456789 ABC 1/2} \\
+	\code{Fractions=On}      & \texttt{frac}              & {\charonfractions 0123456789 ABC 1/2 3/4} \\
+\end{tabular}
+
+\section{Font Samples}
+
+\subsection{Normal version (Regular - Italic - Bold - BoldItalic)}
+
+\iosevkacharonmono
+
+\demotext\par\bigskip
+
+\textit{\demotext}\par\bigskip
+
+\textbf{\demotext}\par\bigskip
+
+\textbf{\textit{\demotext}}\par
+
+\subsection{Medium version (Medium - MediumItalic - Bold - BoldItalic)}
+
+\iosevkacharonmonomedium
+
+\demotext\par\bigskip
+
+\textit{\demotext}\par\bigskip
+
+\textbf{\demotext}\par\bigskip
+
+\textbf{\textit{\demotext}}\par
+
+\subsection{Light version (Light - LightItalic - Medium - MediumItalic)}
+
+\iosevkacharonmonolight
+
+\demotext\par\bigskip
+
+\textit{\demotext}\par\bigskip
+
+\textbf{\demotext}\par\bigskip
+
+\textbf{\textit{\demotext}}\par
+
+\pagebreak
+
+\section{Simple code samples}
+
+\noindent{\small \begin{tabular}{lllll}
+	\hline
+	Type & Normal & Italic & Bold & BoldItalic \\ \hline
+	ttdefault \sampletttbl[\ttfamily] \\ \hline
+	Regular \sampletttbl[\iosevkacharonmono]\\ \hline
+	Medium \sampletttbl[\iosevkacharonmonomedium] \\ \hline
+	Light \sampletttbl[\iosevkacharonmonolight] \\ \hline
+\end{tabular}}
+
+\section{Algorithm samples}
+
+\subsection{Normal version}
+
+\begin{lstlisting}[style=code]
+def Fibonacci(n) :
+  # Check if input is 0 then it will print incorrect input
+  if n < 0 :
+    print("Incorrect input")
+  elif n == 0 :
+    return 0
+  elif n == 1 or n == 2 :
+    return 1
+  else :
+    return Fibonacci(n-1) + Fibonacci(n-2)
+\end{lstlisting}
+
+\subsection{Medium version}
+
+\begin{lstlisting}[style=code,basicstyle=\footnotesize\iosevkacharonmonomedium]
+def Fibonacci(n) :
+  # Check if input is 0 then it will print incorrect input
+  if n < 0 :
+    print("Incorrect input")
+  elif n == 0 :
+    return 0
+  elif n == 1 or n == 2 :
+    return 1
+  else :
+    return Fibonacci(n-1) + Fibonacci(n-2)
+\end{lstlisting}
+
+\subsection{Light version}
+
+\begin{lstlisting}[style=code,basicstyle=\footnotesize\iosevkacharonmonolight]
+def Fibonacci(n) :
+  # Check if input is 0 then it will print incorrect input
+  if n < 0 :
+    print("Incorrect input")
+  elif n == 0 :
+    return 0
+  elif n == 1 or n == 2 :
+    return 1
+  else :
+    return Fibonacci(n-1) + Fibonacci(n-2)
+\end{lstlisting}
+
+\section{History}
+
+\begin{verbatim}
+v34.801 Initial version
+\end{verbatim}
+
+\end{document}
