@@ -2,9 +2,11 @@
 % licence       : Released under the LaTeX Project Public License v1.3c or later, see http://www.latex-project.org/lppl.txt
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesExplPackage{inlinegraphicx}{2026-10-03}{0.20d}{Insert inline graphicx with LaTeX3}
+\ProvidesExplPackage{inlinegraphicx}{2026-12-12}{0.21a}{Insert inline graphicx with LaTeX3}
 
 %====HISTORY
+% v 0.21a  Clipping of the image
+% v 0.20e  Images embedded in the source : \inlinegraphicsdata (LuaTeX, base64) & \inlinegraphicsdatapdf (pdfTeX, hexa JPEG)
 % v 0.20d  Macro for path & graphicspath & [inherit=false] option
 % v 0.20c  Macro for params
 % v 0.20b  Placeholder if file not found
@@ -15,6 +17,8 @@
 
 %====PACKAGE
 \RequirePackage { graphicx }
+\RequirePackage { xcolor }
+\RequirePackage { l3draw }
 
 %====MESSAGES
 \msg_new:nnn { inlinegraphicx } { file-not-found }
@@ -49,6 +53,20 @@
 \clist_new:N \l_extensions_inlinegraphicx_clist
 \clist_new:N \l_searchpath_inlinegraphicx_clist
 \bool_new:N \l_inlinegraphicx_exists_bool
+\tl_new:N  \l_clip_inlinegraphicx_tl
+\tl_new:N  \l_bordercolor_inlinegraphicx_tl
+\fp_new:N  \l_cliprad_inlinegraphicx_fp
+\dim_new:N \l_border_inlinegraphicx_dim
+\dim_new:N \l_clipx_inlinegraphicx_dim
+\dim_new:N \l_clipy_inlinegraphicx_dim
+\dim_new:N \l_clipX_inlinegraphicx_dim
+\dim_new:N \l_clipY_inlinegraphicx_dim
+\dim_new:N \l_cliprr_inlinegraphicx_dim
+\dim_new:N \l_clipkk_inlinegraphicx_dim
+\dim_new:N \l_clipY_save_inlinegraphicx_dim
+\dim_new:N \l_clipy_save_inlinegraphicx_dim
+\box_new:N \l_clipbox_inlinegraphicx_box
+\box_new:N \l_clipimg_inlinegraphicx_box
  
 %====KEYS
 \keys_define:nn { inlinegraphics }
@@ -65,6 +83,17 @@
     extensions .initial:n    = { .pdf, .png, .jpg, .jpeg, .eps },
     searchpath .clist_set:N  = \l_searchpath_inlinegraphicx_clist,
     searchpath .initial:n    = { },
+    clip .choices:nn         = { none , rect , roundrect , ellipse , circle }
+                               { \tl_set_eq:NN \l_clip_inlinegraphicx_tl \l_keys_choice_tl },
+    clip .initial:n          = { none },
+    clip .default:n          = { ellipse },
+    cliprad .fp_set:N        = \l_cliprad_inlinegraphicx_fp,
+    cliprad .initial:n       = { 0.25 },
+    border .dim_set:N        = \l_border_inlinegraphicx_dim,
+    border .initial:n        = { 0pt },
+    border .default:n        = { 0.5pt },
+    bordercolor .tl_set:N    = \l_bordercolor_inlinegraphicx_tl,
+    bordercolor .initial:n   = { black },
   }
 
 %====HOOK INHERIT
@@ -210,23 +239,130 @@
     \box_use:N \l_tmpb_box
   }
  
-\cs_new_protected:Npn \inlinegraphicx_insert:nn #1 #2
+% --- epaisseur de trait : le nom de la fonction l3draw a change selon les versions
+\cs_if_exist:NTF \draw_set_linewidth:n
+  { \cs_new_eq:NN \inlinegraphicx_linewidth:n \draw_set_linewidth:n }
   {
-    \bool_if:NTF \l_inlinegraphicx_exists_bool
+    \cs_if_exist:NTF \draw_linewidth:n
+      { \cs_new_eq:NN \inlinegraphicx_linewidth:n \draw_linewidth:n }
+      { \cs_new_protected:Npn \inlinegraphicx_linewidth:n #1 { } }
+  }
+% --- trace du contour de clipping : (x0,y0)-(x1,y1), rayon #5 pour roundrect
+\cs_new_protected:Npn \inlinegraphicx_clip_path:nnnnn #1#2#3#4#5
+  {
+    \str_case:VnF \l_clip_inlinegraphicx_tl
       {
-        \includegraphics
-          [ height = { \dim_use:N \l_height_inlinegraphicx_dim } , #1 ]
-          { \l_resolved_inlinegraphicx_tl }
-      }
-      {
-        \tl_if_empty:NTF \l_dummy_inlinegraphicx_tl
-          { \inlinegraphicx_dummybox: }
+        { rect }
+          { \draw_path_rectangle_corners:nn { #1 , #2 } { #3 , #4 } }
+        { ellipse }
           {
-            \includegraphics
-              [ height = { \dim_use:N \l_height_inlinegraphicx_dim } , #1 ]
-              { \l_dummy_inlinegraphicx_tl }
+            \draw_path_ellipse:nnn
+              { \dim_eval:n { (#1+#3)/2 } , \dim_eval:n { (#2+#4)/2 } }
+              { \dim_eval:n { (#3-#1)/2 } , 0pt }
+              { 0pt , \dim_eval:n { (#4-#2)/2 } }
+          }
+        { circle }
+          {
+            \dim_set:Nn \l_cliprr_inlinegraphicx_dim { #3 - #1 }
+            \dim_compare:nNnT { #4 - #2 } < { \l_cliprr_inlinegraphicx_dim }
+              { \dim_set:Nn \l_cliprr_inlinegraphicx_dim { #4 - #2 } }
+            \dim_set:Nn \l_cliprr_inlinegraphicx_dim { 0.5 \l_cliprr_inlinegraphicx_dim }
+            \draw_path_ellipse:nnn
+              { \dim_eval:n { (#1+#3)/2 } , \dim_eval:n { (#2+#4)/2 } }
+              { \dim_eval:n { \l_cliprr_inlinegraphicx_dim } , 0pt }
+              { 0pt , \dim_eval:n { \l_cliprr_inlinegraphicx_dim } }
           }
       }
+      {
+        % roundrect : quatre quarts de cercle approches par des courbes de Bezier
+        \dim_set:Nn \l_cliprr_inlinegraphicx_dim { \dim_max:nn { #5 } { 0pt } }
+        \dim_set:Nn \l_clipkk_inlinegraphicx_dim { 0.4477153 \l_cliprr_inlinegraphicx_dim }
+        \draw_path_moveto:n  { \dim_eval:n { #1 + \l_cliprr_inlinegraphicx_dim } , #2 }
+        \draw_path_lineto:n  { \dim_eval:n { #3 - \l_cliprr_inlinegraphicx_dim } , #2 }
+        \draw_path_curveto:nnn
+          { \dim_eval:n { #3 - \l_clipkk_inlinegraphicx_dim } , #2 }
+          { #3 , \dim_eval:n { #2 + \l_clipkk_inlinegraphicx_dim } }
+          { #3 , \dim_eval:n { #2 + \l_cliprr_inlinegraphicx_dim } }
+        \draw_path_lineto:n  { #3 , \dim_eval:n { #4 - \l_cliprr_inlinegraphicx_dim } }
+        \draw_path_curveto:nnn
+          { #3 , \dim_eval:n { #4 - \l_clipkk_inlinegraphicx_dim } }
+          { \dim_eval:n { #3 - \l_clipkk_inlinegraphicx_dim } , #4 }
+          { \dim_eval:n { #3 - \l_cliprr_inlinegraphicx_dim } , #4 }
+        \draw_path_lineto:n  { \dim_eval:n { #1 + \l_cliprr_inlinegraphicx_dim } , #4 }
+        \draw_path_curveto:nnn
+          { \dim_eval:n { #1 + \l_clipkk_inlinegraphicx_dim } , #4 }
+          { #1 , \dim_eval:n { #4 - \l_clipkk_inlinegraphicx_dim } }
+          { #1 , \dim_eval:n { #4 - \l_cliprr_inlinegraphicx_dim } }
+        \draw_path_lineto:n  { #1 , \dim_eval:n { #2 + \l_cliprr_inlinegraphicx_dim } }
+        \draw_path_curveto:nnn
+          { #1 , \dim_eval:n { #2 + \l_clipkk_inlinegraphicx_dim } }
+          { \dim_eval:n { #1 + \l_clipkk_inlinegraphicx_dim } , #2 }
+          { \dim_eval:n { #1 + \l_cliprr_inlinegraphicx_dim } , #2 }
+        \draw_path_close:
+      }
+  }
+% --- applique le clipping (et la bordure) a la boite #1 (graphique) et l'utilise
+\cs_new_protected:Npn \inlinegraphicx_clipbox:N #1
+  {
+    \mode_leave_vertical:
+    \str_if_eq:VnTF \l_clip_inlinegraphicx_tl { none }
+      { \box_use:N #1 }
+      {
+        \dim_set:Nn \l_clipY_save_inlinegraphicx_dim { \box_ht:N #1 }
+        \dim_set:Nn \l_clipy_save_inlinegraphicx_dim { \box_dp:N #1 }
+        \dim_set:Nn \l_clipx_inlinegraphicx_dim { 0pt }
+        \dim_set:Nn \l_clipy_inlinegraphicx_dim { - \box_dp:N #1 }
+        \dim_set:Nn \l_clipX_inlinegraphicx_dim { \box_wd:N #1 }
+        \dim_set:Nn \l_clipY_inlinegraphicx_dim { \box_ht:N #1 }
+        \dim_set:Nn \l_cliprr_inlinegraphicx_dim
+          { \fp_eval:n { \l_cliprad_inlinegraphicx_fp
+              * \dim_to_fp:n { \dim_min:nn { \box_wd:N #1 } { \box_ht:N #1 + \box_dp:N #1 } } } pt }
+        \hbox_set:Nn \l_clipbox_inlinegraphicx_box
+          {
+            \draw_begin:
+              \inlinegraphicx_clip_path:nnnnn
+                { \l_clipx_inlinegraphicx_dim } { \l_clipy_inlinegraphicx_dim }
+                { \l_clipX_inlinegraphicx_dim } { \l_clipY_inlinegraphicx_dim }
+                { \l_cliprr_inlinegraphicx_dim }
+              \draw_path_use_clear:n { clip }
+              \draw_box_use:N #1
+              \dim_compare:nNnT { \l_border_inlinegraphicx_dim } > { 0pt }
+                {
+                  \group_begin:
+                    \exp_args:NV \color \l_bordercolor_inlinegraphicx_tl
+                    \inlinegraphicx_linewidth:n { \l_border_inlinegraphicx_dim }
+                    \dim_add:Nn \l_clipx_inlinegraphicx_dim { 0.5 \l_border_inlinegraphicx_dim }
+                    \dim_add:Nn \l_clipy_inlinegraphicx_dim { 0.5 \l_border_inlinegraphicx_dim }
+                    \dim_sub:Nn \l_clipX_inlinegraphicx_dim { 0.5 \l_border_inlinegraphicx_dim }
+                    \dim_sub:Nn \l_clipY_inlinegraphicx_dim { 0.5 \l_border_inlinegraphicx_dim }
+                    \dim_sub:Nn \l_cliprr_inlinegraphicx_dim { 0.5 \l_border_inlinegraphicx_dim }
+                    \inlinegraphicx_clip_path:nnnnn
+                      { \l_clipx_inlinegraphicx_dim } { \l_clipy_inlinegraphicx_dim }
+                      { \l_clipX_inlinegraphicx_dim } { \l_clipY_inlinegraphicx_dim }
+                      { \l_cliprr_inlinegraphicx_dim }
+                    \draw_path_use_clear:n { stroke }
+                  \group_end:
+                }
+            \draw_end:
+          }
+        \box_set_ht:Nn \l_clipbox_inlinegraphicx_box { \l_clipY_save_inlinegraphicx_dim }
+        \box_set_dp:Nn \l_clipbox_inlinegraphicx_box { \l_clipy_save_inlinegraphicx_dim }
+        \box_use:N \l_clipbox_inlinegraphicx_box
+      }
+  }
+\cs_new_protected:Npn \inlinegraphicx_insert:nn #1 #2
+  {
+    \hbox_set:Nn \l_clipimg_inlinegraphicx_box
+      {
+        \bool_if:NTF \l_inlinegraphicx_exists_bool
+          { \includegraphics [ height = { \dim_use:N \l_height_inlinegraphicx_dim } , #1 ] { \l_resolved_inlinegraphicx_tl } }
+          {
+            \tl_if_empty:NTF \l_dummy_inlinegraphicx_tl
+              { \inlinegraphicx_dummybox: }
+              { \includegraphics [ height = { \dim_use:N \l_height_inlinegraphicx_dim } , #1 ] { \l_dummy_inlinegraphicx_tl } }
+          }
+      }
+    \inlinegraphicx_clipbox:N \l_clipimg_inlinegraphicx_box
   }
  
 %====MAIN MACRO
@@ -295,14 +431,83 @@
 }
 
 %====SIMPLE WRAPPER
-\NewDocumentCommand \safeincludegraphics { O { } m }
+\NewDocumentCommand \safeincludegraphics { O { } D < > { } m }
 {
   \group_begin:
-  \inlinegraphicx_check_exist:n { #2 }
-  \bool_if:NTF \l_inlinegraphicx_exists_bool
-    { \includegraphics [ #1 ] { \l_resolved_inlinegraphicx_tl } }
-    { \includegraphics [ #1 ] { example-image.pdf } }
+  \keys_set:nn { inlinegraphics } { #2 }
+  \inlinegraphicx_check_exist:n { #3 }
+  \hbox_set:Nn \l_clipimg_inlinegraphicx_box
+    {
+      \bool_if:NTF \l_inlinegraphicx_exists_bool
+        { \includegraphics [ #1 ] { \l_resolved_inlinegraphicx_tl } }
+        { \includegraphics [ #1 ] { example-image.pdf } }
+    }
+  \inlinegraphicx_clipbox:N \l_clipimg_inlinegraphicx_box
   \group_end:
 }
+
+\ExplSyntaxOff
+%====IMAGES EMBEDDED IN THE SOURCE (written with the "normal" syntax : spaces matter in the Lua / PDF code)
+%--- LuaTeX : decodes base64 and writes the file, then \inlinegraphics{name.ext} (or \includegraphics) works
+\newcommand\includegraphicsdata[2]{%
+  \ifdefined\directlua
+    \directlua{
+      local b='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
+      local s=[=[#2]=]
+      local out,n,acc={},0,0
+      for c in s:gmatch('[A-Za-z0-9+/]') do
+        acc=acc*64+(b:find(c,1,true)-1)
+        n=n+1
+        if n==4 then
+          table.insert(out,string.char((acc>>16)&255,(acc>>8)&255,acc&255))
+          acc,n=0,0
+        end
+      end
+      if n==2 then table.insert(out,string.char((acc>>4)&255))
+      elseif n==3 then table.insert(out,string.char((acc>>10)&255,(acc>>2)&255)) end
+      local f=io.open('#1','wb')
+      f:write(table.concat(out))
+      f:close()
+    }%
+  \else
+    \PackageError{inlinegraphicx}{\string\includegraphicsdata\space needs LuaLaTeX}%
+      {Use \string\includegraphicsdatapdf\space (JPEG, hexadecimal) with pdfLaTeX.}%
+  \fi
+}
+%--- pdfTeX : JPEG in hexadecimal, put directly in the PDF (no file)
+%    \includegraphicsdatapdf{name}{width px}{height px}{DeviceRGB|DeviceGray}{hexa}
+\newcommand\includegraphicsdatapdf[5]{%
+  \ifdefined\directlua
+    \PackageError{inlinegraphicx}{\string\includegraphicsdatapdf\space is for pdfLaTeX only}%
+      {Use \string\includegraphicsdata\space (base64) with LuaLaTeX.}%
+  \else
+    \begingroup
+      \pdfcompresslevel=0
+      \immediate\pdfobj stream attr{/Type /XObject /Subtype /Image /Width #2 /Height #3
+        /ColorSpace /#4 /BitsPerComponent 8 /Filter [/ASCIIHexDecode /DCTDecode]}{#5>}%
+      \edef\inlinegraphicx@tmp{\the\pdflastobj}%
+      \setbox0\hbox to #2bp{\vbox to #3bp{\vss
+        \pdfliteral{q #2 0 0 #3 0 0 cm /Im Do Q}}\hss}%
+      \immediate\pdfxform resources{/XObject << /Im \inlinegraphicx@tmp\space 0 R >>}0%
+      \xdef\inlinegraphicx@tmp{\the\pdflastxform}%
+    \endgroup
+    \expandafter\xdef\csname inlinegraphicx@xform@#1\endcsname{\inlinegraphicx@tmp}%
+  \fi
+}
+%--- pdfTeX : displays an image defined with \includegraphicsdatapdf ; \includegraphicsdatapdfuse{name}{width}
+\newcommand\includegraphicsdatapdfuse[2]{%
+  \ifdefined\directlua
+    \PackageError{inlinegraphicx}{\string\includegraphicsdatapdfuse\space is for pdfLaTeX only}%
+      {Use \string\includegraphics\space with LuaLaTeX, after \string\includegraphicsdata.}%
+  \else
+    \ifcsname inlinegraphicx@xform@#1\endcsname
+      \resizebox{#2}{!}{\pdfrefxform\csname inlinegraphicx@xform@#1\endcsname\relax}%
+    \else
+      \PackageError{inlinegraphicx}{Image '#1' unknown}%
+        {Define it first with \string\includegraphicsdatapdf.}%
+    \fi
+  \fi
+}
+\ExplSyntaxOn
 
 \endinput

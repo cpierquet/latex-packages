@@ -3,13 +3,15 @@
 
 \NeedsTeXFormat{LaTeX2e}
 
-\ProvidesPackage{CreationBoites}[2026/11/07 0.21a Macros pour creer des boites tcbox simples, avec personnalisation(s)]
+\ProvidesPackage{CreationBoites}[2026/12/12 0.21c Macros pour creer des boites tcbox simples, avec personnalisation(s)]
 
 %====VARIABLES
-\def\cbpackagedate{2026/11/07}
-\def\cbpackageversion{0.21a}
+\def\cbpackagedate{2026/12/12}
+\def\cbpackageversion{0.21c}
 
 %====HISTORIQUE
+% v 0.21c  Style alternatif 'pastille'
+% v 0.21b  Style txmirror
 % v 0.21a  Ajout d'une autre macro générique pour un logo avec paramètres
 % v 0.20f  Ajout d'une macro générique pour un logo coin BasDroit
 % v 0.20e  Bugfix mineurs sur les arguments optionnels
@@ -895,6 +897,101 @@
   }%
 }
 
+%====STYLE n°4 miroir
+\tcbset{altaltbaseboiteCmirror/.style={%#1 = color
+  enhanced,boxrule=0.375mm,
+  boxsep=1mm,top=1mm,bottom=1mm,left=2.5mm,right=2.5mm,
+  colframe=#1,
+  attach boxed title to top right={yshift*=-\tcboxedtitleheight},
+  boxed title size=title,
+  boxed title style={%
+    rounded corners=northeast,
+    rounded corners=northwest,
+    colback=tcbcolframe,
+    boxrule=0pt,
+    },
+  underlay boxed title={%
+    \path[fill=tcbcolframe] (title.south east)--(title.south west)
+    to[out=180, in=0] ([xshift=-5mm]title.west)--
+    (title.center-|frame.west)
+    [rounded corners=5pt] |-
+    (frame.north) -| cycle;
+    },
+  colback=#1!2.5!white
+  }
+}
+
+\NewDocumentCommand\CreationBoiteCAltMirror{ O{} m m m m m !O{} }{%
+  %1 = couleur
+  %2 = nom
+  %3 = compteur
+  %4 = label singulier
+  %5 = label pluriel
+  %6 = before label
+  %7 = options persos tcbox
+  %counter
+  \newcounter{#3}%création
+  \setcounter{#3}{0}%initialisation
+  %testcouleurl3
+  \colorlet{cbcoulbord#2}{#1}%
+  %next
+  \NewDocumentEnvironment{#2}{ O{} D<>{} }%
+  {%
+    \restoreKV[cpaltboites]%
+    \setKV[cpaltboites]{##1}%
+    \ifboolKV[cpaltboites]{Pluriel}%
+      {\def\tmplabelboite{#5}}%
+      {\def\tmplabelboite{#4}}%
+    \tcbset{reset}%
+    \colorlet{cbcoulbord}{cbcoulbord#2}%
+    \tcolorbox%
+      [%
+      altaltbaseboiteCmirror={#1},%
+      #7,##2,%
+      title={\cbgenabtitre{white}{#2}{#3}{#4}{#5}{#6}},
+      ]
+  }%
+  {%
+    \endtcolorbox%
+  }%
+}
+
+\NewDocumentCommand\CreationBoiteCAltMirrorResetSection{ O{} m m m m m !O{} }{%
+  %1 = couleur
+  %2 = nom
+  %3 = compteur
+  %4 = label singulier
+  %5 = label pluriel
+  %6 = before label
+  %7 = options persos tcbox
+  %counter
+  \newcounter{#3}%création
+  \setcounter{#3}{0}%initialisation
+  \counterwithin{#3}{section}%
+  %testcouleurl3
+  \colorlet{cbcoulbord#2}{#1}%
+  %next
+  \NewDocumentEnvironment{#2}{ O{} D<>{} }%
+  {%
+    \restoreKV[cpaltboites]%
+    \setKV[cpaltboites]{##1}%
+    \ifboolKV[cpaltboites]{Pluriel}%
+      {\def\tmplabelboite{#5}}%
+      {\def\tmplabelboite{#4}}%
+    \tcbset{reset}%
+    \colorlet{cbcoulbord}{cbcoulbord#2}%
+    \tcolorbox%
+      [%
+      altaltbaseboiteCmirror={#1},%
+      #7,##2,%
+      title={\cbgenabtitre{white}{#2}{#3}{#4}{#5}{#6}},
+      ]
+  }%
+  {%
+    \endtcolorbox%
+  }%
+}
+
 %====STYLE BICOLORE (style externe tcbset)
 \tcbset{daltbaseboite/.style={%
   enhanced,
@@ -1043,6 +1140,158 @@
   \newtcbtheorem[#5]{#2}{#3}{#2ThStyle}{#4}%
 }
 
+%====STYLE PASTILLE (inspiré CSS "border-shape") — style externe tcbset
+\tcbset{
+  pastille rayon/.store in=\cbpastrayon,         pastille rayon=0.875em,
+  pastille marge/.store in=\cbpastmarge,         pastille marge=0.275em,
+  pastille raccord/.store in=\cbpastraccord,     pastille raccord=0.25em,
+  pastille titre/.store in=\cbpasttitre,         pastille titre={},
+  pastille soustitre/.store in=\cbpastsoustitre, pastille soustitre={},
+}
+\tikzset{%
+  pastille couleur/.style={%
+    draw=cbpastcoul, fill=cbpastcoul!2, line width=1.1pt, line join=round}
+}
+\tikzset{%
+  pastille logo/.style={%
+    text=white,font=\bfseries}
+}
+\newcommand\cbpastgeom{%
+  \pgfmathsetmacro\cbRho{\cbpastrayon}%
+  \pgfmathsetmacro\cbGap{\cbpastmarge}%
+  \pgfmathsetmacro\cbF{\cbpastraccord}%
+  \pgfmathsetmacro\cbR{\cbRho+\cbGap}%
+  \pgfmathsetmacro\cbA{\cbR}%
+  \pgfmathsetmacro\cbyF{-\cbA-sqrt((\cbR+\cbF)^2-(\cbA-\cbF)^2)}%
+  \pgfmathsetmacro\cbphi{atan2(-\cbA-\cbyF,\cbA-\cbF)}%
+  \pgfmathsetmacro\cbp{(\cbA-\cbF)*\cbR/(\cbR+\cbF)}%
+  \pgfmathsetmacro\cbq{(-\cbA-\cbyF)*\cbR/(\cbR+\cbF)}%
+  \pgfmathsetmacro\cbthetaa{atan2(-\cbq,-\cbp)}%
+  \pgfmathsetmacro\cbthetab{atan2(\cbp,\cbq)}%
+  \pgfmathsetmacro\cbpsi{atan2(-\cbA+\cbF,\cbA+\cbyF)}%
+  \path let \p1=($(frame.south east)-(frame.north west)$) in
+    \pgfextra{\xdef\cbW{\x1}\xdef\cbH{\the\dimexpr-\y1\relax}};%
+}
+\newcommand\cbpasthead[1]{%
+  \fill[cbpastcoul] (\cbA pt,-\cbA pt) circle (\cbRho pt);%
+  \begin{scope}
+    \clip (\cbA pt,-\cbA pt) circle (\cbRho pt);%
+    \node[pastille logo] at (\cbA pt,-\cbA pt) {#1};%
+  \end{scope}
+  \node[anchor=west,font=\policetitreboite,text=black!66!cbpastcoul]
+    at (\cbA pt+\cbR pt+0.125em,-\cbA pt)
+    {\vphantom{(qÉ)}\cbpastuline{\cbpasttitre}};%
+  \node[anchor=east,font=\policesoustitreboite,text=black!66!cbpastcoul]
+    at (\cbW-0.4em,-\cbA pt) {\cbpastsoustitre};%
+}
+\newcommand\cbpastcontour[1]{%
+  \path[pastille couleur]
+    (0pt,-\cbH) -- (0pt,\cbyF pt)
+    arc[start angle=180,end angle=\cbphi,radius=\cbF pt]
+    arc[start angle=\cbthetaa,end angle=\cbthetab,radius=\cbR pt]
+    arc[start angle=\cbpsi,end angle=-270,radius=\cbF pt]
+    -- (\cbW,0pt) -- (\cbW,-\cbH) #1;%
+}
+\tcbset{
+  pastille/.style 2 args={%
+    enhanced,frame empty,interior empty,%
+    boxrule=1.25pt,%
+    top={\dimexpr(\cbpastrayon+\cbpastrayon+\cbpastmarge+\cbpastmarge+0.25em)\relax},%
+    left=0.4em,right=0.4em,bottom=0.25em,%
+    before skip=1em,after skip=1em,%
+    underlay unbroken={%
+      \cbpastgeom
+      \begin{scope}[shift={(frame.north west)}]%
+        \colorlet{cbpastcoul}{#1}%
+        \cbpastcontour{-- cycle}%
+        \cbpasthead{#2}%
+      \end{scope}%
+    },%
+    underlay first={%
+      \cbpastgeom
+      \begin{scope}[shift={(frame.north west)}]%
+        \colorlet{cbpastcoul}{#1}%
+        \cbpastcontour{}%
+        \cbpasthead{#2}%
+        \path[pastille couleur,fill=none,densely dashed]
+          (0pt,-\cbH+5mm) -- (0pt,-\cbH) (\cbW,-\cbH+5mm) -- (\cbW,-\cbH);%
+      \end{scope}%
+    },%
+    underlay middle={%
+      \cbpastgeom
+      \begin{scope}[shift={(frame.north west)}]%
+        \colorlet{cbpastcoul}{#1}%
+        \path[pastille couleur,draw=none] (0pt,0pt) rectangle (\cbW,-\cbH);%
+        \path[pastille couleur,fill=none] (0pt,-5mm) -- (0pt,-\cbH+5mm) (\cbW,-5mm) -- (\cbW,-\cbH+5mm);%
+        \path[pastille couleur,fill=none,densely dashed]
+          (0pt,0pt) -- (0pt,-5mm) (\cbW,0pt) -- (\cbW,-5mm)
+          (0pt,-\cbH+5mm) -- (0pt,-\cbH) (\cbW,-\cbH+5mm) -- (\cbW,-\cbH);%
+      \end{scope}%
+    },%
+    underlay last={%
+      \cbpastgeom
+      \begin{scope}[shift={(frame.north west)}]%
+        \colorlet{cbpastcoul}{#1}%
+        \path[pastille couleur,fill=none] (0pt,-5mm) -- (0pt,-\cbH) -- (\cbW,-\cbH) -- (\cbW,-5mm);%
+        \path[pastille couleur,fill=none,densely dashed]
+          (0pt,0pt) -- (0pt,-5mm) (\cbW,0pt) -- (\cbW,-5mm);%
+      \end{scope}%
+    },%
+    breakable,opacityback=0,opacityframe=0,%
+  }%
+}
+\newcommand\cbpastulinesoul[1]{%
+  \renewcommand\ULthickness{\cbulinethick}\settodepth\ULdepth{\hbox{pqyj}}\uline{#1}}
+\newcommand\cbpastulineoff[1]{#1}
+\newcommand\cbpaltgentitre[1]{%
+  \ifboolKV[cpaltboites]{SouligneLabel}{\let\cbpastuline\cbpastulinesoul}{\let\cbpastuline\cbpastulineoff}%
+  \intcbteststreq{\cbpersonalcpt}{}%
+    {\def\cbpalttmpc{#1}}%
+    {\def\cbpalttmpc{\cbpersonalcpt}}%
+  \ifboolKV[cpaltboites]{Compteur}%
+    {\stepcounter{\cbpalttmpc}%
+     \protected@edef\cbpalttitretxt{\tmplabelboite\ifx\cpaltboitescplttitre\empty\else~\fi\cpaltboitescplttitre~\csname the\cbpalttmpc\endcsname}}%
+    {\protected@edef\cbpalttitretxt{\tmplabelboite\cpaltboitescplttitre}}%
+}
+\NewDocumentCommand\cbpaltcreeenv{ O{} m m m m m !O{} }{%
+  %1 = couleur  %2 = nom  %3 = compteur  %4 = label sing.  %5 = label plur.
+  %6 = contenu de la pastille (icône, emoji, \inlinegraphics{...}, lettre…)
+  %7 = options persos tcbox
+  \colorlet{cbcoulbord#2}{#1}%
+  \colorlet{cbcoulfond#2}{cbcoulbord#2!2}%
+  \NewDocumentEnvironment{#2}{ O{} D<>{} }%
+  {%
+    \restoreKV[cpaltboites]%
+    \setKV[cpaltboites]{##1}%
+    \ifboolKV[cpaltboites]{Pluriel}%
+      {\def\tmplabelboite{#5}}%
+      {\def\tmplabelboite{#4}}%
+    \cbpaltgentitre{#3}%
+    \tcbset{reset}%
+    \colorlet{cbcoulbord}{cbcoulbord#2}%
+    \colorlet{cbcoulfond}{cbcoulfond#2}%
+    \tcolorbox[%
+      pastille={#1}{#6},%
+      pastille titre=\cbpalttitretxt,%
+      pastille soustitre=\cpaltboitessoustitre,%
+      #7,##2%
+    ]%
+  }%
+  {\endtcolorbox}%
+}
+
+%====MACRO \CreationBoitePAlt
+\NewDocumentCommand\CreationBoitePAlt{ O{} m m m m m !O{} }{%
+  \newcounter{#3}\setcounter{#3}{0}%
+  \cbpaltcreeenv[#1]{#2}{#3}{#4}{#5}{#6}[#7]%
+}
+
+%====VARIANTE RESET SECTION
+\NewDocumentCommand\CreationBoitePAltResetSection{ O{} m m m m m !O{} }{%
+  \newcounter{#3}\setcounter{#3}{0}\counterwithin{#3}{section}%
+  \cbpaltcreeenv[#1]{#2}{#3}{#4}{#5}{#6}[#7]%
+}
+
 %====MACRO UNIQUE
 \defKV[cbgenereboite]{%
   style=\def\cbgenboitestyle{#1}
@@ -1055,7 +1304,7 @@
 \NewDocumentCommand\GenereBoite{ D<>{} O{} m m m m m !O{} }{%
   \restoreKV[cbgenereboite]%
   \setKV[cbgenereboite]{#1}%
-  \intcbtestsubstr{,ab,cp,ha,tx,default,pfb,dc,}{,\cbgenboitestyle,}%
+  \intcbtestsubstr{,ab,cp,ha,tx,default,pfb,dc,txmirror,pa,}{,\cbgenboitestyle,}%
     {}% valeur connue, on continue
     {\def\cbgenboitestyle{default}}% valeur inconnue, on remet default par défaut
   \intcbteststreq{\cbgenboitestyle}{cp}%
@@ -1102,6 +1351,17 @@
         }%
     }%
     {}%
+  \intcbteststreq{\cbgenboitestyle}{txmirror}%
+    {%
+      \ifboolKV[cbgenereboite]{reset section}%
+        {%
+          \CreationBoiteCAltMirrorResetSection[#2]{#3}{#4}{#5}{#6}{#7}[#8]%
+        }%
+        {%
+          \CreationBoiteCAltMirror[#2]{#3}{#4}{#5}{#6}{#7}[#8]%
+        }%
+    }%
+    {}%
   \intcbteststreq{\cbgenboitestyle}{default}%
     {%
       \CreationBoite[#2]{#3}{#4}{#7}{#5/#6}[#8]%
@@ -1117,6 +1377,13 @@
   \intcbteststreq{\cbgenboitestyle}{pfb}%
     {%
       \CreationBoiteTcbTheorem[#2]{#3}{#5}{#4}<#8>[#7]%
+    }%
+    {}%
+  \intcbteststreq{\cbgenboitestyle}{pa}%
+    {%
+      \ifboolKV[cbgenereboite]{reset section}%
+        {\CreationBoitePAltResetSection[#2]{#3}{#4}{#5}{#6}{#7}[#8]}%
+        {\CreationBoitePAlt[#2]{#3}{#4}{#5}{#6}{#7}[#8]}%
     }%
     {}%
 }
