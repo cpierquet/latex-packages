@@ -3,6 +3,7 @@
 % Released under the LaTeX Project Public License v1.3c or later, see http://www.latex-project.org/lppl.txt
 
 %===trad fr/en ok (environnements aussi, dupliqués...)
+%4.02d  Corrections mineures
 %4.01d  Propagation des clés pour insertion code piton + factorisation du code
 %4.01b  Bugfix sur les clés booléennes
 %4.00f  Couleurs fond piton 
@@ -794,7 +795,7 @@
   %renext
   \tcbset{reset}%
   \SetPitonStyle[Python]{Number=\color{\CODPITcolnb} }%
-  \PitonOptions{width=\ConsPyluaLarg-5mm,break-lines,end-of-broken-line={\,},continuation-symbol={\;},#1}%
+  \PitonOptions{width=\ConsPyluaLarg-6mm-2pt,break-lines,end-of-broken-line={\,},continuation-symbol={\;},#1}%
   %\PitonOptions{line-numbers=false,left-margin=0mm}%
   \PitonOptions{background-color=none,prompt-background-color=none}%
   \PyLTVerbatimEnv%
@@ -849,7 +850,7 @@
   %renext
   \tcbset{reset}%
   \SetPitonStyle[Python]{Number=\color{\CODPITcolnb} }%
-  \PitonOptions{width=\ConsPyluaLarg-5mm,break-lines,end-of-broken-line={\,},continuation-symbol={\;},#1}%
+  \PitonOptions{width=\ConsPyluaLarg-6mm-2pt,break-lines,end-of-broken-line={\,},continuation-symbol={\;},#1}%
   %\PitonOptions{line-numbers=false,left-margin=0mm}%
   \PitonOptions{background-color=none,prompt-background-color=none}%
   \PyLTVerbatimEnv
@@ -921,7 +922,7 @@
   \setKV[pitonthonny]{#1}%
   \settowidth{\LargeurNumbersThonny}{\footnotesize\texttt{00}}%
   \SetPitonStyle[Python]{Number=\color{\CODPITcolnb}}%
-  \PitonOptions{width=\LargeurThonny-5mm,left-margin=\LargeurNumbersThonny+1mm,line-numbers={skip-empty-lines=false,label-empty-lines=true},break-lines,indent-broken-lines,continuation-symbol={},#3}%
+  \PitonOptions{width=\LargeurThonny-6mm-2pt,left-margin=\LargeurNumbersThonny+1mm,line-numbers={skip-empty-lines=false,label-empty-lines=true},break-lines,indent-broken-lines,continuation-symbol={},#3}%
   \PitonOptions{background-color=none,prompt-background-color=none}%
   %--gestion du gobble
   \IfStrEqCase{\thonnypitongobble}{%
@@ -951,7 +952,7 @@
   \setKV[pitonthonny]{#1}%
   \settowidth{\LargeurNumbersThonny}{\footnotesize\texttt{00}}%
   \SetPitonStyle[Python]{Number=\color{\CODPITcolnb}}%
-  \PitonOptions{width=\LargeurThonny-5mm,left-margin=\LargeurNumbersThonny+1mm,line-numbers={skip-empty-lines=false,label-empty-lines=true},break-lines,indent-broken-lines,continuation-symbol={},#3}%
+  \PitonOptions{width=\LargeurThonny-6mm-2pt,left-margin=\LargeurNumbersThonny+1mm,line-numbers={skip-empty-lines=false,label-empty-lines=true},break-lines,indent-broken-lines,continuation-symbol={},#3}%
   \PitonOptions{background-color=none,prompt-background-color=none}%
   %--gestion du gobble
   \IfStrEqCase{\thonnypitongobble}{%
@@ -979,7 +980,7 @@
   \tcbset{reset}%
   \settowidth{\LargeurNumbersThonny}{\footnotesize\texttt{00}}%
   \SetPitonStyle[Python]{Number=\color{\CODPITcolnb}}%
-  \PitonOptions{width=\LargeurThonny-5mm,left-margin=\LargeurNumbersThonny+1mm,line-numbers,line-numbers={skip-empty-lines=false,label-empty-lines=true},break-lines,indent-broken-lines,continuation-symbol={}}%
+  \PitonOptions{width=\LargeurThonny-6mm-2pt,left-margin=\LargeurNumbersThonny+1mm,line-numbers,line-numbers={skip-empty-lines=false,label-empty-lines=true},break-lines,indent-broken-lines,continuation-symbol={}}%
   \PitonOptions{background-color=none,prompt-background-color=none}%
   \tcbset{tcbthonnypiton/.style={title=\vphantom{pf}\thonnypitonfilename\:\textcolor{gray}{×}},before skip=0.33\baselineskip,after skip=0.33\baselineskip}%
   \tcolorbox[sharp corners=all,enhanced,size=small,width=\LargeurThonny,colframe=gray,colback=lightgray!5,tcbthonnypiton,fonttitle=\scriptsize\sffamily,coltitle=black,attach boxed title to top left={yshift*=-0.4pt},fontupper=\footnotesize,bottom=\pflpitontcboxbottom,boxed title style={size=tight,colback=lightgray!15,sharp corners=all,boxrule=0.4pt,boxsep=2pt},boxrule=0.4pt,overlay={\begin{tcbclipinterior}\fill[draw=none,gray!25] ([shift={(0.4pt,0.4pt)}]frame.south west) rectangle ([shift={(\LargeurNumbersThonny+1mm+0.8pt,-0.4pt)}]frame.north west) ;\end{tcbclipinterior}},#3]%
@@ -1011,7 +1012,7 @@
   }
   \IfInteger{\thonnypitongobble}{\PitonOptions{gobble=\thonnypitongobble}}{}%
   %--fin gestion du gobble
-  \PitonOptions{width={\LargeurThonny-5mm},break-lines,end-of-broken-line={\,},continuation-symbol={\;}}%
+  \PitonOptions{width={\LargeurThonny-6mm-2pt},break-lines,end-of-broken-line={\,},continuation-symbol={\;}}%
   \tcolorbox[sharp corners=all,enhanced,size=small,width=\LargeurThonny,colframe=gray,colback=white,tcbthonnypitonconsole,fonttitle=\scriptsize\sffamily,coltitle=black,
   attach boxed title to top left={yshift*=-0.4pt},fontupper=\footnotesize,bottom=\pflpitonconsoletcboxbottom,#2,boxed title style={size=tight,colback=lightgray!15,sharp corners=all,boxrule=0.4pt,boxsep=2pt},boxrule=0.4pt,top=1mm,left=0.5mm,#2]%
   \textcolor{gray}{\texttt{\thonnypitonintroconsole}}
@@ -1052,7 +1053,7 @@
   }
   \IfInteger{\thonnypitongobble}{\PitonOptions{gobble=\thonnypitongobble}}{}%
   %--fin gestion du gobble
-  \PitonOptions{width={\LargeurThonny-5mm},break-lines,end-of-broken-line={\,},continuation-symbol={\;}}%
+  \PitonOptions{width={\LargeurThonny-6mm-2pt},break-lines,end-of-broken-line={\,},continuation-symbol={\;}}%
   \tcolorbox[sharp corners=all,enhanced,size=small,width=\LargeurThonny,colframe=gray,colback=white,tcbthonnypitonconsole,fonttitle=\scriptsize\sffamily,coltitle=black,
   attach boxed title to top left={yshift*=-0.4pt},fontupper=\footnotesize,bottom=\pflpitonconsoletcboxbottom,#2,boxed title style={size=tight,colback=lightgray!15,sharp corners=all,boxrule=0.4pt,boxsep=2pt},boxrule=0.4pt,top=1mm,left=0.5mm,#2]%
   \textcolor{gray}{\texttt{\thonnypitonintroconsole}}
