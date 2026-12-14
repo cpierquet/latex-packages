@@ -3,13 +3,14 @@
 % source pencil...: CC-BY-SA 4.0 https://tex.stackexchange.com/questions/504092/replicating-a-fancy-bordered-text-style-in-latex/504145#504145
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{customenvs}[2026/11/24 0.44c Custom classic environments]
+\ProvidesPackage{customenvs}[2026/12/12 0.44d Custom classic environments]
 
 %====VARIABLES
-\def\cenvspackagedate{2026/11/24}
-\def\cenvspackageversion{0.44c}
+\def\cenvspackagedate{2026/12/12}
+\def\cenvspackageversion{0.44d}
 
 %====HISTORIQUE
+% v 0.44d  Améliorations tribanneralt
 % v 0.44c  Améliorations sous-package customenvs-exams
 % v 0.44b  Améliorations sous-package customenvs-exams
 % v 0.44a  Améliorations sous-package customenvs-exams
@@ -3042,7 +3043,7 @@
   dispblock=true,%
   customtype={},%
   custommulti=false,%
-  posnum=0.425
+  posnum=0.425%
 }
 
 \NewDocumentCommand\tkzBannerTri{ O{} m m }{%
@@ -4105,6 +4106,7 @@
   maincolor=\def\tkzBannermaintricol{#1},%
   logo=\def\tkzBannermaintrilogo{#1},%
   logotwemoji=\def\tkzBannermaintrilogotwemoji{#1},%
+  logoimg=\def\tkzBannermaintrilogoimg{#1},%
   type=\def\tkzBannermaintritype{#1},%
   blockwidth=\setlength\tmp@tkzbanneralt@autowidth{#1},%
   customtype=\def\tkzBannermaintritypelibre{#1},%
@@ -4124,6 +4126,7 @@
   maincolor={},%
   logo={},%
   logotwemoji={},%
+  logoimg={},%
   type={},%
   num=true,
   customtype={},%
@@ -4143,7 +4146,7 @@
   \setlength\tmp@tkzbanneralt@txtheightbig{\tmp@tkzbanneralt@scalesnum\tmp@tkzbanneralt@height}%
   \xdef\tmp@tkzbanneralt@offsetmargin{\fpeval{(1-\tmp@tkzbanneralt@scalesmall-\tmp@tkzbanneralt@scalesnum)/3}}%
   \setlength\tmp@tkzbanneralt@txtmarginhblock{\tmp@tkzbanneralt@offsetmargin\tmp@tkzbanneralt@height}%
-  \pgfmathsetmacro{\tkzBannertriangle}{0.10*(\useKV[tkzBannerpartKeys]{height})/(\useKV[tkzBannerpartKeys]{width})}%
+  \pgfmathsetmacro{\tkzBannertriangle}{0.10*(\useKV[tkzBannerpartAltKeys]{height})/(\useKV[tkzBannerpartAltKeys]{width})}%
   \IfEq{\tkzBannermaintrilogo}{}%OK
     {%
       \setlength\tmp@tkzbanneralt@titlewidth{\linewidth-\tmp@tkzbanneralt@autowidth-2\tmp@tkzbanneralt@marginoffsetbanner-3.5mm}%
@@ -4214,6 +4217,11 @@
             {%
               \node[inner sep=1.25pt,left=2pt,text=\tkzBannermaintricol,font={\useKV[tkzBannerpartAltKeys]{fonttxt}},rotate={atan(\tkzBannertriangle)}] at ({\useKV[tkzBannerpartAltKeys]{width}},{0.55*(\useKV[tkzBannerpartAltKeys]{height})}) {\vphantom{qÉ}\twemoji[height={0.5\tmp@tkzbanneralt@height}]{\tkzBannermaintrilogotwemoji}\space};
             }%
+          \IfEq{\tkzBannermaintrilogoimg}{}%OK
+            {}%
+            {%
+              \node[inner sep=1.25pt,left=2pt,text=\tkzBannermaintricol,font={\useKV[tkzBannerpartAltKeys]{fonttxt}},rotate={atan(\tkzBannertriangle)}] at ({\useKV[tkzBannerpartAltKeys]{width}},{0.55*(\useKV[tkzBannerpartAltKeys]{height})}) {\resizebox*{!}{0.9\tmp@tkzbanneralt@txtheight}{\tkzBannermaintrilogoimg}};
+            }%
         }%
         {%
           \node[inner sep=1.25pt,right,text={\useKV[tkzBannerpartAltKeys]{coltxt}},font={\useKV[tkzBannerpartAltKeys]{fonttxt}},rotate={atan(\tkzBannertriangle)}] at ({\tmp@tkzbanneralt@autowidth+2*\tmp@tkzbanneralt@marginoffsetbanner+4mm},{0.52*(\useKV[tkzBannerpartAltKeys]{height})}) {\resizeiflarger*{\tkzBannermainfonttype\vphantom{qÉ}#3}{\tmp@tkzbanneralt@txtheight}{\tmp@tkzbanneralt@titlewidth}};%
@@ -4227,7 +4235,12 @@
           \IfEq{\tkzBannermaintrilogotwemoji}{}%OK
             {}%
             {%
-              \node[inner sep=1.25pt,left=2pt,text=\tkzBannermaintricol,font={\useKV[tkzBannerpartAltKeys]{fonttxt}},rotate={atan(\tkzBannertriangle)}] at ({\useKV[tkzBannerpartAltKeys]{width}},{0.55*(\useKV[tkzBannerpartAltKeys]{height})}) {\vphantom{qÉ}\twemoji[height={0.5\tmp@tkzbanneralt@height}]{\tkzBannermaintrilogotwemoji}\space};
+              \node[inner sep=1.25pt,left=2pt,text={\useKV[tkzBannerpartAltKeys]{coltxt}},font={\useKV[tkzBannerpartAltKeys]{fonttxt}},rotate={atan(\tkzBannertriangle)}] at ({\useKV[tkzBannerpartAltKeys]{width}},{0.55*(\useKV[tkzBannerpartAltKeys]{height})}) {\vphantom{qÉ}\twemoji[height={0.5\tmp@tkzbanneralt@height}]{\tkzBannermaintrilogotwemoji}\space};
+            }%
+          \IfEq{\tkzBannermaintrilogoimg}{}%OK
+            {}%
+            {%
+              \node[inner sep=1.25pt,left=2pt,text={\useKV[tkzBannerpartAltKeys]{coltxt}},font={\useKV[tkzBannerpartAltKeys]{fonttxt}},rotate={atan(\tkzBannertriangle)}] at ({\useKV[tkzBannerpartAltKeys]{width}},{0.55*(\useKV[tkzBannerpartAltKeys]{height})}) {\resizebox*{!}{0.9\tmp@tkzbanneralt@txtheight}{\tkzBannermaintrilogoimg}};
             }%
         }%
     \end{scope}
@@ -5675,6 +5688,152 @@
 }
 {
   \endtcolorbox%
+}
+
+%====TITLE "swap" : version simplifiée et indépendante de \tkzBannerTriAlt
+\newsavebox\cpban@box
+\newlength\cpban@fixedw
+
+\NewDocumentCommand\cpban@fit{ s m m m }{%
+  %#1 := * -> hauteur = hauteur + profondeur
+  %#2 := contenu ; #3 := hauteur fixée ; #4 := largeur maximale
+  \setlength\cpban@fixedw{#4}%
+  \IfBooleanTF{#1}{\def\cpban@resize{\resizebox*}}{\def\cpban@resize{\resizebox}}%
+  \savebox\cpban@box{\cpban@resize{!}{#3}{#2}}%
+  \ifdim\wd\cpban@box<\cpban@fixedw
+    \usebox\cpban@box
+  \else
+    \cpban@resize{\cpban@fixedw}{#3}{\usebox\cpban@box}%
+  \fi
+}
+\newlength\cpban@h        % hauteur du bandeau
+\newlength\cpban@w        % largeur du bandeau
+\newlength\cpban@bw       % largeur du bloc de gauche (type + numéro)
+\newlength\cpban@txth     % hauteur du titre
+\newlength\cpban@smallh   % hauteur du label "type"
+\newlength\cpban@numh     % hauteur du numéro
+\newlength\cpban@vm       % marge verticale dans le bloc de gauche
+\newlength\cpban@titlew   % largeur maximale du titre
+\newlength\cpban@step     % décalage entre les trois chevrons
+\newlength\cpban@tip      % longueur de la pointe des chevrons
+\setlength\cpban@step{2pt}
+\setlength\cpban@tip{3.5mm}
+
+\defKV[tkzBannerSwapKeys]{%
+  height=\setlength\cpban@h{#1},%
+  blockwidth=\setlength\cpban@bw{#1},%
+  maincolor=\def\cpban@main{#1},%
+  typelogo=\def\cpban@typelogo{#1},%
+  logo=\def\cpban@logo{#1},%
+  logoscale=\def\cpban@logoscale{#1},%
+  type=\def\cpban@type{#1},%
+  customtype=\def\cpban@customtype{#1}%
+}
+
+\setKVdefault[tkzBannerSwapKeys]{%
+  height=1cm,%
+  width={\linewidth-0.5pt},%
+  blockwidth=1cm,%
+  maincolor=darkgray,%
+  coltxt=white,%
+  fonttxt=\sffamily\bfseries,%
+  typelogo={},%
+  logo={},%
+  logoscale=0.825,%
+  type={},%
+  num=true,%
+  customtype={},%
+  custommulti=false,%
+  swap=false
+}
+\NewDocumentCommand\cpban@layer{ m m m }{%
+  %#1 := fraction de la hauteur (bas du détourage, côté gauche)
+  %#2 := couleur ; #3 := largeur supplémentaire du chevron
+  \begin{scope}
+    \clip (0,{#1*\cpban@h}) -- (\cpban@w,{(#1+0.1)*\cpban@h}) -- (cpban-NE) -| cycle ;
+    \fill[fill=#2] (cpban-NW) -- ({\cpban@bw+#3},\cpban@h) -- ({\cpban@bw+#3+\cpban@tip},{0.5*\cpban@h}) -- ({\cpban@bw+#3},0) -- (cpban-SW) -- cycle ;
+  \end{scope}%
+}
+\NewDocumentCommand\tkzBannerConfig{ m }{%
+  \setKVdefault[tkzBannerSwapKeys]{#1}%
+}
+\NewDocumentCommand\tkzBannerSwap{ O{} m m }{%
+  %#1 := clés ; #2 := numéro ; #3 := titre
+  \begingroup%
+  \noindent%
+  \restoreKV[tkzBannerSwapKeys]%
+  \setKV[tkzBannerSwapKeys]{#1}%
+  %largeur du bandeau et dimensions des textes
+  \pgfmathsetlength\cpban@w{\useKV[tkzBannerSwapKeys]{width}}%
+  \setlength\cpban@txth{0.75\cpban@h}%
+  \setlength\cpban@smallh{0.25\cpban@h}%
+  \setlength\cpban@numh{0.5\cpban@h}%
+  \setlength\cpban@vm{0.083333\cpban@h}%
+  \setlength\cpban@titlew{\dimexpr\linewidth-\cpban@bw-2\cpban@step-\cpban@tip\relax}%
+  \ifdefempty{\cpban@logo}{}{\addtolength\cpban@titlew{-\cpban@h}}%
+  %angle du bord incliné (calculé une seule fois)
+  \pgfmathsetmacro\cpban@ang{atan(0.1*\cpban@h/\cpban@w)}%
+  \begin{tikzpicture}
+    %\useasboundingbox (0,0) rectangle (\cpban@w,\cpban@h);
+    \tikzset{
+      cpban/.style={inner sep=1.25pt,font={\useKV[tkzBannerSwapKeys]{fonttxt}},rotate=\cpban@ang},
+      cpbantitre/.style={cpban,text=\cpban@main},
+      cpbanlabel/.style={cpban,text={\useKV[tkzBannerSwapKeys]{coltxt}}}
+    }
+    %coordonnées
+    \coordinate (cpban-NW)  at (0,\cpban@h) ;
+    \coordinate (cpban-NE)  at (\cpban@w,\cpban@h) ;
+    \coordinate (cpban-SW)  at (0,0) ;
+    \coordinate (cpban-SWd) at (0,{0.05*\cpban@h}) ;
+    \coordinate (cpban-SEd) at (\cpban@w,{0.15*\cpban@h}) ;
+    %ombre, fond blanc et contour
+    \fill[lightgray!75] ([yshift=-1pt]cpban-SWd) -- ([yshift=-1pt]cpban-SEd) -- (cpban-NE) -| cycle ;
+    \fill[white] (cpban-SWd) -- (cpban-SEd) -- (cpban-NE) -| cycle ;
+    \draw[line width=1pt,draw=\cpban@main] ([shift={(0.5pt,-0.5pt)}]cpban-NW) -| ([shift={(-0.5pt,0)}]cpban-SEd) -- (cpban-SWd) ;
+    %les trois chevrons
+    \cpban@layer{0.0375}{\cpban@main!25}{2*\cpban@step}
+    \cpban@layer{0.025}{\cpban@main!50}{\cpban@step}
+    \cpban@layer{0.0125}{\cpban@main}{0pt}
+    %titre et logo (détourés par la bande)
+    \begin{scope}
+      \clip (cpban-SWd) -- (cpban-SEd) -- (cpban-NE) -| cycle ;
+      \node[cpbantitre,right] at ({\cpban@bw+2*\cpban@step+4mm},{0.52*\cpban@h}) {\cpban@fit*{\vphantom{qÉ}#3}{\cpban@txth}{\cpban@titlew}};
+      \ifdefempty{\cpban@logo}{}{%
+        \node[cpbantitre,left=3pt] at (\cpban@w,{0.55*\cpban@h}) {\resizebox*{!}{\cpban@logoscale\cpban@txth}{\cpban@logo}};%
+      }%
+    \end{scope}
+    %bloc de gauche : type et numéro
+    \begin{scope}
+      \clip (0,{0.0125*\cpban@h}) -- (\cpban@w,{0.1125*\cpban@h}) -- (cpban-NE) -| cycle ;
+      \ifdefempty{\cpban@customtype}%
+        {%
+          \ifboolKV[tkzBannerSwapKeys]{num}%
+            {%
+              \ifdefempty{\cpban@type}%
+                {%numéro seul
+                  \node[cpbanlabel,inner sep=0pt] at ({0.55*\cpban@bw},{0.5*\cpban@h}) {\cpban@fit{#2}{\cpban@numh}{0.925\cpban@bw}};%
+                }%
+                {%type en haut, numéro en bas
+                  \node[cpbanlabel,inner sep=0pt,text depth=0pt,below=1.25\cpban@vm] at ({0.5*\cpban@bw},\cpban@h) {\cpban@fit*{\vphantom{qB}\cpban@type}{\cpban@smallh}{0.925\cpban@bw}};%
+                  \node[cpbanlabel,inner sep=0pt,above=0.95\cpban@vm] at ({0.5*\cpban@bw},0) {\cpban@fit*{\vphantom{qB}#2}{\cpban@numh}{0.925\cpban@bw}};%
+                }%
+            }%
+            {}%
+        }%
+        {%
+          \ifboolKV[tkzBannerSwapKeys]{custommulti}%
+            {%deux lignes (séparées par +)
+              \StrCut{\cpban@customtype}{+}{\cpban@lineA}{\cpban@lineB}%
+              \node[cpbanlabel,above,text width=0.925\cpban@bw,align=center] at ({0.525*\cpban@bw},{0.5*\cpban@h}) {\cpban@fit{\vphantom{qB}\cpban@lineA}{\cpban@smallh}{0.925\cpban@bw}};%
+              \node[cpbanlabel,below,text width=0.925\cpban@bw,align=center] at ({0.525*\cpban@bw},{0.5*\cpban@h}) {\cpban@fit{\vphantom{qB}\cpban@lineB}{\cpban@smallh}{0.925\cpban@bw}};%
+            }%
+            {%une ligne
+              \node[cpbanlabel] at ({0.525*\cpban@bw},{0.5*\cpban@h}) {\cpban@fit{\vphantom{qB}\cpban@customtype}{\cpban@smallh}{0.925\cpban@bw}};%
+            }%
+        }%
+    \end{scope}
+  \end{tikzpicture}%
+  \endgroup%
 }
 
 \endinput
