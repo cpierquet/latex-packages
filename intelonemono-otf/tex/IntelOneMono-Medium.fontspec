@@ -1,7 +1,0 @@
-\defaultfontfeatures[IntelOneMono-Medium]
-   {Extension=.otf,
-    UprightFont=IntelOneMono-Medium,
-    ItalicFont=IntelOneMono-MediumItalic,
-    BoldFont=IntelOneMono-Bold,
-    BoldItalicFont=IntelOneMono-BoldItalic
-}

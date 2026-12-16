@@ -1,7 +1,0 @@
-\defaultfontfeatures[IosevkaCharonMono]
-   {Extension=.ttf,
-    UprightFont=IosevkaCharonMono-Regular,
-    ItalicFont=IosevkaCharonMono-Italic,
-    BoldFont=IosevkaCharonMono-Bold,
-    BoldItalicFont=IosevkaCharonMono-BoldItalic
-}
