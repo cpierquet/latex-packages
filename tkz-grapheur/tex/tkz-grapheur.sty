@@ -2,12 +2,14 @@
 % licence    : Released under the LaTeX Project Public License v1.3c or later, see http://www.latex-project.org/lppl.txt
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{tkz-grapheur}[2026/11/11 0.32c Des outils en TikZ pour travailler comme avec un grapheur]
-\def\tkzgrapheurversion{0.32c}
-\def\tkzgrapheurdateversion{11/11/2026}
-\def\tkzgrapheurdatefrversion{11 novembre 2026}
+\ProvidesPackage{tkz-grapheur}[2026/12/19 0.32e Des outils en TikZ pour travailler comme avec un grapheur]
+\def\tkzgrapheurversion{0.32e}
+\def\tkzgrapheurdateversion{19/12/2026}
+\def\tkzgrapheurdatefrversion{19 décembre 2026}
 
 %====HISTORIQUE
+% v 0.32e  Mise ne conformité avec siunitx
+% v 0.32d  Bugfix (ToileRecurrence) + modif comportement clé [Origine] dans les axes + Amélioration grilles [alt] + nouveaux aliases
 % v 0.32c  Compatibilité avec calx et détection de valeurs interdites (version normalisée) + améliorations codes LUA
 % v 0.32b  Ajout des suites en version normalisée + pointsur + droites H/V
 % v 0.32a  Correction de bugs sur la version normalisée
@@ -111,9 +113,17 @@
 \if@loadsiunitx
   \RequirePackage{siunitx}
   \if@lngenglish
-    \sisetup{mode=match,propagate-math-font=true,reset-math-version=false,reset-text-family=false,reset-text-series=false,reset-text-shape=false,text-family-to-math=true,text-series-to-math=true}
+    \sisetup{}%
+    % \sisetup{mode=match,propagate-math-font=true,reset-math-version=false,reset-text-family=false,reset-text-series=false,reset-text-shape=false,text-family-to-math=true,text-series-to-math=true}%
   \else
-    \sisetup{locale=FR,output-decimal-marker={,},mode=match,propagate-math-font=true,reset-math-version=false,reset-text-family=false,reset-text-series=false,reset-text-shape=false,text-family-to-math=true,text-series-to-math=true}%
+    \sisetup{output-decimal-marker={,},group-minimum-digits=4}%
+    % \sisetup
+    % {exponent-product=\times,inter-unit-product=\,,output-decimal-marker={,},%
+    % mode=match,propagate-math-font=true,%
+    % reset-math-version=false,reset-text-family=false,%
+    % reset-text-series=false,reset-text-shape=false,%
+    % text-family-to-math=true,text-series-to-math=true,%
+    % group-minimum-digits=4}%
   \fi
 \fi
 

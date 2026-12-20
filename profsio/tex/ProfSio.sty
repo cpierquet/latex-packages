@@ -3,7 +3,8 @@
 %            : Luatruthtable from Chetan Shirore and Dr. Ajit Kumar https://ctan.org/pkg/luatruthtable
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{ProfSio}[2026/05/23 0.3.6 Pour les enseignants de Maths en BTS SIO]
+\ProvidesPackage{ProfSio}[2026/12/19 0.40a Pour les enseignants de Maths en BTS SIO]
+%0.40a  Mise ne conformité avec siunitx
 %0.3.6  Bugfix avec MatriceAdjacence + Conformité fiche CCF
 %0.3.5  Ajout de clés pour la résolution de systèmes 3*3
 %0.3.4  Correction d'un bug avec les tables de Karnaug (b*)
@@ -53,14 +54,16 @@
 \RequirePackage{ifthen}
 \RequirePackage{siunitx}
 \if@loadsiunitxfr
-  \sisetup{%
-    locale=FR,output-decimal-marker={,},%
-    mode=match,propagate-math-font=true,%
-    reset-math-version=false,reset-text-family=false,%
-    reset-text-series=false,reset-text-shape=false,%
-    text-family-to-math=true,text-series-to-math=true,%
-    group-minimum-digits=4%
-  }%
+  \sisetup{output-decimal-marker={,},group-minimum-digits=4}%
+  % \sisetup%
+  % {%
+    % exponent-product=\times,inter-unit-product=\,,output-decimal-marker={,},%
+    % mode=match,propagate-math-font=true,%
+    % reset-math-version=false,reset-text-family=false,%
+    % reset-text-series=false,reset-text-shape=false,%
+    % text-family-to-math=true,text-series-to-math=true,%
+    % group-minimum-digits=4
+  % }%
 \fi
 \RequirePackage{calc}
 \RequirePackage{nicematrix}

@@ -84,6 +84,96 @@
 \xintdeffunc ln(x) := log(x);
 \xintdeffloatfunc ln(x) := log(x);
 
+%====isprime + pi(x)
+\xintdefiifunc tkzgisprime(n) :=
+  (n<2)?{0}{
+  (n==2)?{1}{(irem(n,2)==0)?{0}{
+  (n==3)?{1}{(irem(n,3)==0)?{0}{
+  (n==5)?{1}{(irem(n,5)==0)?{0}{
+  (n<49)?{1}{
+  (add(((6*k-1)*(6*k-1)<=n)*(irem(n,6*k-1)==0)
+      +((6*k+1)*(6*k+1)<=n)*(irem(n,6*k+1)==0),k=1..53)==0)?{1}{0}
+  }}}}}}}};
+\xintdeffloatfunc tkzgisprime(n) :=
+  (n<2)?{0}{
+  (n==2)?{1}{(n/:2==0)?{0}{
+  (n==3)?{1}{(n/:3==0)?{0}{
+  (n==5)?{1}{(n/:5==0)?{0}{
+  (n<49)?{1}{
+  (add(((6*k-1)*(6*k-1)<=n)*(n/:(6*k-1)==0)
+      +((6*k+1)*(6*k+1)<=n)*(n/:(6*k+1)==0),k=1..53)==0)?{1}{0}
+  }}}}}}}};
+\xintdeffunc tkzgisprime(n) :=
+  (n<2)?{0}{
+  (n==2)?{1}{(n/:2==0)?{0}{
+  (n==3)?{1}{(n/:3==0)?{0}{
+  (n==5)?{1}{(n/:5==0)?{0}{
+  (n<49)?{1}{
+  (add(((6*k-1)*(6*k-1)<=n)*(n/:(6*k-1)==0)
+      +((6*k+1)*(6*k+1)<=n)*(n/:(6*k+1)==0),k=1..53)==0)?{1}{0}
+  }}}}}}}};
+\xintdefiifunc pibase(x) :=
+  if(x>=10000,1229,if(x>=9000,1117,if(x>=8000,1007,if(x>=7000,900,
+  if(x>=6000,783,if(x>=5000,669,if(x>=4000,550,if(x>=3000,430,
+  if(x>=2000,303,if(x>=1000,168,0))))))))));
+\xintdeffloatfunc pibase(x) :=
+  if(x>=10000,1229,if(x>=9000,1117,if(x>=8000,1007,if(x>=7000,900,
+  if(x>=6000,783,if(x>=5000,669,if(x>=4000,550,if(x>=3000,430,
+  if(x>=2000,303,if(x>=1000,168,0))))))))));
+\xintdeffunc pibase(x) :=
+  if(x>=10000,1229,if(x>=9000,1117,if(x>=8000,1007,if(x>=7000,900,
+  if(x>=6000,783,if(x>=5000,669,if(x>=4000,550,if(x>=3000,430,
+  if(x>=2000,303,if(x>=1000,168,0))))))))));
+\xintdefiifunc pistep(x) :=
+  if(x>=10000,10001,if(x>=9000,9001,if(x>=8000,8001,if(x>=7000,7001,
+  if(x>=6000,6001,if(x>=5000,5001,if(x>=4000,4001,if(x>=3000,3001,
+  if(x>=2000,2001,if(x>=1000,1001,2))))))))));
+\xintdeffloatfunc pistep(x) :=
+  if(x>=10000,10001,if(x>=9000,9001,if(x>=8000,8001,if(x>=7000,7001,
+  if(x>=6000,6001,if(x>=5000,5001,if(x>=4000,4001,if(x>=3000,3001,
+  if(x>=2000,2001,if(x>=1000,1001,2))))))))));
+\xintdeffunc pistep(x) :=
+  if(x>=10000,10001,if(x>=9000,9001,if(x>=8000,8001,if(x>=7000,7001,
+  if(x>=6000,6001,if(x>=5000,5001,if(x>=4000,4001,if(x>=3000,3001,
+  if(x>=2000,2001,if(x>=1000,1001,2))))))))));
+
+\xintNewFunction{pi}[1]{(#1<=11000)?{pibase(#1) + add(tkzgisprime(n), n=pistep(#1)..#1)}{0}}
+
+%====fonction Li, en langage xint
+\xintdeffunc li(x) :=
+  subs(
+    0.5772156649015328 + log(t) + add(t^n / (n * n!), n = 1..50),
+    t = log(x)
+  );
+\xintdeffunc Li(x) := li(x) - li(2);
+
+\xintdeffloatfunc li(x) :=
+  subs(
+    0.5772156649015328 + log(t) + add(t^n / (n * n!), n = 1..50),
+    t = log(x)
+  );
+\xintdeffloatfunc Li(x) := li(x) - li(2);
+
+%====fonction zeta, en langage xint
+\xintdeffloatfunc zeta(s) :=
+  subs(
+    add(1/n^s, n=1..N)
+    + N^(1-s)/(s-1)
+    - 1/(2*N^s)
+    + s/(12*N^(s+1))
+    - s*(s+1)*(s+2)/(720*N^(s+3)),
+    N = 100
+  );
+\xintdeffunc zeta(s) :=
+  subs(
+    add(1/n^s, n=1..N)
+    + N^(1-s)/(s-1)
+    - 1/(2*N^s)
+    + s/(12*N^(s+1))
+    - s*(s+1)*(s+2)/(720*N^(s+3)),
+    N = 100
+  );
+  
 %====fonction minmax, en langage xint
 \xintdeffloatfunc tkzgminmax(a,x,b) = (x>b)?{b}{(x<a)?{a}{x}};
 \xintdeffunc tkzgminmax(a,x,b) = (x>b)?{b}{(x<a)?{a}{x}};

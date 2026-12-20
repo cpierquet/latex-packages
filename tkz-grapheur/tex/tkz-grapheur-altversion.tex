@@ -576,30 +576,79 @@
   \ifboolKV[GraphiqueTikzStatsAxes]{Devant}{\setKV[GraphiqueTikzStatsAxes]{Grille=false}}{}%
   % grille (pas normalisés)
   \ifboolKV[GraphiqueTikzStatsAxes]{Grille}%
-    {%
-      \ifboolKV[GraphiqueTikzStats]{Milli}%
-        {%
-          \draw[pflgrilles,xstep=\xintfloateval{0.1*\pflstngrillex},ystep=\xintfloateval{0.1*\pflstngrilley}]
-            (0,0) grid (\pflstlargeur,\pflsthauteur) ;%
-          \draw[pflgrillei,xstep=\xintfloateval{0.5*\pflstngrillex},ystep=\xintfloateval{0.5*\pflstngrilley}]
-            (0,0) grid (\pflstlargeur,\pflsthauteur) ;%
-        }%
-        {%
-          \draw[pflgrilles,xstep=\pflstngrillexs,ystep=\pflstngrilleys]
-            (0,0) grid (\pflstlargeur,\pflsthauteur) ;%
-        }%
-      \ifboolKV[GraphiqueTikzStatsAxes]{GrilleIntermediaire}%
-        {\draw[pflgrillei,xstep=\pflstngrillexj,ystep=\pflstngrilleyj]
-          (0,0) grid (\pflstlargeur,\pflsthauteur) ;}%
-        {}%
-      \draw[pflgrillep,xstep=\pflstngrillex,ystep=\pflstngrilley]
-        (0,0) grid (\pflstlargeur,\pflsthauteur) ;%
-      \ifboolKV[GraphiqueTikzStatsAxes]{Dernier}%
-        {%
-          \draw[pflgrillep] (0,\pflsthauteur)--(\pflstlargeur,\pflsthauteur) ;%
-          \draw[pflgrillep] (\pflstlargeur,0)--(\pflstlargeur,\pflsthauteur) ;%
-        }{}%
-    }{}%
+  {%
+    % offset normalisé = position de l'origine réelle dans le repère TikZ, modulo le pas principal
+    \xdef\tmpoffsetx{\xintFloatToDecimal{%
+      \xintfloateval{mod((\pflstOxtmp-\pflstxmin)/\pflstampx*\pflstlargeur,\pflstngrillex)}}}%
+    \xdef\tmpoffsety{\xintFloatToDecimal{%
+      \xintfloateval{mod((\pflstOytmp-\pflstymin)/\pflstampy*\pflsthauteur,\pflstngrilley)}}}%
+    \begin{scope}%
+      \clip (0,0) rectangle (\pflstlargeur,\pflsthauteur) ;%
+      \begin{scope}[xshift=\tmpoffsetx cm, yshift=\tmpoffsety cm]%
+        % --- grille secondaire / milli ---
+        \ifboolKV[GraphiqueTikzStats]{Milli}%
+          {%
+            \draw[pflgrilles,
+              xstep=\xintfloateval{0.1*\pflstngrillex},
+              ystep=\xintfloateval{0.1*\pflstngrilley}]
+              (-\pflstngrillex,-\pflstngrilley)
+              grid (\pflstlargeur,\pflsthauteur) ;%
+            \draw[pflgrillei,
+              xstep=\xintfloateval{0.5*\pflstngrillex},
+              ystep=\xintfloateval{0.5*\pflstngrilley}]
+              (-\pflstngrillex,-\pflstngrilley)
+              grid (\pflstlargeur,\pflsthauteur) ;%
+          }%
+          {%
+            \draw[pflgrilles,xstep=\pflstngrillexs,ystep=\pflstngrilleys]
+              (-\pflstngrillex,-\pflstngrilley)
+              grid (\pflstlargeur,\pflsthauteur) ;%
+          }%
+        % --- grille intermédiaire ---
+        \ifboolKV[GraphiqueTikzStatsAxes]{GrilleIntermediaire}%
+          {%
+            \draw[pflgrillei,xstep=\pflstngrillexj,ystep=\pflstngrilleyj]
+              (-\pflstngrillex,-\pflstngrilley)
+              grid (\pflstlargeur,\pflsthauteur) ;%
+          }{}%
+        % --- grille principale ---
+        \draw[pflgrillep,xstep=\pflstngrillex,ystep=\pflstngrilley]
+          (-\pflstngrillex,-\pflstngrilley)
+          grid (\pflstlargeur,\pflsthauteur) ;%
+      \end{scope}%
+    \end{scope}%
+    % --- bords (hors scope, coordonnées absolues) ---
+    \ifboolKV[GraphiqueTikzStatsAxes]{Dernier}%
+      {%
+        \draw[pflgrillep] (0,\pflsthauteur)--(\pflstlargeur,\pflsthauteur) ;%
+        \draw[pflgrillep] (\pflstlargeur,0)--(\pflstlargeur,\pflsthauteur) ;%
+      }{}%
+  }{}%
+  % \ifboolKV[GraphiqueTikzStatsAxes]{Grille}%version fonctionnelle initiale
+    % {%
+      % \ifboolKV[GraphiqueTikzStats]{Milli}%
+        % {%
+          % \draw[pflgrilles,xstep=\xintfloateval{0.1*\pflstngrillex},ystep=\xintfloateval{0.1*\pflstngrilley}]
+            % (0,0) grid (\pflstlargeur,\pflsthauteur) ;%
+          % \draw[pflgrillei,xstep=\xintfloateval{0.5*\pflstngrillex},ystep=\xintfloateval{0.5*\pflstngrilley}]
+            % (0,0) grid (\pflstlargeur,\pflsthauteur) ;%
+        % }%
+        % {%
+          % \draw[pflgrilles,xstep=\pflstngrillexs,ystep=\pflstngrilleys]
+            % (0,0) grid (\pflstlargeur,\pflsthauteur) ;%
+        % }%
+      % \ifboolKV[GraphiqueTikzStatsAxes]{GrilleIntermediaire}%
+        % {\draw[pflgrillei,xstep=\pflstngrillexj,ystep=\pflstngrilleyj]
+          % (0,0) grid (\pflstlargeur,\pflsthauteur) ;}%
+        % {}%
+      % \draw[pflgrillep,xstep=\pflstngrillex,ystep=\pflstngrilley]
+        % (0,0) grid (\pflstlargeur,\pflsthauteur) ;%
+      % \ifboolKV[GraphiqueTikzStatsAxes]{Dernier}%
+        % {%
+          % \draw[pflgrillep] (0,\pflsthauteur)--(\pflstlargeur,\pflsthauteur) ;%
+          % \draw[pflgrillep] (\pflstlargeur,0)--(\pflstlargeur,\pflsthauteur) ;%
+        % }{}%
+    % }{}%
   % axes
   \ifboolKV[GraphiqueTikzStatsAxes]{Fleches}%
     {%
@@ -638,12 +687,13 @@
         \draw[pfltrait] ([xshift=\pflthickgradu]{\pflstox},\tmpstny) -- ([xshift=-\pflthickgradd]{\pflstox},\tmpstny) ;%
       }%
     }{}%
+  % origine
+  \ifboolKV[GraphiqueTikzStatsAxes]{Origine}%
+    {\node[pflnoeud,below left,font=\pflstaxespol] at (\pflstox,\pflstoy)
+      {\FormatterValeurAxex{\pflstformataxex}{\pflstOxtmp}} ;}{}%bugfix :-/
   % labels
   \ifboolKV[GraphiqueTikzStatsAxes]{Grads}%
     {%
-      \ifboolKV[GraphiqueTikzStatsAxes]{Origine}%
-        {\node[pflnoeud,below left,font=\pflstaxespol] at (\pflstox,\pflstoy)
-          {\FormatterValeurAxex{\pflstformataxex}{\pflstOxtmp}} ;}{}%bugfix :-/
       \foreach \tmpstx in \pflstaxesgradX {%
         \xdef\tmpstnx{\xintfloateval{(\tmpstx-\pflstxmin)/\pflstampx*\pflstlargeur}}%
         \IfBooleanTF{#1}%
@@ -671,6 +721,7 @@
 }
 \NewCommandCopy\tkzGrphTracerAxesGrille\tkzGrphDrawGridAxis
 \NewCommandCopy\tkzgaxisgrid\tkzGrphDrawGridAxis
+\NewCommandCopy\tkzgaxesgrille\tkzGrphDrawGridAxis
 
 %====AJOUTER DES VALEURS/LABELS MANUELLEMENT (version normalisée)
 \NewDocumentCommand\tkzGrphAddValX{ O{} m m }{%
@@ -700,6 +751,7 @@
 }
 \NewCommandCopy\tkzGrphAjouterValeursX\tkzGrphAddValX
 \NewCommandCopy\tkzgaddx\tkzGrphAddValX
+\NewCommandCopy\tkzgajvalx\tkzGrphAddValX
 
 \NewDocumentCommand\tkzGrphAddValY{ O{} m m }{%
   % #1=clés  #2=liste valeurs Y réelles  #3=liste labels formatés
@@ -728,6 +780,7 @@
 }
 \NewCommandCopy\tkzGrphAjouterValeursY\tkzGrphAddValY
 \NewCommandCopy\tkzgaddy\tkzGrphAddValY
+\NewCommandCopy\tkzgajvaly\tkzGrphAddValY
 
 \NewDocumentCommand\tkzGrphAddLabelsX{ O{} m m }{%
   % #1=clés  #2=liste valeurs X réelles  #3=liste labels qualitatifs
@@ -762,6 +815,7 @@
 }
 \NewCommandCopy\tkzGrphAjouterLabelsX\tkzGrphAddLabelsX
 \NewCommandCopy\tkzgaddqualix\tkzGrphAddLabelsX
+\NewCommandCopy\tkzgajlabx\tkzGrphAddLabelsX
 
 \NewDocumentCommand\tkzGrphAddLabelsY{ O{} m m }{%
   % #1=clés  #2=liste valeurs Y réelles  #3=liste labels qualitatifs
@@ -792,6 +846,7 @@
 }
 \NewCommandCopy\tkzGrphAjouterLabelsY\tkzGrphAddLabelsY
 \NewCommandCopy\tkzgaddqualiy\tkzGrphAddLabelsY
+\NewCommandCopy\tkzgajlaby\tkzGrphAddLabelsY
 
 %====DRAW EXISTING PATH
 \NewDocumentCommand\tkzGrphDrawExistingCurve{ O{} m }{%
@@ -802,6 +857,7 @@
 }
 \NewCommandCopy\tkzGrphTracerCourbe\tkzGrphDrawExistingCurve
 \NewCommandCopy\tkzgdrawcurve\tkzGrphDrawExistingCurve
+\NewCommandCopy\tkzgcourbe\tkzGrphDrawExistingCurve
 
 \NewDocumentCommand\tkzGrphDrawExistingCurves{ O{} m }{%
   \begin{scope}%
@@ -813,6 +869,7 @@
 }
 \NewCommandCopy\tkzGrphTracerCourbes\tkzGrphDrawExistingCurves
 \NewCommandCopy\tkzgdrawcurves\tkzGrphDrawExistingCurves
+\NewCommandCopy\tkzgcourbes\tkzGrphDrawExistingCurves
 
 %====COURBE DE FONCTION (via normalisation xintthecoords)
 \defKV[GraphiqueTikzStatsCourbe]{%
@@ -972,6 +1029,7 @@
 }
 \NewCommandCopy\tkzGrphDefinirCourbe\tkzGrphDefineCurve
 \NewCommandCopy\tkzgdefcurve\tkzGrphDefineCurve
+\NewCommandCopy\tkzgdefcourbe\tkzGrphDefineCurve
 
 %====RÉCUPÉRATION DE COORDONNÉES (dénormalisation)
 \NewDocumentCommand\tkzGrphGetX{ m O{\monabs} }{%
@@ -984,6 +1042,7 @@
 }
 \NewCommandCopy\tkzGrphRecupX\tkzGrphGetX
 \NewCommandCopy\tkzggetx\tkzGrphGetX
+\NewCommandCopy\tkzgrecupx\tkzGrphGetX
 
 \NewDocumentCommand\tkzGrphGetY{ m O{\monordo} }{%
   % #1 = nœud TikZ  #2 = macro de stockage (défaut \monordo)
@@ -994,6 +1053,7 @@
 }
 \NewCommandCopy\tkzGrphRecupY\tkzGrphGetY
 \NewCommandCopy\tkzggety\tkzGrphGetY
+\NewCommandCopy\tkzgrecupy\tkzGrphGetY
 
 \NewDocumentCommand\tkzGrphGetXY{ m O{\monabs} O{\monordo} }{%
   \tkzGrphGetX{#1}[#2]%
@@ -1001,6 +1061,7 @@
 }
 \NewCommandCopy\tkzGrphRecupXY\tkzGrphGetXY
 \NewCommandCopy\tkzggetxy\tkzGrphGetXY
+\NewCommandCopy\tkzgrecupxy\tkzGrphGetXY
 
 %====INTERPOLATION SIMPLE (spline smooth TikZ)
 \NewDocumentCommand\tkzGrphDefineInterpoCurve{ O{} m }{%
@@ -1114,6 +1175,7 @@
 }
 \NewCommandCopy\tkzGrphTrouverX\tkzGrphFindX
 \NewCommandCopy\tkzgfindx\tkzGrphFindX
+\NewCommandCopy\tkzgtrouvex\tkzGrphFindX
 
 \NewDocumentCommand\tkzGrphFindItsc{ O{} m m D<>{\myt} }{%
   \restoreKV[GraphiqueTikzStatsIntersect]%
@@ -1157,6 +1219,7 @@
 }
 \NewCommandCopy\tkzGrphIntersections\tkzGrphFindItsc
 \NewCommandCopy\tkzgfinditsc\tkzGrphFindItsc
+\NewCommandCopy\tkzgtrouveintersect\tkzGrphFindItsc
 
 %====IMAGES
 \defKV[tkzGrphFindY]{%
@@ -1207,6 +1270,7 @@
 }
 \NewCommandCopy\tkzGrphTrouverY\tkzGrphFindY
 \NewCommandCopy\tkzgfindy\tkzGrphFindY
+\NewCommandCopy\tkzgtrouvey\tkzGrphFindY
 
 \NewDocumentCommand\tkzGrphFindListY{ O{} m m }{%
   % #1=clés  #2=nom path  #3=liste x réels (CSV)
@@ -1216,6 +1280,7 @@
 }
 \NewCommandCopy\tkzGrphTrouverListeY\tkzGrphFindListY
 \NewCommandCopy\tkzgfindlisty\tkzGrphFindListY
+\NewCommandCopy\tkzgtrouvelsty\tkzGrphFindListY
 
 %====SPLINES CUBIQUES (Hermite normalisées)
 % facteur de normalisation des dérivées :
@@ -1401,6 +1466,7 @@
 }
 \NewCommandCopy\tkzGrphMarquerPts\tkzGrphMarkPts
 \NewCommandCopy\tkzgmarkpts\tkzGrphMarkPts
+\NewCommandCopy\tkzgpts\tkzGrphMarkPts
 
 %====MARQUAGE DE POINTS
 \defKV[GraphiqueTikzStatsMarkPoints]{%
@@ -2000,6 +2066,7 @@
 }
 \NewCommandCopy\tkzGrphNuage\tkzGrphScatterPlot
 \NewCommandCopy\tkzgscatterplt\tkzGrphScatterPlot
+\NewCommandCopy\tkzgnuagepts\tkzGrphScatterPlot
 
 % %====DIAGRAMME EN BÂTONS
 % \NewDocumentCommand\TracerDiagBatonsStats{ O{} m }{%
@@ -2120,6 +2187,7 @@
 }
 \NewCommandCopy\tkzGrphTracerAjustement\tkzGrphDrawFit
 \NewCommandCopy\tkzgdrawfit\tkzGrphDrawFit
+\NewCommandCopy\tkzgregression\tkzGrphDrawFit
 
 \fi
 
@@ -2189,6 +2257,7 @@
 }
 \NewCommandCopy\tkzGrphTrouverMin\tkzGrphFindMin
 \NewCommandCopy\tkzgfindmin\tkzGrphFindMin
+\NewCommandCopy\tkzgtrouvemin\tkzGrphFindMin
 
 \NewDocumentCommand\tkzGrphFindMax{ O{} m O{grph-max} }{%
   % #1=clés  #2=nom path  #3=nœud résultat
@@ -2231,6 +2300,7 @@
 }
 \NewCommandCopy\tkzGrphTrouverMax\tkzGrphFindMax
 \NewCommandCopy\tkzgfindmax\tkzGrphFindMax
+\NewCommandCopy\tkzgtrouvemax\tkzGrphFindMax
 
 \NewDocumentCommand\tkzGrphFindMaxDichoto{ O{} m O{grph-max} }{%
   \restoreKV[GraphiqueTikzStatsMinMax]%
@@ -2354,6 +2424,8 @@
 
 \NewCommandCopy\tkzgfindmaxdichoto\tkzGrphFindMaxDichoto
 \NewCommandCopy\tkzgfindmindichoto\tkzGrphFindMinDichoto
+\NewCommandCopy\tkzgtrouvemaxdichoto\tkzGrphFindMaxDichoto
+\NewCommandCopy\tkzgtrouvemindichoto\tkzGrphFindMinDichoto
 
 %====EXTREMUMS LOCAUX via échantillonnage spath (version alt tkzGrph)
 % Principe : détection changement de monotonie dans la boucle
@@ -2499,6 +2571,7 @@
 }
 \NewCommandCopy\tkzGrphTrouverExtremasLocaux\tkzGrphFindLocalExtrema
 \NewCommandCopy\tkzgfindlocalextr\tkzGrphFindLocalExtrema
+\NewCommandCopy\tkzgtrouvelocalextr\tkzGrphFindLocalExtrema
 
 %====POINTS D'INTÉRÊT version normalisée tkzGrph (FR+EN, path-based)
 \defKV[tkzGrphInterestPointsKV]{%
@@ -2604,6 +2677,7 @@
 }
 \NewCommandCopy\tkzGrphPointsInteret\tkzGrphInterestPoints
 \NewCommandCopy\tkzginterestpts\tkzGrphInterestPoints
+\NewCommandCopy\tkzgptsinteret\tkzGrphInterestPoints
 
 %====SUITES (NUAGES DE POINTS) — version normalisée tkzGrph en test :-)
 \defKV[tkzGrphNuageSuite]{%
@@ -2777,6 +2851,7 @@
     ]%
 }
 \NewCommandCopy\tkzgscatterseq\tkzGrphScatterSuiteAuto
+\NewCommandCopy\tkzgnuagesuite\tkzGrphScatterSuiteAuto
 
 %====LOI NORMALE — version normalisée tkzGrph
 \defKV[GraphiqueTikzStatsNormale]{%
@@ -2801,6 +2876,7 @@
 }
 \NewCommandCopy\tkzGrphDefinirLoiNormale\tkzGrphDefineNormalLaw
 \NewCommandCopy\tkzgdefnormlaw\tkzGrphDefineNormalLaw
+\NewCommandCopy\tkzgdefloinormale\tkzGrphDefineNormalLaw
 
 \NewDocumentCommand\tkzGrphDrawNormalLaw{ O{} m }{%
   % #1=clés  #2=fct(x), ex. phi(x)
@@ -2815,6 +2891,7 @@
 }
 \NewCommandCopy\tkzGrphTracerLoiNormale\tkzGrphDrawNormalLaw
 \NewCommandCopy\tkzgdrawnormlaw\tkzGrphDrawNormalLaw
+\NewCommandCopy\tkzgcourbeloinormale\tkzGrphDrawNormalLaw
 
 %====HISTOGRAMME LOI BINOMIALE — version normalisée tkzGrph
 \defKV[GraphiqueTikzStatsHistoBinom]{%
@@ -2911,6 +2988,7 @@
 \NewCommandCopy\tkzGrphTracerHistoBinomiale\tkzGrphHistoBinomiale
 \NewCommandCopy\tkzGrphTracerLoiBinomiale\tkzGrphHistoBinomiale
 \NewCommandCopy\tkzgbinomhistogram\tkzGrphHistoBinomiale
+\NewCommandCopy\tkzghistogrambinom\tkzGrphHistoBinomiale
 
 %====POLYNÔME DE TAYLOR / MACLAURIN — version normalisée tkzGrph
 
@@ -2967,6 +3045,7 @@
 }
 \NewCommandCopy\tkzGrphTracerTaylor\tkzGrphDrawTaylor
 \NewCommandCopy\tkzgdrawtaylor\tkzGrphDrawTaylor
+\NewCommandCopy\tkzgcourbetaylor\tkzGrphDrawTaylor
 
 %====INTERPOLATION DE LAGRANGE — version normalisée tkzGrph
 
@@ -3010,6 +3089,7 @@
 }
 \NewCommandCopy\tkzGrphTracerLagrange\tkzGrphDrawLagrange
 \NewCommandCopy\tkzgdrawlagrange\tkzGrphDrawLagrange
+\NewCommandCopy\tkzgcourbelagrange\tkzGrphDrawLagrange
 
 \NewDocumentCommand\tkzGrphMarkPtsLagrange{ s O{} D<>{\normalfont\normalsize} m m }{%
   % #4 & #5 = liste des points, comme pour générer
@@ -3237,6 +3317,7 @@
 }
 \NewCommandCopy\tkzGrphMarquerSurPath\tkzGrphMarkOnPath
 \NewCommandCopy\tkzgmarkonpath\tkzGrphMarkOnPath
+\NewCommandCopy\tkzgmarquesurpath\tkzGrphMarkOnPath
 
 %====INTERVALLE SUR LES AXES (version normalisée tkzGrph)
 % styles prédéfinis pour l'épaisseur
@@ -3338,6 +3419,7 @@
 }
 \NewCommandCopy\tkzGrphCreerNoeuds\tkzGrphCreateNodes
 \NewCommandCopy\tkzgcreatenodes\tkzGrphCreateNodes
+\NewCommandCopy\tkzgcreenoeuds\tkzGrphCreateNodes
 
 %====TANGENTE — version normalisée
 \defKV[GraphiqueTikzAltTgte]{%
@@ -3508,6 +3590,7 @@
 }
 \NewCommandCopy\tkzGrphTracerTangente\tkzGrphDrawTangent
 \NewCommandCopy\tkzgdrawtgt\tkzGrphDrawTangent
+\NewCommandCopy\tkzgtangente\tkzGrphDrawTangent
 
 %====DÉFINITION D'UN POINT SUR UNE COURBE
 \setKVdefault[GraphiqueTikzAltDefPtBy]{%
@@ -3555,6 +3638,7 @@
 }
 \NewCommandCopy\tkzGrphDefinirPointPar\tkzGrphDefPointBy
 \NewCommandCopy\tkzgdefptby\tkzGrphDefPointBy
+\NewCommandCopy\tkzgdefptpar\tkzGrphDefPointBy
 
 %====SOMMES DE RIEMANN — version normalisée
 \defKV[GraphiqueTikzAltRSM]{%
@@ -3690,6 +3774,7 @@
 
 \NewCommandCopy\tkzGrphSommesRiemann\tkzGrphDrawRiemannSum
 \NewCommandCopy\tkzgrsmsum\tkzGrphDrawRiemannSum
+\NewCommandCopy\tkzgsomriemann\tkzGrphDrawRiemannSum
 
 \NewDocumentCommand\tkzGrphRiemannGauche{ O{} D<>{cf} m m m }{%
   \tkzGrphDrawRiemannSum[Type=Gauche,#1]<#2>{#3}{#4}{#5}%
@@ -3731,6 +3816,7 @@
 }
 \NewCommandCopy\tkzGrphVLine\tkzGrphDrawVLines
 \NewCommandCopy\tkzgrphvl\tkzGrphDrawVLines
+\NewCommandCopy\tkzglgvert\tkzGrphDrawVLines
 
 %--- lignes horizontales y = cte
 \NewDocumentCommand\tkzGrphDrawHLines{ O{} m }{%
@@ -3749,6 +3835,7 @@
 }
 \NewCommandCopy\tkzGrphHLine\tkzGrphDrawHLines
 \NewCommandCopy\tkzgrphhl\tkzGrphDrawHLines
+\NewCommandCopy\tkzglghoriz\tkzGrphDrawHLines
 
 %====TOILE DE RÉCURRENCE
 \defKV[tkzgwebrecurr]{%
@@ -3834,13 +3921,13 @@
               \ifboolKV[tkzgwebrecurr]{AffTermes}%
                 {%
                   \draw[pfltraitrecpointill,color=\pflrecurcolor]
-                    ({\pflwebnx},{\pflwebny})--({\pflwebnx},{0})
+                    ({\pflwebnx},{\pflwebny})--({\pflwebnx},{\pflstoy})
                     node[\pflrecurlabelpos,font=\pflrecurlabelsize]
                     {$\pflrecurnom_{\indice}$} ;%
                 }%
                 {%
                   \draw[pfltraitrecpointill,color=\pflrecurcolor]
-                    ({\pflwebnx},{\pflwebny})--({\pflwebnx},{0}) ;%
+                    ({\pflwebnx},{\pflwebny})--({\pflwebnx},{\pflstoy}) ;%
                 }%
             }%
             {}%
@@ -3886,13 +3973,13 @@
               \ifboolKV[tkzgwebrecurr]{AffTermes}%
                 {%
                   \draw[pfltraitrecpointill,color=\pflrecurcolor]
-                    ({\pflwebnx},{\pflwebny})--({\pflwebnx},{0})
+                    ({\pflwebnx},{\pflwebny})--({\pflwebnx},{\pflstoy})
                     node[\pflrecurlabelpos,font=\pflrecurlabelsize]
                     {$\pflrecurnom_{\indice}$} ;%
                 }%
                 {%
                   \draw[pfltraitrecpointill,color=\pflrecurcolor]
-                    ({\pflwebnx},{\pflwebny})--({\pflwebnx},{0}) ;%
+                    ({\pflwebnx},{\pflwebny})--({\pflwebnx},{\pflstoy}) ;%
                 }%
             }%
             {}%
@@ -3904,6 +3991,7 @@
 }%
 \NewCommandCopy\tkzGrphToileRecurrence\tkzGrphDrawCobweb
 \NewCommandCopy\tkzgrphcobweb\tkzGrphDrawCobweb
+\NewCommandCopy\tkzgtoilerecurr\tkzGrphDrawCobweb
 
 %====NUAGES DE SUITES
 \defKV[GraphiqueTikzAltSuiteNuage]{%
@@ -4105,6 +4193,7 @@
 }
 \NewCommandCopy\tkzGrphNuageSuite\tkzGrphDrawSequence
 \NewCommandCopy\tkzgrphseq\tkzGrphDrawSequence
+\NewCommandCopy\tkzgsuite\tkzGrphDrawSequence
 
 %====NUAGE DE POINTS DEPUIS CSV
 \defKV[tkzGrphCSVNuage]{%
@@ -4156,6 +4245,7 @@
 }
 \NewCommandCopy\tkzgNuageCSV\tkzGrphNuageCSV
 \NewCommandCopy\tkzGrphScatterCSV\tkzGrphNuageCSV
+\NewCommandCopy\tkzgnuagecsv\tkzGrphNuageCSV
  
 %====CRÉATION DE LISTES X/Y DEPUIS CSV
 \NewDocumentCommand\tkzGrphListesCSV{ O{} D(){semicolon} m m m m m }{%
@@ -4191,6 +4281,7 @@
   }%
 }
 \NewCommandCopy\tkzgListesCSV\tkzGrphListesCSV
+\NewCommandCopy\tkzglistescsv\tkzGrphListesCSV
 
 %====Wrapper Courbe
 \NewDocumentCommand\tkzGrphCurve{ D(){fct} O{} D<>{} m }{%
@@ -4210,5 +4301,7 @@
     }%
   }%
 }
+\NewCommandCopy\tkzGrphCourbe\tkzGrphCurve
+\NewCommandCopy\tkzcourbe\tkzGrphCurve
 
 \endinput

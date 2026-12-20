@@ -1,12 +1,12 @@
-% !TeX TXS-program:compile = txs:///arara
+% !TeX TXS-program:compile = txs:///retex/[-shell-escape]
 % arara: lualatex: {shell: yes, synctex: no, interaction: batchmode}
 % arara: lualatex: {shell: yes, synctex: no, interaction: batchmode}
 % arara: lualatex: {shell: yes, synctex: no, interaction: batchmode}
 
 \documentclass[french,a4paper,11pt]{article}
 \usepackage[margin=2cm,includefoot]{geometry}
-\def\TPversion{0.3.6}
-\def\TPdate{23 mai 2026}
+\def\TPversion{0.40a}
+\def\TPdate{19 décembre 2026}
 %\usepackage[utf8]{inputenc}
 %\usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb}
@@ -256,6 +256,8 @@
 
 \section{Historique}
 
+\verb|v0.40a|~:~~~~Mise en conformité avec le package \textsf{siunitx}
+
 \verb|v0.3.5|~:~~~~Mise en conformité pour les grilles de CCF (E3) + Correction de bugs mineurs
 
 \verb|v0.3.5|~:~~~~Ajout de clés pour la résolution de systèmes 3*3
@@ -379,7 +381,15 @@ Il est compatible avec les compilations usuelles en \textsf{latex}, \textsf{pdfl
 
 \begin{warningblock}
 Deux options sont disponibles au chargement, \Cle{nontikzbabel} pour ne pas charger \motcletex!tikz.babel!, et \Cle{nonsiunitxfr} pour ne pas charger \motcletex!\sisetup{locale=FR,...}!.
+
+\smallskip
+
+Les seules options de \textsf{sinuitx} sont :
+
+\motcletex!\sisetup{output-decimal-marker={,},group-minimum-digits=4}!.
 \end{warningblock}
+
+\pagebreak
 
 \subsection{Fonctionnement global}
 
