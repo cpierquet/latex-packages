@@ -1,0 +1,74 @@
+% maplemono-otf.sty
+% C. Pierquet 2026
+% Maple Mono typeface (https://github.com/subframe7536/maple-font)
+% is available under the SIL Open Font License 1.1 license.
+% This file is distributed under the terms of the LaTeX Project Public
+% License from CTAN archives in directory  macros/latex/base/lppl.txt.
+% Either version 1.3 or, at your option, any later version.
+
+\ProvidesPackage{maplemono-otf}[2026/12/20 v7.900 Supports Maple Mono fonts for lualatex and xelatex (v7.900)]
+
+\RequirePackage{iftex}
+\RequireTUTeX
+\RequirePackage{fontspec}
+
+\makeatletter
+\def\MAPLEM@weight{Regular}
+\def\MAPLEM@scale{MatchLowercase}
+\def\MAPLEM@feat{}
+\newif\ifMAPLEM@nott
+\newif\ifMAPLEM@nolig
+\newif\ifMAPLEM@zero
+
+\newcommand*{\MAPLEM@addfeat}[2]{\g@addto@macro\MAPLEM@feat{,#1={#2}}}
+
+\DeclareKeys
+{
+  weight.code           = \def\MAPLEM@weight{#1}            ,% Thin, ExtraLight, Light, Regular, Medium, SemiBold, Bold, ExtraBold
+  scale.code            = \def\MAPLEM@scale{#1}             ,%
+  nott.if               = MAPLEM@nott                       ,% only fontspec + fontfamilies, no default monofont
+  nolig.if              = MAPLEM@nolig                      ,% disable the ligatures (calt)
+  noligatures.if        = MAPLEM@nolig                      ,% alias of nolig
+  zero.if               = MAPLEM@zero                       ,% slashed zero
+  StylisticSet.code     = \MAPLEM@addfeat{StylisticSet}{#1}     ,%
+  CharacterVariant.code = \MAPLEM@addfeat{CharacterVariant}{#1} ,%
+  RawFeature.code       = \MAPLEM@addfeat{RawFeature}{#1}
+}
+\ProcessKeyOptions
+
+\ifMAPLEM@nolig \g@addto@macro\MAPLEM@feat{,Contextuals=AlternateOff}\fi
+\ifMAPLEM@zero  \g@addto@macro\MAPLEM@feat{,Numbers=SlashedZero}\fi
+
+\edef\MAPLEM@all{HyphenChar=None,Scale=\MAPLEM@scale\MAPLEM@feat}
+\expandafter\defaultfontfeatures\expandafter{\MAPLEM@all}
+
+%====default monofont (weight = Regular uses MapleMono.fontspec)
+\ifMAPLEM@nott
+\else
+  \def\MAPLEM@regular{Regular}
+  \ifx\MAPLEM@weight\MAPLEM@regular
+    \def\MAPLEM@name{MapleMono}%
+  \else
+    \edef\MAPLEM@name{MapleMono-\MAPLEM@weight}%
+  \fi
+  \edef\MAPLEM@file{MapleMono-\MAPLEM@weight.otf}%
+  \expandafter\IfFontExistsTF\expandafter{\MAPLEM@file}{%
+    \expandafter\setmonofont\expandafter{\MAPLEM@name}%
+  }{%
+    \PackageWarning{maplemono-otf}{Font file '\MAPLEM@file' not found (check the weight)}%
+  }%
+\fi
+
+%====fontfamilies (ligatures on by default, off with nolig)
+\newfontfamily\maplemono{MapleMono}
+\newfontfamily\maplemonothin{MapleMono-Thin}
+\newfontfamily\maplemonoextralight{MapleMono-ExtraLight}
+\newfontfamily\maplemonolight{MapleMono-Light}
+\newfontfamily\maplemonomedium{MapleMono-Medium}
+\newfontfamily\maplemonosemibold{MapleMono-SemiBold}
+\newfontfamily\maplemonobold{MapleMono-Bold}
+\newfontfamily\maplemonoextrabold{MapleMono-ExtraBold}
+\defaultfontfeatures{}
+\makeatother
+
+\endinput
