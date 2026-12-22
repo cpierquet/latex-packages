@@ -1,0 +1,8 @@
+\defaultfontfeatures[MapleMonoNoLIG-Light]
+   {Extension=.otf,
+    UprightFont=MapleMono-Light,
+    BoldFont=MapleMono-SemiBold,
+    ItalicFont=MapleMono-LightItalic,
+    BoldItalicFont=MapleMono-SemiBoldItalic,
+    Contextuals=AlternateOff
+}

@@ -1,0 +1,7 @@
+\defaultfontfeatures[MapleMono-Thin]
+   {Extension=.otf,
+    UprightFont=MapleMono-Thin,
+    BoldFont=MapleMono-Regular,
+    ItalicFont=MapleMono-ThinItalic,
+    BoldItalicFont=MapleMono-Italic
+}

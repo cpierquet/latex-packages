@@ -1,0 +1,7 @@
+\defaultfontfeatures[MapleMono-SemiBold]
+   {Extension=.otf,
+    UprightFont=MapleMono-SemiBold,
+    BoldFont=MapleMono-Bold,
+    ItalicFont=MapleMono-SemiBoldItalic,
+    BoldItalicFont=MapleMono-BoldItalic
+}

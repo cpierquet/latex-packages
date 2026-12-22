@@ -1,0 +1,7 @@
+\defaultfontfeatures[MapleMono-ExtraBold]
+   {Extension=.otf,
+    UprightFont=MapleMono-ExtraBold,
+    BoldFont=MapleMono-ExtraBold,
+    ItalicFont=MapleMono-ExtraBoldItalic,
+    BoldItalicFont=MapleMono-ExtraBoldItalic
+}
