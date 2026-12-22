@@ -29,7 +29,7 @@ tlmgr install tablericons
 If you want the latest version directly from this repository:
 
 1. Download the [repository](https://github.com/cpierquet/latex-packages/tree/main/tablericons) (click *Code > Download ZIP*, or clone it).
-2. Place `tablericons.sty` and `tablericons-*-all.pdf` in a directory where LaTeX can find it, for example:
+2. Place `tablericons.sty`, `tablericons-list.def` and `tablericons-*-all.pdf` in a directory where LaTeX can find it, for example:
    - **TeX Live / Linux**: `~/texmf/tex/latex/tablericons/`
    - **MiKTeX / Windows**: `C:\Users\<user>\AppData\Roaming\MiKTeX\tex\latex\tablericons\`
    - **macOS (MacTeX)**: `~/Library/texmf/tex/latex/tablericons/`
@@ -43,6 +43,19 @@ If you want the latest version directly from this repository:
 
 ```latex
 \usepackage{tablericons}
+...
+Inline \tablericon{alarm-snooze} version, \tablericon[filled]{star} filled version,
+and \textcolor{red}{\tablericon[height=2em]{alarm-snooze}} a bigger red one.
+```
+
+### Option `nolist`
+
+By default the list of all the icons (`tablericons-list.def`) is loaded. With `\usepackage[nolist]{tablericons}` it is not loaded, and the icons are declared by hand, with their page in the PDF files:
+
+```latex
+\usepackage[nolist]{tablericons}
+\defineTablerIconOutline{<page>}{<name>}   % page in tablericons-outline-all.pdf
+\defineTablerIconFilled{<page>}{<name>}    % page in tablericons-filled-all.pdf
 ```
 
 ---

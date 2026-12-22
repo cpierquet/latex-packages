@@ -9,7 +9,7 @@
 ### Manual installation
 
 1. Download the [repository](https://github.com/cpierquet/latex-packages/tree/main/game-icons) (click *Code > Download ZIP*, or clone it).
-2. Place `game-icons.sty`, `gameicons-all.pdf` and `gameicons-badges-all.pdf` in a directory where LaTeX can find it, for example:
+2. Place `game-icons.sty`, `game-icons-list.def`, `gameicons-all.pdf` and `gameicons-badges-all.pdf` in a directory where LaTeX can find it, for example:
    - **TeX Live / Linux**: `~/texmf/tex/latex/game-icons/`
    - **MiKTeX / Windows**: `C:\Users\<user>\AppData\Roaming\MiKTeX\tex\latex\game-icons\`
    - **macOS (MacTeX)**: `~/Library/texmf/tex/latex/game-icons/`
@@ -33,6 +33,16 @@
 
 ```latex
 Inline \gameicons{meeple} version, and colored \textcolor{red}{\gameicons{meeple}}.
+```
+
+### Option `nolist`
+
+By default the list of all the icons and badges (`game-icons-list.def`) is loaded. With `\usepackage[nolist]{game-icons}` it is not loaded, and the icons are declared by hand, with their page in the PDF files:
+
+```latex
+\usepackage[nolist]{game-icons}
+\GenerateGameIcons{<page>}{<name>}        % page in gameicons-all.pdf
+\GenerateGameIconsBadge{<page>}{<name>}   % page in gameicons-badges-all.pdf
 ```
 
 The icons are black by default and take the current color, so `\textcolor`, `\color`, etc. work as expected.

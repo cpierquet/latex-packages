@@ -1,11 +1,12 @@
 % Author        : C. Pierquet
 % licence       : Released under the LaTeX Project Public License v1.3c or later, see http://www.latex-project.org/lppl.txtf
-% licence icons : MIT License, see https://github.com/tabler/tabler-icons
+% licence icons : CC BY-SA (icons) / MIT (code), see https://github.com/vscode-icons/vscode-icons
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{vscodeicons}[2026/10/26 v12.19.0a LaTeX vscodeicons (source v12.19.0)]
+\ProvidesPackage{vscodeicons}[2026/12/21 v12.19.0b LaTeX vscodeicons (source v12.19.0)]
 
 %====history
+% 12.19.0b: the list of the icons is now in vscodeicons-list.def + package option [nolist]
 % 12.19.0a: expl version
 % 12.19.0 : new version
 % 0.1.1   : bugfix with syntax
@@ -20,15 +21,15 @@
 \newlength{\vscodeiconsNormalHeight}
 \newlength{\vscodeiconsDefaultDepth}
 \AtBeginDocument{%
-	\setlength{\vscodeiconsDefaultHeight}{\fontcharht\font`X}%
-	\setlength{\vscodeiconsNormalHeight}{\fontcharht\font`X}%
-	}
+  \setlength{\vscodeiconsDefaultHeight}{\fontcharht\font`X}%
+  \setlength{\vscodeiconsNormalHeight}{\fontcharht\font`X}%
+  }
 
 %====suppress warnings
 \begingroup\expandafter\expandafter\expandafter\endgroup
 \expandafter\ifx\csname pdfsuppresswarningpagegroup\endcsname\relax
 \else
-	\pdfsuppresswarningpagegroup=1\relax
+  \pdfsuppresswarningpagegroup=1\relax
 \fi
 
 \ExplSyntaxOn
@@ -46,1697 +47,156 @@
 \bool_new:N \l__vscode_default_bool
 \bool_new:N \l__vscode_filetype_bool
 \bool_new:N \l__vscode_foldertype_bool
+\bool_new:N \l__vscode_nolist_bool
 
 %====keys
 \keys_define:nn { vscodeicon }
-	{
-		height .tl_set:N  = \l__vscode_height_tl ,
-		height .initial:n = dauto ,
-		strut  .tl_set:N  = \l__vscode_strut_tl ,
-		strut  .initial:n = X ,
-		dstrut .tl_set:N  = \l__vscode_dstrut_tl ,
-		dstrut .initial:n = qX ,
-		default .bool_set:N = \l__vscode_default_bool ,
-		default .initial:n = true ,
-		filetype .bool_set:N = \l__vscode_filetype_bool ,
-		filetype .initial:n = false ,
-		foldertype .bool_set:N = \l__vscode_foldertype_bool ,
-		foldertype .initial:n = false ,
-	}
+  {
+    height .tl_set:N  = \l__vscode_height_tl ,
+    height .initial:n = dauto ,
+    strut  .tl_set:N  = \l__vscode_strut_tl ,
+    strut  .initial:n = X ,
+    dstrut .tl_set:N  = \l__vscode_dstrut_tl ,
+    dstrut .initial:n = qX ,
+    default .bool_set:N = \l__vscode_default_bool ,
+    default .initial:n = true ,
+    filetype .bool_set:N = \l__vscode_filetype_bool ,
+    filetype .initial:n = false ,
+    foldertype .bool_set:N = \l__vscode_foldertype_bool ,
+    foldertype .initial:n = false ,
+  }
+
+%====package option : [nolist]
+\DeclareOption { nolist } { \bool_set_true:N \l__vscode_nolist_bool }
+\ProcessOptions\relax
 
 %====message
 \msg_new:nnn { vscodeicons } { unknown-icon }
-	{ Unknown~icon~'#1'. }
+  { Unknown~icon~'#1'. }
 
-%====registration of the icons : the page is stored in a macro named after the icon
+%====registration of the icons : \GenerateVscodeIconXxx{page}{name}
+%    the page is stored in a macro named after the icon
 \NewDocumentCommand \GenerateVscodeIconDefault { m m }
-	{ \cs_gset_nopar:cpn { __vscode_page_default_ #2 } {#1} }
+  { \cs_gset_nopar:cpn { __vscode_page_default_ #2 } {#1} }
 \NewDocumentCommand \GenerateVscodeIconFileType { m m }
-	{ \cs_gset_nopar:cpn { __vscode_page_filetype_ #2 } {#1} }
+  { \cs_gset_nopar:cpn { __vscode_page_filetype_ #2 } {#1} }
 \NewDocumentCommand \GenerateVscodeIconFolderType { m m }
-	{ \cs_gset_nopar:cpn { __vscode_page_foldertype_ #2 } {#1} }
+  { \cs_gset_nopar:cpn { __vscode_page_foldertype_ #2 } {#1} }
 
 %====inclusion of an icon (#1 = variant, #2 = pdf file, #3 = includegraphics keys)
 \cs_new_protected:Npn \__vscode_include:nnn #1#2#3
-	{
-		\cs_if_exist:cTF { __vscode_page_ #1 _ \l__vscode_name_tl }
-			{
-				\tl_set_eq:Nc \l__vscode_page_tl { __vscode_page_ #1 _ \l__vscode_name_tl }
-				\includegraphics [ page = \l__vscode_page_tl , #3 ] {#2}
-			}
-			{ \msg_error:nnV { vscodeicons } { unknown-icon } \l__vscode_name_tl }
-	}
+  {
+    \cs_if_exist:cTF { __vscode_page_ #1 _ \l__vscode_name_tl }
+      {
+        \tl_set_eq:Nc \l__vscode_page_tl { __vscode_page_ #1 _ \l__vscode_name_tl }
+        \includegraphics [ page = \l__vscode_page_tl , #3 ] {#2}
+      }
+      { \msg_error:nnV { vscodeicons } { unknown-icon } \l__vscode_name_tl }
+  }
 
 %====choice of the version (#1 = includegraphics keys)
 \cs_new_protected:Npn \__vscode_variants:n #1
-	{
-		\bool_if:NT \l__vscode_default_bool
-			{ \__vscode_include:nnn { default } { vscodeicons-default-all.pdf } {#1} }
-		\bool_if:NT \l__vscode_filetype_bool
-			{ \__vscode_include:nnn { filetype } { vscodeicons-filetype-all.pdf } {#1} }
-		\bool_if:NT \l__vscode_foldertype_bool
-			{ \__vscode_include:nnn { foldertype } { vscodeicons-foldertype-all.pdf } {#1} }
-	}
+  {
+    \bool_if:NT \l__vscode_default_bool
+      { \__vscode_include:nnn { default } { vscodeicons-default-all.pdf } {#1} }
+    \bool_if:NT \l__vscode_filetype_bool
+      { \__vscode_include:nnn { filetype } { vscodeicons-filetype-all.pdf } {#1} }
+    \bool_if:NT \l__vscode_foldertype_bool
+      { \__vscode_include:nnn { foldertype } { vscodeicons-foldertype-all.pdf } {#1} }
+  }
 
 \cs_new_protected:Npn \__vscode_include:nn #1#2
-	{ \__vscode_variants:n { height = #1 , #2 } }
+  { \__vscode_variants:n { height = #1 , #2 } }
 
 %====height / depth (#1 = extra includegraphics keys)
 \cs_new_protected:Npn \__vscode_typeset:n #1
-	{
-		\str_if_eq:VnTF \l__vscode_height_tl { auto }
-			{
-				% height of the strut
-				\hbox_set:Nn \l__vscode_box { \l__vscode_strut_tl }
-				\dim_set:Nn \l__vscode_height_dim { \box_ht:N \l__vscode_box }
-				\__vscode_include:nn { \l__vscode_height_dim } {#1}
-			}
-			{
-				\str_if_eq:VnTF \l__vscode_height_tl { dauto }
-					{
-						% total height and depth of the dstrut
-						\hbox_set:Nn \l__vscode_box { \l__vscode_dstrut_tl }
-						\dim_set:Nn \l__vscode_depth_dim { \box_dp:N \l__vscode_box }
-						\dim_set:Nn \l__vscode_height_dim { \box_ht:N \l__vscode_box + \box_dp:N \l__vscode_box }
-						\raisebox { - \l__vscode_depth_dim }
-							{ \__vscode_include:nn { \l__vscode_height_dim } {#1} }
-					}
-					{
-						\seq_set_split:NnV \l__vscode_seq { / } \l__vscode_height_tl
-						\int_compare:nNnTF { \seq_count:N \l__vscode_seq } > { 1 }
-							{
-								% height/depth given manually
-								\dim_set:Nn \l__vscode_height_dim { \seq_item:Nn \l__vscode_seq { 1 } }
-								\dim_set:Nn \l__vscode_depth_dim  { \seq_item:Nn \l__vscode_seq { 2 } }
-								\raisebox { \l__vscode_depth_dim }
-									{ \__vscode_include:nn { \l__vscode_height_dim } {#1} }
-							}
-							{
-								\dim_set:Nn \l__vscode_height_dim { \l__vscode_height_tl }
-								\__vscode_include:nn { \l__vscode_height_dim } {#1}
-							}
-					}
-			}
-	}
+  {
+    \str_if_eq:VnTF \l__vscode_height_tl { auto }
+      {
+        % height of the strut
+        \hbox_set:Nn \l__vscode_box { \l__vscode_strut_tl }
+        \dim_set:Nn \l__vscode_height_dim { \box_ht:N \l__vscode_box }
+        \__vscode_include:nn { \l__vscode_height_dim } {#1}
+      }
+      {
+        \str_if_eq:VnTF \l__vscode_height_tl { dauto }
+          {
+            % total height and depth of the dstrut
+            \hbox_set:Nn \l__vscode_box { \l__vscode_dstrut_tl }
+            \dim_set:Nn \l__vscode_depth_dim { \box_dp:N \l__vscode_box }
+            \dim_set:Nn \l__vscode_height_dim { \box_ht:N \l__vscode_box + \box_dp:N \l__vscode_box }
+            \raisebox { - \l__vscode_depth_dim }
+              { \__vscode_include:nn { \l__vscode_height_dim } {#1} }
+          }
+          {
+            \seq_set_split:NnV \l__vscode_seq { / } \l__vscode_height_tl
+            \int_compare:nNnTF { \seq_count:N \l__vscode_seq } > { 1 }
+              {
+                % height/depth given manually
+                \dim_set:Nn \l__vscode_height_dim { \seq_item:Nn \l__vscode_seq { 1 } }
+                \dim_set:Nn \l__vscode_depth_dim  { \seq_item:Nn \l__vscode_seq { 2 } }
+                \raisebox { \l__vscode_depth_dim }
+                  { \__vscode_include:nn { \l__vscode_height_dim } {#1} }
+              }
+              {
+                \dim_set:Nn \l__vscode_height_dim { \l__vscode_height_tl }
+                \__vscode_include:nn { \l__vscode_height_dim } {#1}
+              }
+          }
+      }
+  }
 
 %====direct macros (\macro[includegraphics keys]{name})
 \NewDocumentCommand \vscodeicondefault { O{height=\vscodeiconsDefaultHeight} m }
-	{
-		\group_begin:
-			\tl_set:Nn \l__vscode_name_tl {#2}
-			\__vscode_include:nnn { default } { vscodeicons-default-all.pdf } {#1}
-		\group_end:
-	}
+  {
+    \group_begin:
+      \tl_set:Nn \l__vscode_name_tl {#2}
+      \__vscode_include:nnn { default } { vscodeicons-default-all.pdf } {#1}
+    \group_end:
+  }
 
 \NewDocumentCommand \vscodeiconfiletype { O{height=\vscodeiconsDefaultHeight} m }
-	{
-		\group_begin:
-			\tl_set:Nn \l__vscode_name_tl {#2}
-			\__vscode_include:nnn { filetype } { vscodeicons-filetype-all.pdf } {#1}
-		\group_end:
-	}
+  {
+    \group_begin:
+      \tl_set:Nn \l__vscode_name_tl {#2}
+      \__vscode_include:nnn { filetype } { vscodeicons-filetype-all.pdf } {#1}
+    \group_end:
+  }
 
 \NewDocumentCommand \vscodeiconfoldertype { O{height=\vscodeiconsDefaultHeight} m }
-	{
-		\group_begin:
-			\tl_set:Nn \l__vscode_name_tl {#2}
-			\__vscode_include:nnn { foldertype } { vscodeicons-foldertype-all.pdf } {#1}
-		\group_end:
-	}
+  {
+    \group_begin:
+      \tl_set:Nn \l__vscode_name_tl {#2}
+      \__vscode_include:nnn { foldertype } { vscodeicons-foldertype-all.pdf } {#1}
+    \group_end:
+  }
 
 %====main macro
 \NewDocumentCommand \vscodeicon { O{} D<>{} m }
-	{
-		\group_begin:
-			\keys_set:nn { vscodeicon } {#1}
-			\tl_set:Nn \l__vscode_name_tl {#3}
-			\bool_if:NT \l__vscode_filetype_bool
-				{ \bool_set_false:N \l__vscode_default_bool \bool_set_false:N \l__vscode_foldertype_bool }
-			\bool_if:NT \l__vscode_foldertype_bool
-				{ \bool_set_false:N \l__vscode_default_bool \bool_set_false:N \l__vscode_filetype_bool }
-			\__vscode_typeset:n {#2}
-		\group_end:
-	}
+  {
+    \group_begin:
+      \keys_set:nn { vscodeicon } {#1}
+      \tl_set:Nn \l__vscode_name_tl {#3}
+      \bool_if:NT \l__vscode_filetype_bool
+        { \bool_set_false:N \l__vscode_default_bool \bool_set_false:N \l__vscode_foldertype_bool }
+      \bool_if:NT \l__vscode_foldertype_bool
+        { \bool_set_false:N \l__vscode_default_bool \bool_set_false:N \l__vscode_filetype_bool }
+      \__vscode_typeset:n {#2}
+    \group_end:
+  }
+
+%====loading of the list of the icons
+\cs_new_protected:Npn \__vscode_load_list:
+  {
+    \bool_if:NF \l__vscode_nolist_bool
+      {
+        \ExplSyntaxOff
+        \input { vscodeicons-list.def }
+        \ExplSyntaxOn
+      }
+  }
+\__vscode_load_list:
 
 \ExplSyntaxOff
-
-%====default version
-\GenerateVscodeIconDefault{1}{file}
-\GenerateVscodeIconDefault{2}{folder-opened}
-\GenerateVscodeIconDefault{3}{folder}
-\GenerateVscodeIconDefault{4}{root-folder-opened}
-\GenerateVscodeIconDefault{5}{root-folder}
-
-%====filetype version
-\GenerateVscodeIconFileType{1}{access}
-\GenerateVscodeIconFileType{2}{access2}
-\GenerateVscodeIconFileType{3}{actionscript}
-\GenerateVscodeIconFileType{4}{actionscript2}
-\GenerateVscodeIconFileType{5}{ada}
-\GenerateVscodeIconFileType{6}{advpl}
-\GenerateVscodeIconFileType{7}{affectscript}
-\GenerateVscodeIconFileType{8}{affinity}
-\GenerateVscodeIconFileType{9}{affinitydesigner}
-\GenerateVscodeIconFileType{10}{affinityphoto}
-\GenerateVscodeIconFileType{11}{affinitypublisher}
-\GenerateVscodeIconFileType{12}{agda}
-\GenerateVscodeIconFileType{13}{agents}
-\GenerateVscodeIconFileType{14}{ai}
-\GenerateVscodeIconFileType{15}{ai2}
-\GenerateVscodeIconFileType{16}{al-dal}
-\GenerateVscodeIconFileType{17}{al}
-\GenerateVscodeIconFileType{18}{alchemy}
-\GenerateVscodeIconFileType{19}{allcontributors}
-\GenerateVscodeIconFileType{20}{alloy}
-\GenerateVscodeIconFileType{21}{allure}
-\GenerateVscodeIconFileType{22}{angular}
-\GenerateVscodeIconFileType{23}{ansible}
-\GenerateVscodeIconFileType{24}{antlers-html}
-\GenerateVscodeIconFileType{25}{antlr}
-\GenerateVscodeIconFileType{26}{anyscript}
-\GenerateVscodeIconFileType{27}{apache}
-\GenerateVscodeIconFileType{28}{apex}
-\GenerateVscodeIconFileType{29}{api-extractor}
-\GenerateVscodeIconFileType{30}{apib}
-\GenerateVscodeIconFileType{31}{apib2}
-\GenerateVscodeIconFileType{32}{apl}
-\GenerateVscodeIconFileType{33}{applescript}
-\GenerateVscodeIconFileType{34}{appscript}
-\GenerateVscodeIconFileType{35}{appsemble}
-\GenerateVscodeIconFileType{36}{appveyor}
-\GenerateVscodeIconFileType{37}{arduino}
-\GenerateVscodeIconFileType{38}{asciidoc}
-\GenerateVscodeIconFileType{39}{aseprite}
-\GenerateVscodeIconFileType{40}{asp}
-\GenerateVscodeIconFileType{41}{aspx}
-\GenerateVscodeIconFileType{42}{assembly-script}
-\GenerateVscodeIconFileType{43}{assembly}
-\GenerateVscodeIconFileType{44}{astro}
-\GenerateVscodeIconFileType{45}{astroconfig}
-\GenerateVscodeIconFileType{46}{atom}
-\GenerateVscodeIconFileType{47}{ats}
-\GenerateVscodeIconFileType{48}{attw}
-\GenerateVscodeIconFileType{49}{audio}
-\GenerateVscodeIconFileType{50}{aurelia}
-\GenerateVscodeIconFileType{51}{autohotkey}
-\GenerateVscodeIconFileType{52}{autoit}
-\GenerateVscodeIconFileType{53}{avif}
-\GenerateVscodeIconFileType{54}{avro}
-\GenerateVscodeIconFileType{55}{awk}
-\GenerateVscodeIconFileType{56}{aws}
-\GenerateVscodeIconFileType{57}{azure}
-\GenerateVscodeIconFileType{58}{azurepipelines}
-\GenerateVscodeIconFileType{59}{azurestreamanalytics}
-\GenerateVscodeIconFileType{60}{babel}
-\GenerateVscodeIconFileType{61}{babel2}
-\GenerateVscodeIconFileType{62}{bak}
-\GenerateVscodeIconFileType{63}{ballerina}
-\GenerateVscodeIconFileType{64}{bat}
-\GenerateVscodeIconFileType{65}{bats}
-\GenerateVscodeIconFileType{66}{bazaar}
-\GenerateVscodeIconFileType{67}{bazel-ignore}
-\GenerateVscodeIconFileType{68}{bazel-version}
-\GenerateVscodeIconFileType{69}{bazel}
-\GenerateVscodeIconFileType{70}{befunge}
-\GenerateVscodeIconFileType{71}{bicep}
-\GenerateVscodeIconFileType{72}{biml}
-\GenerateVscodeIconFileType{73}{binary}
-\GenerateVscodeIconFileType{74}{biome}
-\GenerateVscodeIconFileType{75}{bitbucketpipeline}
-\GenerateVscodeIconFileType{76}{bithound}
-\GenerateVscodeIconFileType{77}{blade}
-\GenerateVscodeIconFileType{78}{blender}
-\GenerateVscodeIconFileType{79}{blitzbasic}
-\GenerateVscodeIconFileType{80}{bolt}
-\GenerateVscodeIconFileType{81}{bosque}
-\GenerateVscodeIconFileType{82}{bower}
-\GenerateVscodeIconFileType{83}{bower2}
-\GenerateVscodeIconFileType{84}{brew}
-\GenerateVscodeIconFileType{85}{browserslist}
-\GenerateVscodeIconFileType{86}{bruno}
-\GenerateVscodeIconFileType{87}{buckbuild}
-\GenerateVscodeIconFileType{88}{buf}
-\GenerateVscodeIconFileType{89}{bun}
-\GenerateVscodeIconFileType{90}{bundlemon}
-\GenerateVscodeIconFileType{91}{bundler}
-\GenerateVscodeIconFileType{92}{bunfig}
-\GenerateVscodeIconFileType{93}{c-al}
-\GenerateVscodeIconFileType{94}{c}
-\GenerateVscodeIconFileType{95}{c2}
-\GenerateVscodeIconFileType{96}{c3}
-\GenerateVscodeIconFileType{97}{cabal}
-\GenerateVscodeIconFileType{98}{caddy}
-\GenerateVscodeIconFileType{99}{cake}
-\GenerateVscodeIconFileType{100}{cakephp}
-\GenerateVscodeIconFileType{101}{cangjie}
-\GenerateVscodeIconFileType{102}{capacitor}
-\GenerateVscodeIconFileType{103}{capnp}
-\GenerateVscodeIconFileType{104}{cargo}
-\GenerateVscodeIconFileType{105}{casc}
-\GenerateVscodeIconFileType{106}{cddl}
-\GenerateVscodeIconFileType{107}{cert}
-\GenerateVscodeIconFileType{108}{ceylon}
-\GenerateVscodeIconFileType{109}{cf}
-\GenerateVscodeIconFileType{110}{cf2}
-\GenerateVscodeIconFileType{111}{cfc}
-\GenerateVscodeIconFileType{112}{cfc2}
-\GenerateVscodeIconFileType{113}{cfm}
-\GenerateVscodeIconFileType{114}{cfm2}
-\GenerateVscodeIconFileType{115}{changie}
-\GenerateVscodeIconFileType{116}{cheader}
-\GenerateVscodeIconFileType{117}{chef-cookbook}
-\GenerateVscodeIconFileType{118}{chef}
-\GenerateVscodeIconFileType{119}{circleci}
-\GenerateVscodeIconFileType{120}{circom}
-\GenerateVscodeIconFileType{121}{clangd}
-\GenerateVscodeIconFileType{122}{class}
-\GenerateVscodeIconFileType{123}{claude}
-\GenerateVscodeIconFileType{124}{clojure}
-\GenerateVscodeIconFileType{125}{clojurescript}
-\GenerateVscodeIconFileType{126}{cloudflare}
-\GenerateVscodeIconFileType{127}{cloudfoundry}
-\GenerateVscodeIconFileType{128}{cmake}
-\GenerateVscodeIconFileType{129}{cobol}
-\GenerateVscodeIconFileType{130}{codacy}
-\GenerateVscodeIconFileType{131}{codeclimate}
-\GenerateVscodeIconFileType{132}{codecov}
-\GenerateVscodeIconFileType{133}{codekit}
-\GenerateVscodeIconFileType{134}{codemagic}
-\GenerateVscodeIconFileType{135}{codeowners}
-\GenerateVscodeIconFileType{136}{codeql}
-\GenerateVscodeIconFileType{137}{coderabbit}
-\GenerateVscodeIconFileType{138}{coffeelint}
-\GenerateVscodeIconFileType{139}{coffeescript}
-\GenerateVscodeIconFileType{140}{commitizen}
-\GenerateVscodeIconFileType{141}{commitlint}
-\GenerateVscodeIconFileType{142}{compass}
-\GenerateVscodeIconFileType{143}{composer}
-\GenerateVscodeIconFileType{144}{conan}
-\GenerateVscodeIconFileType{145}{conda}
-\GenerateVscodeIconFileType{146}{config}
-\GenerateVscodeIconFileType{147}{confluence}
-\GenerateVscodeIconFileType{148}{context7}
-\GenerateVscodeIconFileType{149}{copilot}
-\GenerateVscodeIconFileType{150}{coverage}
-\GenerateVscodeIconFileType{151}{coveralls}
-\GenerateVscodeIconFileType{152}{cpp}
-\GenerateVscodeIconFileType{153}{cpp2}
-\GenerateVscodeIconFileType{154}{cpp3}
-\GenerateVscodeIconFileType{155}{cppheader}
-\GenerateVscodeIconFileType{156}{craco}
-\GenerateVscodeIconFileType{157}{crowdin}
-\GenerateVscodeIconFileType{158}{crystal}
-\GenerateVscodeIconFileType{159}{csharp}
-\GenerateVscodeIconFileType{160}{csharp2}
-\GenerateVscodeIconFileType{161}{cspell}
-\GenerateVscodeIconFileType{162}{csproj}
-\GenerateVscodeIconFileType{163}{css}
-\GenerateVscodeIconFileType{164}{css2}
-\GenerateVscodeIconFileType{165}{css2map}
-\GenerateVscodeIconFileType{166}{csscomb}
-\GenerateVscodeIconFileType{167}{csslint}
-\GenerateVscodeIconFileType{168}{cssmap}
-\GenerateVscodeIconFileType{169}{cucumber}
-\GenerateVscodeIconFileType{170}{cuda}
-\GenerateVscodeIconFileType{171}{cue}
-\GenerateVscodeIconFileType{172}{cursorrules}
-\GenerateVscodeIconFileType{173}{cvs}
-\GenerateVscodeIconFileType{174}{cypress-spec}
-\GenerateVscodeIconFileType{175}{cypress}
-\GenerateVscodeIconFileType{176}{cython}
-\GenerateVscodeIconFileType{177}{dal}
-\GenerateVscodeIconFileType{178}{darcs}
-\GenerateVscodeIconFileType{179}{dartlang-generated}
-\GenerateVscodeIconFileType{180}{dartlang-ignore}
-\GenerateVscodeIconFileType{181}{dartlang}
-\GenerateVscodeIconFileType{182}{databricks}
-\GenerateVscodeIconFileType{183}{datadog}
-\GenerateVscodeIconFileType{184}{db}
-\GenerateVscodeIconFileType{185}{dbt}
-\GenerateVscodeIconFileType{186}{debian}
-\GenerateVscodeIconFileType{187}{delphi}
-\GenerateVscodeIconFileType{188}{deno}
-\GenerateVscodeIconFileType{189}{denoify}
-\GenerateVscodeIconFileType{190}{dependabot}
-\GenerateVscodeIconFileType{191}{dependencies}
-\GenerateVscodeIconFileType{192}{design-tokens}
-\GenerateVscodeIconFileType{193}{devcontainer}
-\GenerateVscodeIconFileType{194}{devenv}
-\GenerateVscodeIconFileType{195}{devvit}
-\GenerateVscodeIconFileType{196}{dhall}
-\GenerateVscodeIconFileType{197}{diff}
-\GenerateVscodeIconFileType{198}{django}
-\GenerateVscodeIconFileType{199}{dlang}
-\GenerateVscodeIconFileType{200}{docker}
-\GenerateVscodeIconFileType{201}{docker2}
-\GenerateVscodeIconFileType{202}{dockertest}
-\GenerateVscodeIconFileType{203}{dockertest2}
-\GenerateVscodeIconFileType{204}{docpad}
-\GenerateVscodeIconFileType{205}{docusaurus}
-\GenerateVscodeIconFileType{206}{docz}
-\GenerateVscodeIconFileType{207}{dojo}
-\GenerateVscodeIconFileType{208}{doppler}
-\GenerateVscodeIconFileType{209}{dotenv}
-\GenerateVscodeIconFileType{210}{dotjs}
-\GenerateVscodeIconFileType{211}{doxyfile}
-\GenerateVscodeIconFileType{212}{doxygen}
-\GenerateVscodeIconFileType{213}{drawio}
-\GenerateVscodeIconFileType{214}{drizzle-orm}
-\GenerateVscodeIconFileType{215}{drone}
-\GenerateVscodeIconFileType{216}{drools}
-\GenerateVscodeIconFileType{217}{dtd}
-\GenerateVscodeIconFileType{218}{duckdb}
-\GenerateVscodeIconFileType{219}{dune}
-\GenerateVscodeIconFileType{220}{dustjs}
-\GenerateVscodeIconFileType{221}{dvc}
-\GenerateVscodeIconFileType{222}{dylan}
-\GenerateVscodeIconFileType{223}{earthly}
-\GenerateVscodeIconFileType{224}{eas-metadata}
-\GenerateVscodeIconFileType{225}{edge}
-\GenerateVscodeIconFileType{226}{edge2}
-\GenerateVscodeIconFileType{227}{editorconfig}
-\GenerateVscodeIconFileType{228}{eex}
-\GenerateVscodeIconFileType{229}{ejs}
-\GenerateVscodeIconFileType{230}{elastic}
-\GenerateVscodeIconFileType{231}{elasticbeanstalk}
-\GenerateVscodeIconFileType{232}{electron}
-\GenerateVscodeIconFileType{233}{eleventy}
-\GenerateVscodeIconFileType{234}{eleventy2}
-\GenerateVscodeIconFileType{235}{elixir}
-\GenerateVscodeIconFileType{236}{elm}
-\GenerateVscodeIconFileType{237}{elm2}
-\GenerateVscodeIconFileType{238}{emacs}
-\GenerateVscodeIconFileType{239}{ember}
-\GenerateVscodeIconFileType{240}{ensime}
-\GenerateVscodeIconFileType{241}{eps}
-\GenerateVscodeIconFileType{242}{epub}
-\GenerateVscodeIconFileType{243}{erb}
-\GenerateVscodeIconFileType{244}{erlang}
-\GenerateVscodeIconFileType{245}{erlang2}
-\GenerateVscodeIconFileType{246}{esbuild}
-\GenerateVscodeIconFileType{247}{eslint}
-\GenerateVscodeIconFileType{248}{eslint2}
-\GenerateVscodeIconFileType{249}{esphome}
-\GenerateVscodeIconFileType{250}{excalidraw}
-\GenerateVscodeIconFileType{251}{excel}
-\GenerateVscodeIconFileType{252}{excel2}
-\GenerateVscodeIconFileType{253}{expo}
-\GenerateVscodeIconFileType{254}{falcon}
-\GenerateVscodeIconFileType{255}{fantasticon}
-\GenerateVscodeIconFileType{256}{fastly}
-\GenerateVscodeIconFileType{257}{fauna}
-\GenerateVscodeIconFileType{258}{favicon}
-\GenerateVscodeIconFileType{259}{fbx}
-\GenerateVscodeIconFileType{260}{firebase}
-\GenerateVscodeIconFileType{261}{firebasehosting}
-\GenerateVscodeIconFileType{262}{firebasestorage}
-\GenerateVscodeIconFileType{263}{firestore}
-\GenerateVscodeIconFileType{264}{fitbit}
-\GenerateVscodeIconFileType{265}{fla}
-\GenerateVscodeIconFileType{266}{flareact}
-\GenerateVscodeIconFileType{267}{flash}
-\GenerateVscodeIconFileType{268}{flatbuffers}
-\GenerateVscodeIconFileType{269}{fleet}
-\GenerateVscodeIconFileType{270}{floobits}
-\GenerateVscodeIconFileType{271}{flow}
-\GenerateVscodeIconFileType{272}{flowgorithm}
-\GenerateVscodeIconFileType{273}{flutter-package}
-\GenerateVscodeIconFileType{274}{flutter}
-\GenerateVscodeIconFileType{275}{flyio}
-\GenerateVscodeIconFileType{276}{font}
-\GenerateVscodeIconFileType{277}{formkit}
-\GenerateVscodeIconFileType{278}{fortran}
-\GenerateVscodeIconFileType{279}{fossa}
-\GenerateVscodeIconFileType{280}{fossil}
-\GenerateVscodeIconFileType{281}{freemarker}
-\GenerateVscodeIconFileType{282}{fritzing}
-\GenerateVscodeIconFileType{283}{frontcommerce}
-\GenerateVscodeIconFileType{284}{fsharp}
-\GenerateVscodeIconFileType{285}{fsharp2}
-\GenerateVscodeIconFileType{286}{fsproj}
-\GenerateVscodeIconFileType{287}{fthtml}
-\GenerateVscodeIconFileType{288}{funding}
-\GenerateVscodeIconFileType{289}{fusebox}
-\GenerateVscodeIconFileType{290}{galen}
-\GenerateVscodeIconFileType{291}{galen2}
-\GenerateVscodeIconFileType{292}{gamemaker}
-\GenerateVscodeIconFileType{293}{gamemaker2}
-\GenerateVscodeIconFileType{294}{gamemaker81}
-\GenerateVscodeIconFileType{295}{gatsby}
-\GenerateVscodeIconFileType{296}{gcloud}
-\GenerateVscodeIconFileType{297}{gcode}
-\GenerateVscodeIconFileType{298}{gdscript}
-\GenerateVscodeIconFileType{299}{gduid}
-\GenerateVscodeIconFileType{300}{gemini}
-\GenerateVscodeIconFileType{301}{genstat}
-\GenerateVscodeIconFileType{302}{geojson}
-\GenerateVscodeIconFileType{303}{gimp}
-\GenerateVscodeIconFileType{304}{git}
-\GenerateVscodeIconFileType{305}{git2}
-\GenerateVscodeIconFileType{306}{gitlab}
-\GenerateVscodeIconFileType{307}{gitpod}
-\GenerateVscodeIconFileType{308}{gleam}
-\GenerateVscodeIconFileType{309}{gleamconfig}
-\GenerateVscodeIconFileType{310}{glide}
-\GenerateVscodeIconFileType{311}{glimmer}
-\GenerateVscodeIconFileType{312}{glitter}
-\GenerateVscodeIconFileType{313}{glsl}
-\GenerateVscodeIconFileType{314}{gltf}
-\GenerateVscodeIconFileType{315}{glyphs}
-\GenerateVscodeIconFileType{316}{gnu}
-\GenerateVscodeIconFileType{317}{gnuplot}
-\GenerateVscodeIconFileType{318}{go-aqua}
-\GenerateVscodeIconFileType{319}{go-black}
-\GenerateVscodeIconFileType{320}{go-fuchsia}
-\GenerateVscodeIconFileType{321}{go-gopher}
-\GenerateVscodeIconFileType{322}{go-lightblue}
-\GenerateVscodeIconFileType{323}{go-package}
-\GenerateVscodeIconFileType{324}{go-white}
-\GenerateVscodeIconFileType{325}{go-work}
-\GenerateVscodeIconFileType{326}{go-yellow}
-\GenerateVscodeIconFileType{327}{go}
-\GenerateVscodeIconFileType{328}{goctl}
-\GenerateVscodeIconFileType{329}{godot}
-\GenerateVscodeIconFileType{330}{gpg}
-\GenerateVscodeIconFileType{331}{gradle}
-\GenerateVscodeIconFileType{332}{gradle2}
-\GenerateVscodeIconFileType{333}{grain}
-\GenerateVscodeIconFileType{334}{graphql-config}
-\GenerateVscodeIconFileType{335}{graphql}
-\GenerateVscodeIconFileType{336}{graphviz}
-\GenerateVscodeIconFileType{337}{greenkeeper}
-\GenerateVscodeIconFileType{338}{gridsome}
-\GenerateVscodeIconFileType{339}{grit}
-\GenerateVscodeIconFileType{340}{groovy}
-\GenerateVscodeIconFileType{341}{groovy2}
-\GenerateVscodeIconFileType{342}{grunt}
-\GenerateVscodeIconFileType{343}{gulp}
-\GenerateVscodeIconFileType{344}{haml}
-\GenerateVscodeIconFileType{345}{handlebars}
-\GenerateVscodeIconFileType{346}{handlebars2}
-\GenerateVscodeIconFileType{347}{harbour}
-\GenerateVscodeIconFileType{348}{hardhat}
-\GenerateVscodeIconFileType{349}{hashicorp}
-\GenerateVscodeIconFileType{350}{haskell}
-\GenerateVscodeIconFileType{351}{haskell2}
-\GenerateVscodeIconFileType{352}{haxe}
-\GenerateVscodeIconFileType{353}{haxecheckstyle}
-\GenerateVscodeIconFileType{354}{haxedevelop}
-\GenerateVscodeIconFileType{355}{helix}
-\GenerateVscodeIconFileType{356}{helm}
-\GenerateVscodeIconFileType{357}{histoire}
-\GenerateVscodeIconFileType{358}{hjson}
-\GenerateVscodeIconFileType{359}{hlsl}
-\GenerateVscodeIconFileType{360}{homeassistant}
-\GenerateVscodeIconFileType{361}{horusec}
-\GenerateVscodeIconFileType{362}{host}
-\GenerateVscodeIconFileType{363}{html}
-\GenerateVscodeIconFileType{364}{htmlhint}
-\GenerateVscodeIconFileType{365}{htmlvalidate}
-\GenerateVscodeIconFileType{366}{http}
-\GenerateVscodeIconFileType{367}{huff}
-\GenerateVscodeIconFileType{368}{hugo}
-\GenerateVscodeIconFileType{369}{humanstxt}
-\GenerateVscodeIconFileType{370}{hunspell}
-\GenerateVscodeIconFileType{371}{hurl}
-\GenerateVscodeIconFileType{372}{husky}
-\GenerateVscodeIconFileType{373}{hy}
-\GenerateVscodeIconFileType{374}{hygen}
-\GenerateVscodeIconFileType{375}{hypr}
-\GenerateVscodeIconFileType{376}{icl}
-\GenerateVscodeIconFileType{377}{idris}
-\GenerateVscodeIconFileType{378}{idrisbin}
-\GenerateVscodeIconFileType{379}{idrispkg}
-\GenerateVscodeIconFileType{380}{image}
-\GenerateVscodeIconFileType{381}{imba}
-\GenerateVscodeIconFileType{382}{inc}
-\GenerateVscodeIconFileType{383}{infopath}
-\GenerateVscodeIconFileType{384}{informix}
-\GenerateVscodeIconFileType{385}{ini}
-\GenerateVscodeIconFileType{386}{ink}
-\GenerateVscodeIconFileType{387}{innosetup}
-\GenerateVscodeIconFileType{388}{io}
-\GenerateVscodeIconFileType{389}{iodine}
-\GenerateVscodeIconFileType{390}{ionic}
-\GenerateVscodeIconFileType{391}{jake}
-\GenerateVscodeIconFileType{392}{janet}
-\GenerateVscodeIconFileType{393}{jar}
-\GenerateVscodeIconFileType{394}{jasmine}
-\GenerateVscodeIconFileType{395}{java}
-\GenerateVscodeIconFileType{396}{jbuilder}
-\GenerateVscodeIconFileType{397}{jekyll}
-\GenerateVscodeIconFileType{398}{jenkins}
-\GenerateVscodeIconFileType{399}{jest-snapshot}
-\GenerateVscodeIconFileType{400}{jest}
-\GenerateVscodeIconFileType{401}{jetbrains}
-\GenerateVscodeIconFileType{402}{jinja}
-\GenerateVscodeIconFileType{403}{jpm}
-\GenerateVscodeIconFileType{404}{js-official}
-\GenerateVscodeIconFileType{405}{js}
-\GenerateVscodeIconFileType{406}{jsbeautify}
-\GenerateVscodeIconFileType{407}{jsconfig}
-\GenerateVscodeIconFileType{408}{jscpd}
-\GenerateVscodeIconFileType{409}{jshint}
-\GenerateVscodeIconFileType{410}{jsmap}
-\GenerateVscodeIconFileType{411}{json-official}
-\GenerateVscodeIconFileType{412}{json-schema}
-\GenerateVscodeIconFileType{413}{json}
-\GenerateVscodeIconFileType{414}{json2}
-\GenerateVscodeIconFileType{415}{json5}
-\GenerateVscodeIconFileType{416}{jsonld}
-\GenerateVscodeIconFileType{417}{jsonnet}
-\GenerateVscodeIconFileType{418}{jsp}
-\GenerateVscodeIconFileType{419}{jsr}
-\GenerateVscodeIconFileType{420}{jss}
-\GenerateVscodeIconFileType{421}{juice}
-\GenerateVscodeIconFileType{422}{julia}
-\GenerateVscodeIconFileType{423}{julia2}
-\GenerateVscodeIconFileType{424}{jupyter}
-\GenerateVscodeIconFileType{425}{just}
-\GenerateVscodeIconFileType{426}{k}
-\GenerateVscodeIconFileType{427}{karma}
-\GenerateVscodeIconFileType{428}{key}
-\GenerateVscodeIconFileType{429}{kitchenci}
-\GenerateVscodeIconFileType{430}{kite}
-\GenerateVscodeIconFileType{431}{kivy}
-\GenerateVscodeIconFileType{432}{knex}
-\GenerateVscodeIconFileType{433}{knip}
-\GenerateVscodeIconFileType{434}{kos}
-\GenerateVscodeIconFileType{435}{kotlin}
-\GenerateVscodeIconFileType{436}{kusto}
-\GenerateVscodeIconFileType{437}{language-configuration}
-\GenerateVscodeIconFileType{438}{lark}
-\GenerateVscodeIconFileType{439}{latino}
-\GenerateVscodeIconFileType{440}{layout}
-\GenerateVscodeIconFileType{441}{lean}
-\GenerateVscodeIconFileType{442}{leanconfig}
-\GenerateVscodeIconFileType{443}{lefthook}
-\GenerateVscodeIconFileType{444}{lemon}
-\GenerateVscodeIconFileType{445}{lerna}
-\GenerateVscodeIconFileType{446}{less}
-\GenerateVscodeIconFileType{447}{lex}
-\GenerateVscodeIconFileType{448}{liara}
-\GenerateVscodeIconFileType{449}{libreoffice-base}
-\GenerateVscodeIconFileType{450}{libreoffice-calc}
-\GenerateVscodeIconFileType{451}{libreoffice-draw}
-\GenerateVscodeIconFileType{452}{libreoffice-impress}
-\GenerateVscodeIconFileType{453}{libreoffice-math}
-\GenerateVscodeIconFileType{454}{libreoffice-writer}
-\GenerateVscodeIconFileType{455}{license}
-\GenerateVscodeIconFileType{456}{licensebat}
-\GenerateVscodeIconFileType{457}{light-actionscript2}
-\GenerateVscodeIconFileType{458}{light-ada}
-\GenerateVscodeIconFileType{459}{light-agda}
-\GenerateVscodeIconFileType{460}{light-agents}
-\GenerateVscodeIconFileType{461}{light-apl}
-\GenerateVscodeIconFileType{462}{light-astro}
-\GenerateVscodeIconFileType{463}{light-astroconfig}
-\GenerateVscodeIconFileType{464}{light-babel}
-\GenerateVscodeIconFileType{465}{light-babel2}
-\GenerateVscodeIconFileType{466}{light-cabal}
-\GenerateVscodeIconFileType{467}{light-circleci}
-\GenerateVscodeIconFileType{468}{light-cloudfoundry}
-\GenerateVscodeIconFileType{469}{light-codacy}
-\GenerateVscodeIconFileType{470}{light-codeclimate}
-\GenerateVscodeIconFileType{471}{light-codeowners}
-\GenerateVscodeIconFileType{472}{light-config}
-\GenerateVscodeIconFileType{473}{light-copilot}
-\GenerateVscodeIconFileType{474}{light-crystal}
-\GenerateVscodeIconFileType{475}{light-cue}
-\GenerateVscodeIconFileType{476}{light-cypress-spec}
-\GenerateVscodeIconFileType{477}{light-cypress}
-\GenerateVscodeIconFileType{478}{light-db}
-\GenerateVscodeIconFileType{479}{light-devenv}
-\GenerateVscodeIconFileType{480}{light-dhall}
-\GenerateVscodeIconFileType{481}{light-docpad}
-\GenerateVscodeIconFileType{482}{light-drizzle-orm}
-\GenerateVscodeIconFileType{483}{light-drone}
-\GenerateVscodeIconFileType{484}{light-duckdb}
-\GenerateVscodeIconFileType{485}{light-eas-metadata}
-\GenerateVscodeIconFileType{486}{light-eleventy}
-\GenerateVscodeIconFileType{487}{light-eleventy2}
-\GenerateVscodeIconFileType{488}{light-esphome}
-\GenerateVscodeIconFileType{489}{light-expo}
-\GenerateVscodeIconFileType{490}{light-firebasehosting}
-\GenerateVscodeIconFileType{491}{light-fla}
-\GenerateVscodeIconFileType{492}{light-font}
-\GenerateVscodeIconFileType{493}{light-gamemaker2}
-\GenerateVscodeIconFileType{494}{light-gradle}
-\GenerateVscodeIconFileType{495}{light-hashicorp}
-\GenerateVscodeIconFileType{496}{light-hjson}
-\GenerateVscodeIconFileType{497}{light-huff}
-\GenerateVscodeIconFileType{498}{light-ini}
-\GenerateVscodeIconFileType{499}{light-io}
-\GenerateVscodeIconFileType{500}{light-js}
-\GenerateVscodeIconFileType{501}{light-jsconfig}
-\GenerateVscodeIconFileType{502}{light-jsmap}
-\GenerateVscodeIconFileType{503}{light-json-schema}
-\GenerateVscodeIconFileType{504}{light-json}
-\GenerateVscodeIconFileType{505}{light-json5}
-\GenerateVscodeIconFileType{506}{light-jsonld}
-\GenerateVscodeIconFileType{507}{light-kite}
-\GenerateVscodeIconFileType{508}{light-lark}
-\GenerateVscodeIconFileType{509}{light-lean}
-\GenerateVscodeIconFileType{510}{light-leanconfig}
-\GenerateVscodeIconFileType{511}{light-lerna}
-\GenerateVscodeIconFileType{512}{light-mailing}
-\GenerateVscodeIconFileType{513}{light-markuplint}
-\GenerateVscodeIconFileType{514}{light-mcp}
-\GenerateVscodeIconFileType{515}{light-mdx-components}
-\GenerateVscodeIconFileType{516}{light-mdx}
-\GenerateVscodeIconFileType{517}{light-mikro-orm}
-\GenerateVscodeIconFileType{518}{light-mlang}
-\GenerateVscodeIconFileType{519}{light-mustache}
-\GenerateVscodeIconFileType{520}{light-mypy}
-\GenerateVscodeIconFileType{521}{light-neo4j}
-\GenerateVscodeIconFileType{522}{light-netlify}
-\GenerateVscodeIconFileType{523}{light-next}
-\GenerateVscodeIconFileType{524}{light-nim}
-\GenerateVscodeIconFileType{525}{light-nx}
-\GenerateVscodeIconFileType{526}{light-objidconfig}
-\GenerateVscodeIconFileType{527}{light-opencode}
-\GenerateVscodeIconFileType{528}{light-openHAB}
-\GenerateVscodeIconFileType{529}{light-oxc}
-\GenerateVscodeIconFileType{530}{light-packship}
-\GenerateVscodeIconFileType{531}{light-pcl}
-\GenerateVscodeIconFileType{532}{light-pnpm}
-\GenerateVscodeIconFileType{533}{light-prettier}
-\GenerateVscodeIconFileType{534}{light-prisma}
-\GenerateVscodeIconFileType{535}{light-purescript}
-\GenerateVscodeIconFileType{536}{light-quasar}
-\GenerateVscodeIconFileType{537}{light-railway}
-\GenerateVscodeIconFileType{538}{light-raku}
-\GenerateVscodeIconFileType{539}{light-razzle}
-\GenerateVscodeIconFileType{540}{light-reactrouter}
-\GenerateVscodeIconFileType{541}{light-readthedocs}
-\GenerateVscodeIconFileType{542}{light-rehype}
-\GenerateVscodeIconFileType{543}{light-remark}
-\GenerateVscodeIconFileType{544}{light-render}
-\GenerateVscodeIconFileType{545}{light-replit}
-\GenerateVscodeIconFileType{546}{light-retext}
-\GenerateVscodeIconFileType{547}{light-rolldown}
-\GenerateVscodeIconFileType{548}{light-rome}
-\GenerateVscodeIconFileType{549}{light-rubocop}
-\GenerateVscodeIconFileType{550}{light-rust-toolchain}
-\GenerateVscodeIconFileType{551}{light-rust}
-\GenerateVscodeIconFileType{552}{light-safetensors}
-\GenerateVscodeIconFileType{553}{light-shadcn}
-\GenerateVscodeIconFileType{554}{light-shaderlab}
-\GenerateVscodeIconFileType{555}{light-skill}
-\GenerateVscodeIconFileType{556}{light-solidity}
-\GenerateVscodeIconFileType{557}{light-spin}
-\GenerateVscodeIconFileType{558}{light-stylelint}
-\GenerateVscodeIconFileType{559}{light-stylus}
-\GenerateVscodeIconFileType{560}{light-symfony}
-\GenerateVscodeIconFileType{561}{light-systemd}
-\GenerateVscodeIconFileType{562}{light-systemverilog}
-\GenerateVscodeIconFileType{563}{light-testcafe}
-\GenerateVscodeIconFileType{564}{light-testjs}
-\GenerateVscodeIconFileType{565}{light-tex}
-\GenerateVscodeIconFileType{566}{light-tm}
-\GenerateVscodeIconFileType{567}{light-tmux}
-\GenerateVscodeIconFileType{568}{light-todo}
-\GenerateVscodeIconFileType{569}{light-toit}
-\GenerateVscodeIconFileType{570}{light-toml}
-\GenerateVscodeIconFileType{571}{light-toon}
-\GenerateVscodeIconFileType{572}{light-tree}
-\GenerateVscodeIconFileType{573}{light-trivy}
-\GenerateVscodeIconFileType{574}{light-turbo}
-\GenerateVscodeIconFileType{575}{light-unibeautify}
-\GenerateVscodeIconFileType{576}{light-vash}
-\GenerateVscodeIconFileType{577}{light-vercel}
-\GenerateVscodeIconFileType{578}{light-vite}
-\GenerateVscodeIconFileType{579}{light-vitest}
-\GenerateVscodeIconFileType{580}{light-vsix}
-\GenerateVscodeIconFileType{581}{light-vsixmanifest}
-\GenerateVscodeIconFileType{582}{light-warp}
-\GenerateVscodeIconFileType{583}{light-wesl}
-\GenerateVscodeIconFileType{584}{light-xfl}
-\GenerateVscodeIconFileType{585}{light-xorg}
-\GenerateVscodeIconFileType{586}{light-yaml-official}
-\GenerateVscodeIconFileType{587}{light-yaml}
-\GenerateVscodeIconFileType{588}{lighthouse}
-\GenerateVscodeIconFileType{589}{lilypond}
-\GenerateVscodeIconFileType{590}{lime}
-\GenerateVscodeIconFileType{591}{lintstagedrc}
-\GenerateVscodeIconFileType{592}{liquid}
-\GenerateVscodeIconFileType{593}{lisp}
-\GenerateVscodeIconFileType{594}{livescript}
-\GenerateVscodeIconFileType{595}{lnk}
-\GenerateVscodeIconFileType{596}{locale}
-\GenerateVscodeIconFileType{597}{log}
-\GenerateVscodeIconFileType{598}{lolcode}
-\GenerateVscodeIconFileType{599}{lsl}
-\GenerateVscodeIconFileType{600}{lua}
-\GenerateVscodeIconFileType{601}{luau}
-\GenerateVscodeIconFileType{602}{lychee}
-\GenerateVscodeIconFileType{603}{lync}
-\GenerateVscodeIconFileType{604}{mailing}
-\GenerateVscodeIconFileType{605}{manifest-bak}
-\GenerateVscodeIconFileType{606}{manifest-skip}
-\GenerateVscodeIconFileType{607}{manifest}
-\GenerateVscodeIconFileType{608}{map}
-\GenerateVscodeIconFileType{609}{mariadb}
-\GenerateVscodeIconFileType{610}{markdown}
-\GenerateVscodeIconFileType{611}{markdownlint-ignore}
-\GenerateVscodeIconFileType{612}{markdownlint}
-\GenerateVscodeIconFileType{613}{marko}
-\GenerateVscodeIconFileType{614}{markojs}
-\GenerateVscodeIconFileType{615}{markuplint}
-\GenerateVscodeIconFileType{616}{master-co}
-\GenerateVscodeIconFileType{617}{matlab}
-\GenerateVscodeIconFileType{618}{maven}
-\GenerateVscodeIconFileType{619}{maxscript}
-\GenerateVscodeIconFileType{620}{maya}
-\GenerateVscodeIconFileType{621}{mcp}
-\GenerateVscodeIconFileType{622}{mdx-components}
-\GenerateVscodeIconFileType{623}{mdx}
-\GenerateVscodeIconFileType{624}{mdxlint}
-\GenerateVscodeIconFileType{625}{mediawiki}
-\GenerateVscodeIconFileType{626}{mercurial}
-\GenerateVscodeIconFileType{627}{mermaid}
-\GenerateVscodeIconFileType{628}{meson}
-\GenerateVscodeIconFileType{629}{metal}
-\GenerateVscodeIconFileType{630}{meteor}
-\GenerateVscodeIconFileType{631}{metro}
-\GenerateVscodeIconFileType{632}{mikro-orm}
-\GenerateVscodeIconFileType{633}{minecraft}
-\GenerateVscodeIconFileType{634}{mise}
-\GenerateVscodeIconFileType{635}{mivascript}
-\GenerateVscodeIconFileType{636}{mjml}
-\GenerateVscodeIconFileType{637}{mlang}
-\GenerateVscodeIconFileType{638}{mocha}
-\GenerateVscodeIconFileType{639}{modernizr}
-\GenerateVscodeIconFileType{640}{modernjs}
-\GenerateVscodeIconFileType{641}{mojo}
-\GenerateVscodeIconFileType{642}{mojolicious}
-\GenerateVscodeIconFileType{643}{moleculer}
-\GenerateVscodeIconFileType{644}{mondoo}
-\GenerateVscodeIconFileType{645}{mongo}
-\GenerateVscodeIconFileType{646}{monotone}
-\GenerateVscodeIconFileType{647}{motif}
-\GenerateVscodeIconFileType{648}{mson}
-\GenerateVscodeIconFileType{649}{msw}
-\GenerateVscodeIconFileType{650}{mustache}
-\GenerateVscodeIconFileType{651}{mvt}
-\GenerateVscodeIconFileType{652}{mvtcss}
-\GenerateVscodeIconFileType{653}{mvtjs}
-\GenerateVscodeIconFileType{654}{mypy}
-\GenerateVscodeIconFileType{655}{mysql}
-\GenerateVscodeIconFileType{656}{n64}
-\GenerateVscodeIconFileType{657}{nanostaged}
-\GenerateVscodeIconFileType{658}{ndst}
-\GenerateVscodeIconFileType{659}{nearly}
-\GenerateVscodeIconFileType{660}{neo4j}
-\GenerateVscodeIconFileType{661}{nest-adapter-js}
-\GenerateVscodeIconFileType{662}{nest-adapter-ts}
-\GenerateVscodeIconFileType{663}{nest-controller-js}
-\GenerateVscodeIconFileType{664}{nest-controller-ts}
-\GenerateVscodeIconFileType{665}{nest-decorator-js}
-\GenerateVscodeIconFileType{666}{nest-decorator-ts}
-\GenerateVscodeIconFileType{667}{nest-filter-js}
-\GenerateVscodeIconFileType{668}{nest-filter-ts}
-\GenerateVscodeIconFileType{669}{nest-gateway-js}
-\GenerateVscodeIconFileType{670}{nest-gateway-ts}
-\GenerateVscodeIconFileType{671}{nest-guard-js}
-\GenerateVscodeIconFileType{672}{nest-guard-ts}
-\GenerateVscodeIconFileType{673}{nest-interceptor-js}
-\GenerateVscodeIconFileType{674}{nest-interceptor-ts}
-\GenerateVscodeIconFileType{675}{nest-middleware-js}
-\GenerateVscodeIconFileType{676}{nest-middleware-ts}
-\GenerateVscodeIconFileType{677}{nest-module-js}
-\GenerateVscodeIconFileType{678}{nest-module-ts}
-\GenerateVscodeIconFileType{679}{nest-pipe-js}
-\GenerateVscodeIconFileType{680}{nest-pipe-ts}
-\GenerateVscodeIconFileType{681}{nest-service-js}
-\GenerateVscodeIconFileType{682}{nest-service-ts}
-\GenerateVscodeIconFileType{683}{nestjs}
-\GenerateVscodeIconFileType{684}{netlify}
-\GenerateVscodeIconFileType{685}{next}
-\GenerateVscodeIconFileType{686}{nextflow}
-\GenerateVscodeIconFileType{687}{ng-component-css}
-\GenerateVscodeIconFileType{688}{ng-component-dart}
-\GenerateVscodeIconFileType{689}{ng-component-html}
-\GenerateVscodeIconFileType{690}{ng-component-js}
-\GenerateVscodeIconFileType{691}{ng-component-js2}
-\GenerateVscodeIconFileType{692}{ng-component-less}
-\GenerateVscodeIconFileType{693}{ng-component-sass}
-\GenerateVscodeIconFileType{694}{ng-component-scss}
-\GenerateVscodeIconFileType{695}{ng-component-ts}
-\GenerateVscodeIconFileType{696}{ng-component-ts2}
-\GenerateVscodeIconFileType{697}{ng-controller-js}
-\GenerateVscodeIconFileType{698}{ng-controller-ts}
-\GenerateVscodeIconFileType{699}{ng-directive-dart}
-\GenerateVscodeIconFileType{700}{ng-directive-js}
-\GenerateVscodeIconFileType{701}{ng-directive-js2}
-\GenerateVscodeIconFileType{702}{ng-directive-ts}
-\GenerateVscodeIconFileType{703}{ng-directive-ts2}
-\GenerateVscodeIconFileType{704}{ng-guard-dart}
-\GenerateVscodeIconFileType{705}{ng-guard-js}
-\GenerateVscodeIconFileType{706}{ng-guard-ts}
-\GenerateVscodeIconFileType{707}{ng-interceptor-dart}
-\GenerateVscodeIconFileType{708}{ng-interceptor-js}
-\GenerateVscodeIconFileType{709}{ng-interceptor-ts}
-\GenerateVscodeIconFileType{710}{ng-module-dart}
-\GenerateVscodeIconFileType{711}{ng-module-js}
-\GenerateVscodeIconFileType{712}{ng-module-js2}
-\GenerateVscodeIconFileType{713}{ng-module-ts}
-\GenerateVscodeIconFileType{714}{ng-module-ts2}
-\GenerateVscodeIconFileType{715}{ng-pipe-dart}
-\GenerateVscodeIconFileType{716}{ng-pipe-js}
-\GenerateVscodeIconFileType{717}{ng-pipe-js2}
-\GenerateVscodeIconFileType{718}{ng-pipe-ts}
-\GenerateVscodeIconFileType{719}{ng-pipe-ts2}
-\GenerateVscodeIconFileType{720}{ng-routing-dart}
-\GenerateVscodeIconFileType{721}{ng-routing-js}
-\GenerateVscodeIconFileType{722}{ng-routing-js2}
-\GenerateVscodeIconFileType{723}{ng-routing-ts}
-\GenerateVscodeIconFileType{724}{ng-routing-ts2}
-\GenerateVscodeIconFileType{725}{ng-service-dart}
-\GenerateVscodeIconFileType{726}{ng-service-js}
-\GenerateVscodeIconFileType{727}{ng-service-js2}
-\GenerateVscodeIconFileType{728}{ng-service-ts}
-\GenerateVscodeIconFileType{729}{ng-service-ts2}
-\GenerateVscodeIconFileType{730}{ng-smart-component-dart}
-\GenerateVscodeIconFileType{731}{ng-smart-component-js}
-\GenerateVscodeIconFileType{732}{ng-smart-component-js2}
-\GenerateVscodeIconFileType{733}{ng-smart-component-ts}
-\GenerateVscodeIconFileType{734}{ng-smart-component-ts2}
-\GenerateVscodeIconFileType{735}{ng-tailwind}
-\GenerateVscodeIconFileType{736}{nginx}
-\GenerateVscodeIconFileType{737}{nim}
-\GenerateVscodeIconFileType{738}{nimble}
-\GenerateVscodeIconFileType{739}{ninja}
-\GenerateVscodeIconFileType{740}{nix}
-\GenerateVscodeIconFileType{741}{njsproj}
-\GenerateVscodeIconFileType{742}{noc}
-\GenerateVscodeIconFileType{743}{node}
-\GenerateVscodeIconFileType{744}{node2}
-\GenerateVscodeIconFileType{745}{nodemon}
-\GenerateVscodeIconFileType{746}{npm}
-\GenerateVscodeIconFileType{747}{npmpackagejsonlint}
-\GenerateVscodeIconFileType{748}{nsi}
-\GenerateVscodeIconFileType{749}{nsri-integrity}
-\GenerateVscodeIconFileType{750}{nsri}
-\GenerateVscodeIconFileType{751}{nuget}
-\GenerateVscodeIconFileType{752}{numpy}
-\GenerateVscodeIconFileType{753}{nunjucks}
-\GenerateVscodeIconFileType{754}{nushell}
-\GenerateVscodeIconFileType{755}{nuxt}
-\GenerateVscodeIconFileType{756}{nx}
-\GenerateVscodeIconFileType{757}{nyc}
-\GenerateVscodeIconFileType{758}{objectivec}
-\GenerateVscodeIconFileType{759}{objectivecpp}
-\GenerateVscodeIconFileType{760}{objidconfig}
-\GenerateVscodeIconFileType{761}{ocaml-intf}
-\GenerateVscodeIconFileType{762}{ocaml}
-\GenerateVscodeIconFileType{763}{ogone}
-\GenerateVscodeIconFileType{764}{onenote}
-\GenerateVscodeIconFileType{765}{opam}
-\GenerateVscodeIconFileType{766}{opencl}
-\GenerateVscodeIconFileType{767}{opencode}
-\GenerateVscodeIconFileType{768}{openHAB}
-\GenerateVscodeIconFileType{769}{openscad}
-\GenerateVscodeIconFileType{770}{opentofu}
-\GenerateVscodeIconFileType{771}{org}
-\GenerateVscodeIconFileType{772}{orval}
-\GenerateVscodeIconFileType{773}{outlook}
-\GenerateVscodeIconFileType{774}{ovpn}
-\GenerateVscodeIconFileType{775}{oxc}
-\GenerateVscodeIconFileType{776}{package}
-\GenerateVscodeIconFileType{777}{packship}
-\GenerateVscodeIconFileType{778}{paket}
-\GenerateVscodeIconFileType{779}{pandacss}
-\GenerateVscodeIconFileType{780}{parcel}
-\GenerateVscodeIconFileType{781}{parquet}
-\GenerateVscodeIconFileType{782}{patch}
-\GenerateVscodeIconFileType{783}{pawn}
-\GenerateVscodeIconFileType{784}{pcl}
-\GenerateVscodeIconFileType{785}{pddl-happenings}
-\GenerateVscodeIconFileType{786}{pddl-plan}
-\GenerateVscodeIconFileType{787}{pddl}
-\GenerateVscodeIconFileType{788}{pdf}
-\GenerateVscodeIconFileType{789}{pdf2}
-\GenerateVscodeIconFileType{790}{pdm}
-\GenerateVscodeIconFileType{791}{peeky}
-\GenerateVscodeIconFileType{792}{perl}
-\GenerateVscodeIconFileType{793}{perl2}
-\GenerateVscodeIconFileType{794}{perl6}
-\GenerateVscodeIconFileType{795}{pgsql}
-\GenerateVscodeIconFileType{796}{photoshop}
-\GenerateVscodeIconFileType{797}{photoshop2}
-\GenerateVscodeIconFileType{798}{php}
-\GenerateVscodeIconFileType{799}{php2}
-\GenerateVscodeIconFileType{800}{php3}
-\GenerateVscodeIconFileType{801}{phpcsfixer}
-\GenerateVscodeIconFileType{802}{phpstan}
-\GenerateVscodeIconFileType{803}{phpunit}
-\GenerateVscodeIconFileType{804}{phraseapp}
-\GenerateVscodeIconFileType{805}{pine}
-\GenerateVscodeIconFileType{806}{pip}
-\GenerateVscodeIconFileType{807}{pipeline}
-\GenerateVscodeIconFileType{808}{pixi}
-\GenerateVscodeIconFileType{809}{plantuml}
-\GenerateVscodeIconFileType{810}{platformio}
-\GenerateVscodeIconFileType{811}{playwright}
-\GenerateVscodeIconFileType{812}{plsql-package-body}
-\GenerateVscodeIconFileType{813}{plsql-package-header}
-\GenerateVscodeIconFileType{814}{plsql-package-spec}
-\GenerateVscodeIconFileType{815}{plsql-package}
-\GenerateVscodeIconFileType{816}{plsql}
-\GenerateVscodeIconFileType{817}{pm2}
-\GenerateVscodeIconFileType{818}{pnpm}
-\GenerateVscodeIconFileType{819}{poedit}
-\GenerateVscodeIconFileType{820}{poetry}
-\GenerateVscodeIconFileType{821}{polyglot}
-\GenerateVscodeIconFileType{822}{polymer}
-\GenerateVscodeIconFileType{823}{pony}
-\GenerateVscodeIconFileType{824}{postcss}
-\GenerateVscodeIconFileType{825}{postcssconfig}
-\GenerateVscodeIconFileType{826}{postman}
-\GenerateVscodeIconFileType{827}{postscript}
-\GenerateVscodeIconFileType{828}{powerbi}
-\GenerateVscodeIconFileType{829}{powerpoint}
-\GenerateVscodeIconFileType{830}{powerpoint2}
-\GenerateVscodeIconFileType{831}{powershell-format}
-\GenerateVscodeIconFileType{832}{powershell-psd}
-\GenerateVscodeIconFileType{833}{powershell-psd2}
-\GenerateVscodeIconFileType{834}{powershell-psm}
-\GenerateVscodeIconFileType{835}{powershell-psm2}
-\GenerateVscodeIconFileType{836}{powershell-types}
-\GenerateVscodeIconFileType{837}{powershell}
-\GenerateVscodeIconFileType{838}{powershell2}
-\GenerateVscodeIconFileType{839}{preact}
-\GenerateVscodeIconFileType{840}{precommit}
-\GenerateVscodeIconFileType{841}{prettier}
-\GenerateVscodeIconFileType{842}{prisma}
-\GenerateVscodeIconFileType{843}{prismaconfig}
-\GenerateVscodeIconFileType{844}{processinglang}
-\GenerateVscodeIconFileType{845}{procfile}
-\GenerateVscodeIconFileType{846}{progress}
-\GenerateVscodeIconFileType{847}{prolog}
-\GenerateVscodeIconFileType{848}{prometheus}
-\GenerateVscodeIconFileType{849}{protobuf}
-\GenerateVscodeIconFileType{850}{protractor}
-\GenerateVscodeIconFileType{851}{publiccode}
-\GenerateVscodeIconFileType{852}{publisher}
-\GenerateVscodeIconFileType{853}{pug}
-\GenerateVscodeIconFileType{854}{pulumi}
-\GenerateVscodeIconFileType{855}{puppet}
-\GenerateVscodeIconFileType{856}{purescript}
-\GenerateVscodeIconFileType{857}{purgecss}
-\GenerateVscodeIconFileType{858}{pyenv}
-\GenerateVscodeIconFileType{859}{pypi}
-\GenerateVscodeIconFileType{860}{pyret}
-\GenerateVscodeIconFileType{861}{pyscript}
-\GenerateVscodeIconFileType{862}{pytest}
-\GenerateVscodeIconFileType{863}{python}
-\GenerateVscodeIconFileType{864}{pythonconfig}
-\GenerateVscodeIconFileType{865}{pythowo}
-\GenerateVscodeIconFileType{866}{pytyped}
-\GenerateVscodeIconFileType{867}{pyup}
-\GenerateVscodeIconFileType{868}{q}
-\GenerateVscodeIconFileType{869}{qbs}
-\GenerateVscodeIconFileType{870}{qlikview}
-\GenerateVscodeIconFileType{871}{qml}
-\GenerateVscodeIconFileType{872}{qmldir}
-\GenerateVscodeIconFileType{873}{qrc}
-\GenerateVscodeIconFileType{874}{qsharp}
-\GenerateVscodeIconFileType{875}{quasar}
-\GenerateVscodeIconFileType{876}{quokka}
-\GenerateVscodeIconFileType{877}{r}
-\GenerateVscodeIconFileType{878}{ra-syntax-tree}
-\GenerateVscodeIconFileType{879}{racket}
-\GenerateVscodeIconFileType{880}{rails}
-\GenerateVscodeIconFileType{881}{railway}
-\GenerateVscodeIconFileType{882}{rake}
-\GenerateVscodeIconFileType{883}{raku}
-\GenerateVscodeIconFileType{884}{raml}
-\GenerateVscodeIconFileType{885}{razor}
-\GenerateVscodeIconFileType{886}{razzle}
-\GenerateVscodeIconFileType{887}{reactjs}
-\GenerateVscodeIconFileType{888}{reactrouter}
-\GenerateVscodeIconFileType{889}{reacttemplate}
-\GenerateVscodeIconFileType{890}{reactts}
-\GenerateVscodeIconFileType{891}{readthedocs}
-\GenerateVscodeIconFileType{892}{reason}
-\GenerateVscodeIconFileType{893}{red}
-\GenerateVscodeIconFileType{894}{registry}
-\GenerateVscodeIconFileType{895}{rego}
-\GenerateVscodeIconFileType{896}{rehype}
-\GenerateVscodeIconFileType{897}{remark}
-\GenerateVscodeIconFileType{898}{render}
-\GenerateVscodeIconFileType{899}{renovate}
-\GenerateVscodeIconFileType{900}{replit}
-\GenerateVscodeIconFileType{901}{rescript}
-\GenerateVscodeIconFileType{902}{rest}
-\GenerateVscodeIconFileType{903}{retext}
-\GenerateVscodeIconFileType{904}{rexx}
-\GenerateVscodeIconFileType{905}{riot}
-\GenerateVscodeIconFileType{906}{ripple}
-\GenerateVscodeIconFileType{907}{rmd}
-\GenerateVscodeIconFileType{908}{rnc}
-\GenerateVscodeIconFileType{909}{robotframework}
-\GenerateVscodeIconFileType{910}{robots}
-\GenerateVscodeIconFileType{911}{rolldown}
-\GenerateVscodeIconFileType{912}{rollup}
-\GenerateVscodeIconFileType{913}{rome}
-\GenerateVscodeIconFileType{914}{ron}
-\GenerateVscodeIconFileType{915}{rproj}
-\GenerateVscodeIconFileType{916}{rspec}
-\GenerateVscodeIconFileType{917}{rss}
-\GenerateVscodeIconFileType{918}{rubocop}
-\GenerateVscodeIconFileType{919}{ruby}
-\GenerateVscodeIconFileType{920}{ruff}
-\GenerateVscodeIconFileType{921}{rust-toolchain}
-\GenerateVscodeIconFileType{922}{rust}
-\GenerateVscodeIconFileType{923}{s-lang}
-\GenerateVscodeIconFileType{924}{safetensors}
-\GenerateVscodeIconFileType{925}{sails}
-\GenerateVscodeIconFileType{926}{saltstack}
-\GenerateVscodeIconFileType{927}{san}
-\GenerateVscodeIconFileType{928}{sapphire-framework-cli}
-\GenerateVscodeIconFileType{929}{sas}
-\GenerateVscodeIconFileType{930}{sass}
-\GenerateVscodeIconFileType{931}{sbt}
-\GenerateVscodeIconFileType{932}{scala}
-\GenerateVscodeIconFileType{933}{scilab}
-\GenerateVscodeIconFileType{934}{script}
-\GenerateVscodeIconFileType{935}{scss}
-\GenerateVscodeIconFileType{936}{scss2}
-\GenerateVscodeIconFileType{937}{sdlang}
-\GenerateVscodeIconFileType{938}{search-result}
-\GenerateVscodeIconFileType{939}{seedkit}
-\GenerateVscodeIconFileType{940}{sentry}
-\GenerateVscodeIconFileType{941}{sequelize}
-\GenerateVscodeIconFileType{942}{serverless}
-\GenerateVscodeIconFileType{943}{shadcn}
-\GenerateVscodeIconFileType{944}{shaderlab}
-\GenerateVscodeIconFileType{945}{shell}
-\GenerateVscodeIconFileType{946}{shellcheck}
-\GenerateVscodeIconFileType{947}{shuttle}
-\GenerateVscodeIconFileType{948}{silverstripe}
-\GenerateVscodeIconFileType{949}{sino}
-\GenerateVscodeIconFileType{950}{sitemap}
-\GenerateVscodeIconFileType{951}{siyuan}
-\GenerateVscodeIconFileType{952}{sketch}
-\GenerateVscodeIconFileType{953}{skill}
-\GenerateVscodeIconFileType{954}{skipper}
-\GenerateVscodeIconFileType{955}{slang}
-\GenerateVscodeIconFileType{956}{slashup}
-\GenerateVscodeIconFileType{957}{slice}
-\GenerateVscodeIconFileType{958}{slim}
-\GenerateVscodeIconFileType{959}{slint}
-\GenerateVscodeIconFileType{960}{sln}
-\GenerateVscodeIconFileType{961}{sln2}
-\GenerateVscodeIconFileType{962}{smarty}
-\GenerateVscodeIconFileType{963}{smithery}
-\GenerateVscodeIconFileType{964}{snakemake}
-\GenerateVscodeIconFileType{965}{snapcraft}
-\GenerateVscodeIconFileType{966}{snaplet}
-\GenerateVscodeIconFileType{967}{snort}
-\GenerateVscodeIconFileType{968}{snyk}
-\GenerateVscodeIconFileType{969}{solidarity}
-\GenerateVscodeIconFileType{970}{solidity}
-\GenerateVscodeIconFileType{971}{source}
-\GenerateVscodeIconFileType{972}{spacengine}
-\GenerateVscodeIconFileType{973}{sparql}
-\GenerateVscodeIconFileType{974}{spin}
-\GenerateVscodeIconFileType{975}{sqf}
-\GenerateVscodeIconFileType{976}{sql}
-\GenerateVscodeIconFileType{977}{sqlite}
-\GenerateVscodeIconFileType{978}{squirrel}
-\GenerateVscodeIconFileType{979}{sss}
-\GenerateVscodeIconFileType{980}{sst}
-\GenerateVscodeIconFileType{981}{stackblitz}
-\GenerateVscodeIconFileType{982}{stan}
-\GenerateVscodeIconFileType{983}{stata}
-\GenerateVscodeIconFileType{984}{stencil}
-\GenerateVscodeIconFileType{985}{storyboard}
-\GenerateVscodeIconFileType{986}{storybook}
-\GenerateVscodeIconFileType{987}{stryker}
-\GenerateVscodeIconFileType{988}{stylable}
-\GenerateVscodeIconFileType{989}{style}
-\GenerateVscodeIconFileType{990}{styled}
-\GenerateVscodeIconFileType{991}{stylelint}
-\GenerateVscodeIconFileType{992}{stylish-haskell}
-\GenerateVscodeIconFileType{993}{stylus}
-\GenerateVscodeIconFileType{994}{sublime}
-\GenerateVscodeIconFileType{995}{subversion}
-\GenerateVscodeIconFileType{996}{svelte}
-\GenerateVscodeIconFileType{997}{svelteconfig}
-\GenerateVscodeIconFileType{998}{svg}
-\GenerateVscodeIconFileType{999}{svgo}
-\GenerateVscodeIconFileType{1000}{swagger}
-\GenerateVscodeIconFileType{1001}{swc}
-\GenerateVscodeIconFileType{1002}{swift}
-\GenerateVscodeIconFileType{1003}{swig}
-\GenerateVscodeIconFileType{1004}{symfony}
-\GenerateVscodeIconFileType{1005}{syncpack}
-\GenerateVscodeIconFileType{1006}{systemd}
-\GenerateVscodeIconFileType{1007}{systemverilog}
-\GenerateVscodeIconFileType{1008}{t4tt}
-\GenerateVscodeIconFileType{1009}{tailwind}
-\GenerateVscodeIconFileType{1010}{tamagui}
-\GenerateVscodeIconFileType{1011}{taplo}
-\GenerateVscodeIconFileType{1012}{taskfile}
-\GenerateVscodeIconFileType{1013}{tauri}
-\GenerateVscodeIconFileType{1014}{tcl}
-\GenerateVscodeIconFileType{1015}{teal}
-\GenerateVscodeIconFileType{1016}{templ}
-\GenerateVscodeIconFileType{1017}{tera}
-\GenerateVscodeIconFileType{1018}{terraform}
-\GenerateVscodeIconFileType{1019}{test}
-\GenerateVscodeIconFileType{1020}{testcafe}
-\GenerateVscodeIconFileType{1021}{testjs}
-\GenerateVscodeIconFileType{1022}{testplane}
-\GenerateVscodeIconFileType{1023}{testts}
-\GenerateVscodeIconFileType{1024}{tex}
-\GenerateVscodeIconFileType{1025}{text}
-\GenerateVscodeIconFileType{1026}{textile}
-\GenerateVscodeIconFileType{1027}{textlint}
-\GenerateVscodeIconFileType{1028}{tfs}
-\GenerateVscodeIconFileType{1029}{thinkscript}
-\GenerateVscodeIconFileType{1030}{tiltfile}
-\GenerateVscodeIconFileType{1031}{tm}
-\GenerateVscodeIconFileType{1032}{tmux}
-\GenerateVscodeIconFileType{1033}{todo}
-\GenerateVscodeIconFileType{1034}{toit}
-\GenerateVscodeIconFileType{1035}{toml}
-\GenerateVscodeIconFileType{1036}{toon}
-\GenerateVscodeIconFileType{1037}{tox}
-\GenerateVscodeIconFileType{1038}{travis}
-\GenerateVscodeIconFileType{1039}{tree}
-\GenerateVscodeIconFileType{1040}{tres}
-\GenerateVscodeIconFileType{1041}{trivy}
-\GenerateVscodeIconFileType{1042}{truffle}
-\GenerateVscodeIconFileType{1043}{trunk}
-\GenerateVscodeIconFileType{1044}{tsbuildinfo}
-\GenerateVscodeIconFileType{1045}{tscn}
-\GenerateVscodeIconFileType{1046}{tsconfig-official}
-\GenerateVscodeIconFileType{1047}{tsconfig}
-\GenerateVscodeIconFileType{1048}{tsdoc}
-\GenerateVscodeIconFileType{1049}{tsdown}
-\GenerateVscodeIconFileType{1050}{tslint}
-\GenerateVscodeIconFileType{1051}{tt}
-\GenerateVscodeIconFileType{1052}{ttcn}
-\GenerateVscodeIconFileType{1053}{tuc}
-\GenerateVscodeIconFileType{1054}{turbo}
-\GenerateVscodeIconFileType{1055}{twig}
-\GenerateVscodeIconFileType{1056}{typedoc}
-\GenerateVscodeIconFileType{1057}{typescript-official}
-\GenerateVscodeIconFileType{1058}{typescript}
-\GenerateVscodeIconFileType{1059}{typescriptdef-official}
-\GenerateVscodeIconFileType{1060}{typescriptdef}
-\GenerateVscodeIconFileType{1061}{typo3}
-\GenerateVscodeIconFileType{1062}{uiua}
-\GenerateVscodeIconFileType{1063}{unibeautify}
-\GenerateVscodeIconFileType{1064}{unison}
-\GenerateVscodeIconFileType{1065}{unlicense}
-\GenerateVscodeIconFileType{1066}{unocss}
-\GenerateVscodeIconFileType{1067}{uv}
-\GenerateVscodeIconFileType{1068}{vagrant}
-\GenerateVscodeIconFileType{1069}{vala}
-\GenerateVscodeIconFileType{1070}{vale}
-\GenerateVscodeIconFileType{1071}{vanilla-extract}
-\GenerateVscodeIconFileType{1072}{vapi}
-\GenerateVscodeIconFileType{1073}{vapor}
-\GenerateVscodeIconFileType{1074}{vash}
-\GenerateVscodeIconFileType{1075}{vb}
-\GenerateVscodeIconFileType{1076}{vba}
-\GenerateVscodeIconFileType{1077}{vbhtml}
-\GenerateVscodeIconFileType{1078}{vbproj}
-\GenerateVscodeIconFileType{1079}{vcxproj}
-\GenerateVscodeIconFileType{1080}{velocity}
-\GenerateVscodeIconFileType{1081}{vento}
-\GenerateVscodeIconFileType{1082}{vercel}
-\GenerateVscodeIconFileType{1083}{verilog}
-\GenerateVscodeIconFileType{1084}{vhdl}
-\GenerateVscodeIconFileType{1085}{video}
-\GenerateVscodeIconFileType{1086}{view}
-\GenerateVscodeIconFileType{1087}{vim}
-\GenerateVscodeIconFileType{1088}{vite}
-\GenerateVscodeIconFileType{1089}{vitest}
-\GenerateVscodeIconFileType{1090}{vlang}
-\GenerateVscodeIconFileType{1091}{volt}
-\GenerateVscodeIconFileType{1092}{vroom}
-\GenerateVscodeIconFileType{1093}{vscode-insiders}
-\GenerateVscodeIconFileType{1094}{vscode-test}
-\GenerateVscodeIconFileType{1095}{vscode}
-\GenerateVscodeIconFileType{1096}{vscode2}
-\GenerateVscodeIconFileType{1097}{vscode3}
-\GenerateVscodeIconFileType{1098}{vsix}
-\GenerateVscodeIconFileType{1099}{vsixmanifest}
-\GenerateVscodeIconFileType{1100}{vue}
-\GenerateVscodeIconFileType{1101}{vueconfig}
-\GenerateVscodeIconFileType{1102}{vvvvvv}
-\GenerateVscodeIconFileType{1103}{vyper}
-\GenerateVscodeIconFileType{1104}{wallaby}
-\GenerateVscodeIconFileType{1105}{wally}
-\GenerateVscodeIconFileType{1106}{warp}
-\GenerateVscodeIconFileType{1107}{wasm}
-\GenerateVscodeIconFileType{1108}{wasp}
-\GenerateVscodeIconFileType{1109}{watchmanconfig}
-\GenerateVscodeIconFileType{1110}{wdio}
-\GenerateVscodeIconFileType{1111}{weblate}
-\GenerateVscodeIconFileType{1112}{webpack}
-\GenerateVscodeIconFileType{1113}{wenyan}
-\GenerateVscodeIconFileType{1114}{wercker}
-\GenerateVscodeIconFileType{1115}{wesl}
-\GenerateVscodeIconFileType{1116}{wgsl}
-\GenerateVscodeIconFileType{1117}{wikitext}
-\GenerateVscodeIconFileType{1118}{windi}
-\GenerateVscodeIconFileType{1119}{wit}
-\GenerateVscodeIconFileType{1120}{wolfram}
-\GenerateVscodeIconFileType{1121}{word}
-\GenerateVscodeIconFileType{1122}{word2}
-\GenerateVscodeIconFileType{1123}{wpml}
-\GenerateVscodeIconFileType{1124}{wurst}
-\GenerateVscodeIconFileType{1125}{wxml}
-\GenerateVscodeIconFileType{1126}{wxss}
-\GenerateVscodeIconFileType{1127}{wxt}
-\GenerateVscodeIconFileType{1128}{xaml}
-\GenerateVscodeIconFileType{1129}{xcode}
-\GenerateVscodeIconFileType{1130}{xfl}
-\GenerateVscodeIconFileType{1131}{xib}
-\GenerateVscodeIconFileType{1132}{xliff}
-\GenerateVscodeIconFileType{1133}{xmake}
-\GenerateVscodeIconFileType{1134}{xml}
-\GenerateVscodeIconFileType{1135}{xo}
-\GenerateVscodeIconFileType{1136}{xorg}
-\GenerateVscodeIconFileType{1137}{xquery}
-\GenerateVscodeIconFileType{1138}{xsl}
-\GenerateVscodeIconFileType{1139}{yacc}
-\GenerateVscodeIconFileType{1140}{yaml-official}
-\GenerateVscodeIconFileType{1141}{yaml}
-\GenerateVscodeIconFileType{1142}{yamllint}
-\GenerateVscodeIconFileType{1143}{yandex}
-\GenerateVscodeIconFileType{1144}{yang}
-\GenerateVscodeIconFileType{1145}{yarn}
-\GenerateVscodeIconFileType{1146}{yeoman}
-\GenerateVscodeIconFileType{1147}{zig}
-\GenerateVscodeIconFileType{1148}{zip}
-\GenerateVscodeIconFileType{1149}{zip2}
-\GenerateVscodeIconFileType{1150}{zizmor}
-
-%====foldertype version
-\GenerateVscodeIconFolderType{1}{android-opened}
-\GenerateVscodeIconFolderType{2}{android}
-\GenerateVscodeIconFolderType{3}{angular-opened}
-\GenerateVscodeIconFolderType{4}{angular}
-\GenerateVscodeIconFolderType{5}{apache-opened}
-\GenerateVscodeIconFolderType{6}{apache}
-\GenerateVscodeIconFolderType{7}{api-opened}
-\GenerateVscodeIconFolderType{8}{api}
-\GenerateVscodeIconFolderType{9}{app-opened}
-\GenerateVscodeIconFolderType{10}{app}
-\GenerateVscodeIconFolderType{11}{arangodb-opened}
-\GenerateVscodeIconFolderType{12}{arangodb}
-\GenerateVscodeIconFolderType{13}{asset-opened}
-\GenerateVscodeIconFolderType{14}{asset}
-\GenerateVscodeIconFolderType{15}{astro-opened}
-\GenerateVscodeIconFolderType{16}{astro}
-\GenerateVscodeIconFolderType{17}{audio-opened}
-\GenerateVscodeIconFolderType{18}{audio}
-\GenerateVscodeIconFolderType{19}{aurelia-opened}
-\GenerateVscodeIconFolderType{20}{aurelia}
-\GenerateVscodeIconFolderType{21}{aws-opened}
-\GenerateVscodeIconFolderType{22}{aws}
-\GenerateVscodeIconFolderType{23}{azure-opened}
-\GenerateVscodeIconFolderType{24}{azure}
-\GenerateVscodeIconFolderType{25}{azurepipelines-opened}
-\GenerateVscodeIconFolderType{26}{azurepipelines}
-\GenerateVscodeIconFolderType{27}{binary-opened}
-\GenerateVscodeIconFolderType{28}{binary}
-\GenerateVscodeIconFolderType{29}{bloc-opened}
-\GenerateVscodeIconFolderType{30}{bloc}
-\GenerateVscodeIconFolderType{31}{blueprint-opened}
-\GenerateVscodeIconFolderType{32}{blueprint}
-\GenerateVscodeIconFolderType{33}{bot-opened}
-\GenerateVscodeIconFolderType{34}{bot}
-\GenerateVscodeIconFolderType{35}{bower-opened}
-\GenerateVscodeIconFolderType{36}{bower}
-\GenerateVscodeIconFolderType{37}{buildkite-opened}
-\GenerateVscodeIconFolderType{38}{buildkite}
-\GenerateVscodeIconFolderType{39}{cake-opened}
-\GenerateVscodeIconFolderType{40}{cake}
-\GenerateVscodeIconFolderType{41}{cargo-opened}
-\GenerateVscodeIconFolderType{42}{cargo}
-\GenerateVscodeIconFolderType{43}{certificate-opened}
-\GenerateVscodeIconFolderType{44}{certificate}
-\GenerateVscodeIconFolderType{45}{changesets-opened}
-\GenerateVscodeIconFolderType{46}{changesets}
-\GenerateVscodeIconFolderType{47}{chef-opened}
-\GenerateVscodeIconFolderType{48}{chef}
-\GenerateVscodeIconFolderType{49}{circleci-opened}
-\GenerateVscodeIconFolderType{50}{circleci}
-\GenerateVscodeIconFolderType{51}{claude-opened}
-\GenerateVscodeIconFolderType{52}{claude}
-\GenerateVscodeIconFolderType{53}{cli-opened}
-\GenerateVscodeIconFolderType{54}{cli}
-\GenerateVscodeIconFolderType{55}{client-opened}
-\GenerateVscodeIconFolderType{56}{client}
-\GenerateVscodeIconFolderType{57}{cloudflare-opened}
-\GenerateVscodeIconFolderType{58}{cloudflare}
-\GenerateVscodeIconFolderType{59}{cmake-opened}
-\GenerateVscodeIconFolderType{60}{cmake}
-\GenerateVscodeIconFolderType{61}{common-opened}
-\GenerateVscodeIconFolderType{62}{common}
-\GenerateVscodeIconFolderType{63}{component-opened}
-\GenerateVscodeIconFolderType{64}{component}
-\GenerateVscodeIconFolderType{65}{composer-opened}
-\GenerateVscodeIconFolderType{66}{composer}
-\GenerateVscodeIconFolderType{67}{config-opened}
-\GenerateVscodeIconFolderType{68}{config}
-\GenerateVscodeIconFolderType{69}{controller-opened}
-\GenerateVscodeIconFolderType{70}{controller}
-\GenerateVscodeIconFolderType{71}{coverage-opened}
-\GenerateVscodeIconFolderType{72}{coverage}
-\GenerateVscodeIconFolderType{73}{css-opened}
-\GenerateVscodeIconFolderType{74}{css}
-\GenerateVscodeIconFolderType{75}{css2-opened}
-\GenerateVscodeIconFolderType{76}{css2}
-\GenerateVscodeIconFolderType{77}{cubit-opened}
-\GenerateVscodeIconFolderType{78}{cubit}
-\GenerateVscodeIconFolderType{79}{cursor-opened}
-\GenerateVscodeIconFolderType{80}{cursor}
-\GenerateVscodeIconFolderType{81}{cypress-opened}
-\GenerateVscodeIconFolderType{82}{cypress}
-\GenerateVscodeIconFolderType{83}{dapr-opened}
-\GenerateVscodeIconFolderType{84}{dapr}
-\GenerateVscodeIconFolderType{85}{dart-opened}
-\GenerateVscodeIconFolderType{86}{dart}
-\GenerateVscodeIconFolderType{87}{databricks-opened}
-\GenerateVscodeIconFolderType{88}{databricks}
-\GenerateVscodeIconFolderType{89}{datadog-opened}
-\GenerateVscodeIconFolderType{90}{datadog}
-\GenerateVscodeIconFolderType{91}{db-opened}
-\GenerateVscodeIconFolderType{92}{db}
-\GenerateVscodeIconFolderType{93}{debian-opened}
-\GenerateVscodeIconFolderType{94}{debian}
-\GenerateVscodeIconFolderType{95}{dependabot-opened}
-\GenerateVscodeIconFolderType{96}{dependabot}
-\GenerateVscodeIconFolderType{97}{devcontainer-opened}
-\GenerateVscodeIconFolderType{98}{devcontainer}
-\GenerateVscodeIconFolderType{99}{devenv-opened}
-\GenerateVscodeIconFolderType{100}{devenv}
-\GenerateVscodeIconFolderType{101}{dist-opened}
-\GenerateVscodeIconFolderType{102}{dist}
-\GenerateVscodeIconFolderType{103}{docker-opened}
-\GenerateVscodeIconFolderType{104}{docker}
-\GenerateVscodeIconFolderType{105}{docs-opened}
-\GenerateVscodeIconFolderType{106}{docs}
-\GenerateVscodeIconFolderType{107}{e2e-opened}
-\GenerateVscodeIconFolderType{108}{e2e}
-\GenerateVscodeIconFolderType{109}{elasticbeanstalk-opened}
-\GenerateVscodeIconFolderType{110}{elasticbeanstalk}
-\GenerateVscodeIconFolderType{111}{electron-opened}
-\GenerateVscodeIconFolderType{112}{electron}
-\GenerateVscodeIconFolderType{113}{environments-opened}
-\GenerateVscodeIconFolderType{114}{environments}
-\GenerateVscodeIconFolderType{115}{expo-opened}
-\GenerateVscodeIconFolderType{116}{expo}
-\GenerateVscodeIconFolderType{117}{favicon-opened}
-\GenerateVscodeIconFolderType{118}{favicon}
-\GenerateVscodeIconFolderType{119}{flow-opened}
-\GenerateVscodeIconFolderType{120}{flow}
-\GenerateVscodeIconFolderType{121}{flutter-opened}
-\GenerateVscodeIconFolderType{122}{flutter}
-\GenerateVscodeIconFolderType{123}{fonts-opened}
-\GenerateVscodeIconFolderType{124}{fonts}
-\GenerateVscodeIconFolderType{125}{frontcommerce-opened}
-\GenerateVscodeIconFolderType{126}{frontcommerce}
-\GenerateVscodeIconFolderType{127}{gcp-opened}
-\GenerateVscodeIconFolderType{128}{gcp}
-\GenerateVscodeIconFolderType{129}{gemini-opened}
-\GenerateVscodeIconFolderType{130}{gemini}
-\GenerateVscodeIconFolderType{131}{git-opened}
-\GenerateVscodeIconFolderType{132}{git}
-\GenerateVscodeIconFolderType{133}{github-opened}
-\GenerateVscodeIconFolderType{134}{github}
-\GenerateVscodeIconFolderType{135}{gitlab-opened}
-\GenerateVscodeIconFolderType{136}{gitlab}
-\GenerateVscodeIconFolderType{137}{godot-opened}
-\GenerateVscodeIconFolderType{138}{godot}
-\GenerateVscodeIconFolderType{139}{gradle-opened}
-\GenerateVscodeIconFolderType{140}{gradle}
-\GenerateVscodeIconFolderType{141}{graphql-opened}
-\GenerateVscodeIconFolderType{142}{graphql}
-\GenerateVscodeIconFolderType{143}{grunt-opened}
-\GenerateVscodeIconFolderType{144}{grunt}
-\GenerateVscodeIconFolderType{145}{gulp-opened}
-\GenerateVscodeIconFolderType{146}{gulp}
-\GenerateVscodeIconFolderType{147}{haxelib-opened}
-\GenerateVscodeIconFolderType{148}{haxelib}
-\GenerateVscodeIconFolderType{149}{helper-opened}
-\GenerateVscodeIconFolderType{150}{helper}
-\GenerateVscodeIconFolderType{151}{histoire-opened}
-\GenerateVscodeIconFolderType{152}{histoire}
-\GenerateVscodeIconFolderType{153}{hook-opened}
-\GenerateVscodeIconFolderType{154}{hook}
-\GenerateVscodeIconFolderType{155}{husky-opened}
-\GenerateVscodeIconFolderType{156}{husky}
-\GenerateVscodeIconFolderType{157}{idea-opened}
-\GenerateVscodeIconFolderType{158}{idea}
-\GenerateVscodeIconFolderType{159}{images-opened}
-\GenerateVscodeIconFolderType{160}{images}
-\GenerateVscodeIconFolderType{161}{include-opened}
-\GenerateVscodeIconFolderType{162}{include}
-\GenerateVscodeIconFolderType{163}{interfaces-opened}
-\GenerateVscodeIconFolderType{164}{interfaces}
-\GenerateVscodeIconFolderType{165}{ios-opened}
-\GenerateVscodeIconFolderType{166}{ios}
-\GenerateVscodeIconFolderType{167}{js-opened}
-\GenerateVscodeIconFolderType{168}{js}
-\GenerateVscodeIconFolderType{169}{json-official-opened}
-\GenerateVscodeIconFolderType{170}{json-official}
-\GenerateVscodeIconFolderType{171}{json-opened}
-\GenerateVscodeIconFolderType{172}{json}
-\GenerateVscodeIconFolderType{173}{junie-opened}
-\GenerateVscodeIconFolderType{174}{junie}
-\GenerateVscodeIconFolderType{175}{kiro-opened}
-\GenerateVscodeIconFolderType{176}{kiro}
-\GenerateVscodeIconFolderType{177}{kotlin-opened}
-\GenerateVscodeIconFolderType{178}{kotlin}
-\GenerateVscodeIconFolderType{179}{kubernetes-opened}
-\GenerateVscodeIconFolderType{180}{kubernetes}
-\GenerateVscodeIconFolderType{181}{less-opened}
-\GenerateVscodeIconFolderType{182}{less}
-\GenerateVscodeIconFolderType{183}{library-opened}
-\GenerateVscodeIconFolderType{184}{library}
-\GenerateVscodeIconFolderType{185}{light-cursor-opened}
-\GenerateVscodeIconFolderType{186}{light-cursor}
-\GenerateVscodeIconFolderType{187}{light-cypress-opened}
-\GenerateVscodeIconFolderType{188}{light-cypress}
-\GenerateVscodeIconFolderType{189}{light-devenv-opened}
-\GenerateVscodeIconFolderType{190}{light-devenv}
-\GenerateVscodeIconFolderType{191}{light-electron-opened}
-\GenerateVscodeIconFolderType{192}{light-electron}
-\GenerateVscodeIconFolderType{193}{light-expo-opened}
-\GenerateVscodeIconFolderType{194}{light-expo}
-\GenerateVscodeIconFolderType{195}{light-fonts-opened}
-\GenerateVscodeIconFolderType{196}{light-fonts}
-\GenerateVscodeIconFolderType{197}{light-gradle-opened}
-\GenerateVscodeIconFolderType{198}{light-gradle}
-\GenerateVscodeIconFolderType{199}{light-meteor-opened}
-\GenerateVscodeIconFolderType{200}{light-meteor}
-\GenerateVscodeIconFolderType{201}{light-mypy-opened}
-\GenerateVscodeIconFolderType{202}{light-mypy}
-\GenerateVscodeIconFolderType{203}{light-mysql-opened}
-\GenerateVscodeIconFolderType{204}{light-mysql}
-\GenerateVscodeIconFolderType{205}{light-node-opened}
-\GenerateVscodeIconFolderType{206}{light-node}
-\GenerateVscodeIconFolderType{207}{light-redux-opened}
-\GenerateVscodeIconFolderType{208}{light-redux}
-\GenerateVscodeIconFolderType{209}{light-sass-opened}
-\GenerateVscodeIconFolderType{210}{light-sass}
-\GenerateVscodeIconFolderType{211}{light-zed-opened}
-\GenerateVscodeIconFolderType{212}{light-zed}
-\GenerateVscodeIconFolderType{213}{linux-opened}
-\GenerateVscodeIconFolderType{214}{linux}
-\GenerateVscodeIconFolderType{215}{locale-opened}
-\GenerateVscodeIconFolderType{216}{locale}
-\GenerateVscodeIconFolderType{217}{log-opened}
-\GenerateVscodeIconFolderType{218}{log}
-\GenerateVscodeIconFolderType{219}{macos-opened}
-\GenerateVscodeIconFolderType{220}{macos}
-\GenerateVscodeIconFolderType{221}{mariadb-opened}
-\GenerateVscodeIconFolderType{222}{mariadb}
-\GenerateVscodeIconFolderType{223}{maven-opened}
-\GenerateVscodeIconFolderType{224}{maven}
-\GenerateVscodeIconFolderType{225}{mediawiki-opened}
-\GenerateVscodeIconFolderType{226}{mediawiki}
-\GenerateVscodeIconFolderType{227}{memcached-opened}
-\GenerateVscodeIconFolderType{228}{memcached}
-\GenerateVscodeIconFolderType{229}{meteor-opened}
-\GenerateVscodeIconFolderType{230}{meteor}
-\GenerateVscodeIconFolderType{231}{middleware-opened}
-\GenerateVscodeIconFolderType{232}{middleware}
-\GenerateVscodeIconFolderType{233}{minecraft-opened}
-\GenerateVscodeIconFolderType{234}{minecraft}
-\GenerateVscodeIconFolderType{235}{minikube-opened}
-\GenerateVscodeIconFolderType{236}{minikube}
-\GenerateVscodeIconFolderType{237}{mjml-opened}
-\GenerateVscodeIconFolderType{238}{mjml}
-\GenerateVscodeIconFolderType{239}{mobile-opened}
-\GenerateVscodeIconFolderType{240}{mobile}
-\GenerateVscodeIconFolderType{241}{mock-opened}
-\GenerateVscodeIconFolderType{242}{mock}
-\GenerateVscodeIconFolderType{243}{model-opened}
-\GenerateVscodeIconFolderType{244}{model}
-\GenerateVscodeIconFolderType{245}{module-opened}
-\GenerateVscodeIconFolderType{246}{module}
-\GenerateVscodeIconFolderType{247}{mojo-opened}
-\GenerateVscodeIconFolderType{248}{mojo}
-\GenerateVscodeIconFolderType{249}{mongodb-opened}
-\GenerateVscodeIconFolderType{250}{mongodb}
-\GenerateVscodeIconFolderType{251}{mypy-opened}
-\GenerateVscodeIconFolderType{252}{mypy}
-\GenerateVscodeIconFolderType{253}{mysql-opened}
-\GenerateVscodeIconFolderType{254}{mysql}
-\GenerateVscodeIconFolderType{255}{netlify-opened}
-\GenerateVscodeIconFolderType{256}{netlify}
-\GenerateVscodeIconFolderType{257}{next-opened}
-\GenerateVscodeIconFolderType{258}{next}
-\GenerateVscodeIconFolderType{259}{nginx-opened}
-\GenerateVscodeIconFolderType{260}{nginx}
-\GenerateVscodeIconFolderType{261}{nix-opened}
-\GenerateVscodeIconFolderType{262}{nix}
-\GenerateVscodeIconFolderType{263}{node-opened}
-\GenerateVscodeIconFolderType{264}{node}
-\GenerateVscodeIconFolderType{265}{notebooks-opened}
-\GenerateVscodeIconFolderType{266}{notebooks}
-\GenerateVscodeIconFolderType{267}{notification-opened}
-\GenerateVscodeIconFolderType{268}{notification}
-\GenerateVscodeIconFolderType{269}{nuget-opened}
-\GenerateVscodeIconFolderType{270}{nuget}
-\GenerateVscodeIconFolderType{271}{nuxt-opened}
-\GenerateVscodeIconFolderType{272}{nuxt}
-\GenerateVscodeIconFolderType{273}{package-opened}
-\GenerateVscodeIconFolderType{274}{package}
-\GenerateVscodeIconFolderType{275}{paket-opened}
-\GenerateVscodeIconFolderType{276}{paket}
-\GenerateVscodeIconFolderType{277}{php-opened}
-\GenerateVscodeIconFolderType{278}{php}
-\GenerateVscodeIconFolderType{279}{platformio-opened}
-\GenerateVscodeIconFolderType{280}{platformio}
-\GenerateVscodeIconFolderType{281}{plugin-opened}
-\GenerateVscodeIconFolderType{282}{plugin}
-\GenerateVscodeIconFolderType{283}{prisma-opened}
-\GenerateVscodeIconFolderType{284}{prisma}
-\GenerateVscodeIconFolderType{285}{private-opened}
-\GenerateVscodeIconFolderType{286}{private}
-\GenerateVscodeIconFolderType{287}{public-opened}
-\GenerateVscodeIconFolderType{288}{public}
-\GenerateVscodeIconFolderType{289}{pytest-opened}
-\GenerateVscodeIconFolderType{290}{pytest}
-\GenerateVscodeIconFolderType{291}{python-opened}
-\GenerateVscodeIconFolderType{292}{python}
-\GenerateVscodeIconFolderType{293}{ravendb-opened}
-\GenerateVscodeIconFolderType{294}{ravendb}
-\GenerateVscodeIconFolderType{295}{redis-opened}
-\GenerateVscodeIconFolderType{296}{redis}
-\GenerateVscodeIconFolderType{297}{redux-opened}
-\GenerateVscodeIconFolderType{298}{redux}
-\GenerateVscodeIconFolderType{299}{route-opened}
-\GenerateVscodeIconFolderType{300}{route}
-\GenerateVscodeIconFolderType{301}{sass-opened}
-\GenerateVscodeIconFolderType{302}{sass}
-\GenerateVscodeIconFolderType{303}{script-opened}
-\GenerateVscodeIconFolderType{304}{script}
-\GenerateVscodeIconFolderType{305}{seedkit-opened}
-\GenerateVscodeIconFolderType{306}{seedkit}
-\GenerateVscodeIconFolderType{307}{server-opened}
-\GenerateVscodeIconFolderType{308}{server}
-\GenerateVscodeIconFolderType{309}{services-opened}
-\GenerateVscodeIconFolderType{310}{services}
-\GenerateVscodeIconFolderType{311}{shared-opened}
-\GenerateVscodeIconFolderType{312}{shared}
-\GenerateVscodeIconFolderType{313}{snaplet-opened}
-\GenerateVscodeIconFolderType{314}{snaplet}
-\GenerateVscodeIconFolderType{315}{spin-opened}
-\GenerateVscodeIconFolderType{316}{spin}
-\GenerateVscodeIconFolderType{317}{src-opened}
-\GenerateVscodeIconFolderType{318}{src}
-\GenerateVscodeIconFolderType{319}{sso-opened}
-\GenerateVscodeIconFolderType{320}{sso}
-\GenerateVscodeIconFolderType{321}{story-opened}
-\GenerateVscodeIconFolderType{322}{story}
-\GenerateVscodeIconFolderType{323}{style-opened}
-\GenerateVscodeIconFolderType{324}{style}
-\GenerateVscodeIconFolderType{325}{supabase-opened}
-\GenerateVscodeIconFolderType{326}{supabase}
-\GenerateVscodeIconFolderType{327}{svelte-opened}
-\GenerateVscodeIconFolderType{328}{svelte}
-\GenerateVscodeIconFolderType{329}{swagger-opened}
-\GenerateVscodeIconFolderType{330}{swagger}
-\GenerateVscodeIconFolderType{331}{tauri-opened}
-\GenerateVscodeIconFolderType{332}{tauri}
-\GenerateVscodeIconFolderType{333}{temp-opened}
-\GenerateVscodeIconFolderType{334}{temp}
-\GenerateVscodeIconFolderType{335}{template-opened}
-\GenerateVscodeIconFolderType{336}{template}
-\GenerateVscodeIconFolderType{337}{test-opened}
-\GenerateVscodeIconFolderType{338}{test}
-\GenerateVscodeIconFolderType{339}{theme-opened}
-\GenerateVscodeIconFolderType{340}{theme}
-\GenerateVscodeIconFolderType{341}{tools-opened}
-\GenerateVscodeIconFolderType{342}{tools}
-\GenerateVscodeIconFolderType{343}{travis-opened}
-\GenerateVscodeIconFolderType{344}{travis}
-\GenerateVscodeIconFolderType{345}{trunk-opened}
-\GenerateVscodeIconFolderType{346}{trunk}
-\GenerateVscodeIconFolderType{347}{turbo-opened}
-\GenerateVscodeIconFolderType{348}{turbo}
-\GenerateVscodeIconFolderType{349}{typescript-opened}
-\GenerateVscodeIconFolderType{350}{typescript}
-\GenerateVscodeIconFolderType{351}{typings-opened}
-\GenerateVscodeIconFolderType{352}{typings}
-\GenerateVscodeIconFolderType{353}{typings2-opened}
-\GenerateVscodeIconFolderType{354}{typings2}
-\GenerateVscodeIconFolderType{355}{vagrant-opened}
-\GenerateVscodeIconFolderType{356}{vagrant}
-\GenerateVscodeIconFolderType{357}{vercel-opened}
-\GenerateVscodeIconFolderType{358}{vercel}
-\GenerateVscodeIconFolderType{359}{video-opened}
-\GenerateVscodeIconFolderType{360}{video}
-\GenerateVscodeIconFolderType{361}{view-opened}
-\GenerateVscodeIconFolderType{362}{view}
-\GenerateVscodeIconFolderType{363}{vitepress-opened}
-\GenerateVscodeIconFolderType{364}{vitepress}
-\GenerateVscodeIconFolderType{365}{vs-opened}
-\GenerateVscodeIconFolderType{366}{vs}
-\GenerateVscodeIconFolderType{367}{vs2-opened}
-\GenerateVscodeIconFolderType{368}{vs2}
-\GenerateVscodeIconFolderType{369}{vscode-opened}
-\GenerateVscodeIconFolderType{370}{vscode-test-opened}
-\GenerateVscodeIconFolderType{371}{vscode-test}
-\GenerateVscodeIconFolderType{372}{vscode-test2-opened}
-\GenerateVscodeIconFolderType{373}{vscode-test2}
-\GenerateVscodeIconFolderType{374}{vscode-test3-opened}
-\GenerateVscodeIconFolderType{375}{vscode-test3}
-\GenerateVscodeIconFolderType{376}{vscode}
-\GenerateVscodeIconFolderType{377}{vscode2-opened}
-\GenerateVscodeIconFolderType{378}{vscode2}
-\GenerateVscodeIconFolderType{379}{vscode3-opened}
-\GenerateVscodeIconFolderType{380}{vscode3}
-\GenerateVscodeIconFolderType{381}{wasm-opened}
-\GenerateVscodeIconFolderType{382}{wasm}
-\GenerateVscodeIconFolderType{383}{wasp-opened}
-\GenerateVscodeIconFolderType{384}{wasp}
-\GenerateVscodeIconFolderType{385}{webpack-opened}
-\GenerateVscodeIconFolderType{386}{webpack}
-\GenerateVscodeIconFolderType{387}{windows-opened}
-\GenerateVscodeIconFolderType{388}{windows}
-\GenerateVscodeIconFolderType{389}{windsurf-opened}
-\GenerateVscodeIconFolderType{390}{windsurf}
-\GenerateVscodeIconFolderType{391}{wit-opened}
-\GenerateVscodeIconFolderType{392}{wit}
-\GenerateVscodeIconFolderType{393}{www-opened}
-\GenerateVscodeIconFolderType{394}{www}
-\GenerateVscodeIconFolderType{395}{yarn-opened}
-\GenerateVscodeIconFolderType{396}{yarn}
-\GenerateVscodeIconFolderType{397}{zed-opened}
-\GenerateVscodeIconFolderType{398}{zed}
 
 \endinput

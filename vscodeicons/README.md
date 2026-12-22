@@ -29,7 +29,7 @@ tlmgr install vscodeicons
 If you want the latest version directly from this repository:
 
 1. Download the [repository](https://github.com/cpierquet/latex-packages/tree/main/vscodeicons) (click *Code > Download ZIP*, or clone it).
-2. Place `vscodeicons.sty` and `vscodeicons-*-all.pdf` in a directory where LaTeX can find it, for example:
+2. Place `vscodeicons.sty`, `vscodeicons-list.def` and `vscodeicons-*-all.pdf` in a directory where LaTeX can find it, for example:
    - **TeX Live / Linux**: `~/texmf/tex/latex/vscodeicons/`
    - **MiKTeX / Windows**: `C:\Users\<user>\AppData\Roaming\MiKTeX\tex\latex\vscodeicons\`
    - **macOS (MacTeX)**: `~/Library/texmf/tex/latex/vscodeicons/`
@@ -43,6 +43,20 @@ If you want the latest version directly from this repository:
 
 ```latex
 \usepackage{vscodeicons}
+...
+Inline \vscodeicon{folder} version, \vscodeicon[filetype]{python} a file type,
+\vscodeicon[foldertype]{src} a folder type, and \vscodeicon[filetype,height=2em]{html} a bigger one.
+```
+
+### Option `nolist`
+
+By default the list of all the icons (`vscodeicons-list.def`) is loaded. With `\usepackage[nolist]{vscodeicons}` it is not loaded, and the icons are declared by hand, with their page in the PDF files:
+
+```latex
+\usepackage[nolist]{vscodeicons}
+\GenerateVscodeIconDefault{<page>}{<name>}
+\GenerateVscodeIconFileType{<page>}{<name>}
+\GenerateVscodeIconFolderType{<page>}{<name>}
 ```
 
 ---

@@ -3,178 +3,275 @@
 % arara: pdflatex: {shell: no, synctex: no, interaction: batchmode}
 
 \documentclass{article}
-\usepackage[margin=1in]{geometry}
+\usepackage[margin=0.75in]{geometry}
 \usepackage{bera}
 \usepackage{inconsolata}
 \usepackage[T1]{fontenc}
 \usepackage[scale=0.875]{cabin}
 \usepackage{vscodeicons}
-\usepackage{xcolor}
-\pagecolor{yellow!2.5}
+\usepackage{listings}
+\usepackage[table,dvipsnames]{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{needspace}
 \usepackage{longtable}
-\usepackage{booktabs}
-\usepackage{hyperref}
-\usepackage{fancyvrb}
-\usepackage{shortvrb}
-\MakeShortVerb{\|}
+\usepackage{multicol}
+\usepackage{etoolbox}
 \setlength{\parindent}{0pt}
 
+%---------- design
+\definecolor{mmmain}{HTML}{4A5568}   % slate grey
+\definecolor{mmdark}{HTML}{2B2D3A}
+\definecolor{mmsoft}{HTML}{EEF0F3}
+\definecolor{mmaccent}{HTML}{C3CAD6}
+\definecolor{mmgrey}{HTML}{6B7280}
+\arrayrulecolor{mmmain!60}
+\renewcommand\arraystretch{1.25}
+\setlist[itemize]{label=\textcolor{mmmain}{\textbullet},itemsep=1pt,topsep=3pt}
+\titleformat{\section}{\Large\bfseries\color{mmdark}}{\color{mmmain}\thesection}{0.6em}{}[\vspace{-0.5ex}{\color{mmmain}\titlerule[1.2pt]}]
+\titleformat{\subsection}{\large\bfseries\color{mmdark}}{\color{mmmain}\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{mmmain}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{2.2ex}{1.4ex}
+\pagestyle{fancy}\fancyhf{}
+\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\color{mmgrey}\ttfamily vscodeicons}
+\fancyfoot[R]{\small\color{mmgrey}\ttfamily\thepage}
+\renewcommand{\footrulewidth}{0.4pt}\renewcommand{\footrule}{{\color{mmmain!60}\hrule width\headwidth height\footrulewidth\vskip-\footrulewidth}}
+\newtcolorbox{tipbox}[1][]{enhanced,breakable,colback=mmsoft,colframe=mmmain,boxrule=0pt,leftrule=3pt,arc=0pt,
+  left=8pt,right=8pt,top=5pt,bottom=5pt,fonttitle=\bfseries\color{mmmain},coltitle=mmmain,attach boxed title to top left={yshift=-1mm,xshift=2mm},
+  boxed title style={colback=white,colframe=white,boxrule=0pt,left=2pt,right=2pt,top=0pt,bottom=0pt},#1}
+\pretocmd{\section}{\Needspace{9\baselineskip}}{}{}
+\pretocmd{\subsection}{\Needspace{6\baselineskip}}{}{}
+\newcommand\hd[1]{\textcolor{white}{\bfseries #1}}
+\NewDocumentCommand\code{v}{\texttt{#1}}
+
+%tables with alternating rows
+\newenvironment{mmtab}[1]{\rowcolors{2}{mmsoft}{white}\begin{tabular}{#1}}{\end{tabular}}
+
+%example: code (verbatim) | result ; usage: \exrow{caption}+code+{live}
+\NewDocumentCommand\exrow{mvm}{{\raggedright\footnotesize\itshape\textcolor{mmgrey}{#1}\par\ttfamily #2} & {\huge #3} \\}
+
+%list of the icons: icon | name | page (2 columns)
 \newenvironment{vscodeiconscase}
 {%
-	\begin{longtable}{cllr}%icon + name + macro + page
-		\cmidrule[\heavyrulewidth]{1-4}% \toprule
-		\bfseries Icon & \bfseries Name & \bfseries Direct command & \bfseries PDF page \\
-		\cmidrule{1-4}
-		\endhead
+  \footnotesize
+  \setlength{\columnsep}{1.5em}%
+  \setlength{\columnseprule}{0.2pt}%
+  \begin{multicols}{2}%
+  \raggedright
 }%
 {%
-		\cmidrule[\heavyrulewidth]{1-4}
-	\end{longtable}%
+  \end{multicols}%
 }
+\newcommand\vscodeshowrow[3]{%icon + name + page
+  \noindent\hangindent=2.6em\relax
+  \makebox[2.6em][l]{#1}\itshape #2\upshape\hfill{\ttfamily #3}\par
+}
+\NewDocumentCommand\showcasevscodeicondefault{mm}{\vscodeshowrow{\Large\vscodeicon{#1}}{#1}{#2}}
+\NewDocumentCommand\showcasevscodeiconfiletype{mm}{\vscodeshowrow{\Large\vscodeicon[filetype]{#1}}{#1}{#2}}
+\NewDocumentCommand\showcasevscodeiconfoldertype{mm}{\vscodeshowrow{\Large\vscodeicon[foldertype]{#1}}{#1}{#2}}
 
-\NewDocumentCommand{\showcasevscodeicondefault}{mm}{%name + macro + page
-	\Large\vscodeicon{#1} & \itshape #1 & \ttfamily \textbackslash vscodeicon\{#1\} & \sffamily #2 \\
-}
-
-\NewDocumentCommand{\showcasevscodeiconfiletype}{mm}{%name + macro + page
-	\Large\vscodeicon[filetype]{#1} & \itshape #1 & \ttfamily \textbackslash vscodeicon[filetype]\{#1\} & \sffamily #2 \\
-}
-
-\NewDocumentCommand{\showcasevscodeiconfoldertype}{mm}{%name + macro + page
-	\Large\vscodeicon[foldertype]{#1} & \itshape #1 & \ttfamily \textbackslash vscodeicon[foldertype]\{#1\} & \sffamily #2 \\
-}
+\lstdefinestyle{doc}{language={[latex]TeX},literate={É}{{\'E}}1,basicstyle=\footnotesize\ttfamily,commentstyle=\itshape\color{gray},keywordstyle=\color{mmmain},tabsize=4,frame=none,backgroundcolor=\color{mmsoft},xleftmargin=4pt,xrightmargin=4pt,aboveskip=6pt,belowskip=6pt,framexleftmargin=4pt,columns=flexible,keepspaces=true}
 
 \begin{document}
 
-\title{The \textsf{vscodeicons} package (12.19.0a) -- 2026/10/26}
-\author{%
-	Cédric Pierquet\\%
-	\url{https://github.com/vscode-icons/vscode-icons} (Source version v12.19)\\%
-	\url{https://github.com/cpierquet/latex-packages/tree/main/vscodeicons} (\LaTeX{} package)
-}
-\date{cpierquet -- at -- outlook . fr}\maketitle
+%---------- banner
+\begin{tcolorbox}[enhanced,colback=mmdark,colframe=mmdark,arc=3mm,boxrule=0pt,left=8mm,right=8mm,top=6mm,bottom=5mm]
+{\color{white}\sffamily\fontsize{28}{32}\selectfont\bfseries vscodeicons}\hfill{\color{mmaccent}\ttfamily\large v12.19.0b}\par\medskip
+{\color{mmaccent}\sffamily\itshape\large The VSCode Icons for \LaTeX{} --- 1553 file and folder icons\par}\medskip
+\begin{center}
+\vscodeicon[filetype,height=2.6em]{python}\hspace{0.9em}\vscodeicon[filetype,height=2.6em]{tex}\hspace{0.9em}\vscodeicon[filetype,height=2.6em]{html}\hspace{0.9em}\vscodeicon[filetype,height=2.6em]{css}\hspace{0.9em}\vscodeicon[filetype,height=2.6em]{js}\hspace{0.9em}\vscodeicon[filetype,height=2.6em]{pdf}\hspace{0.9em}\vscodeicon[height=2.6em]{folder-opened}\hspace{0.9em}\vscodeicon[foldertype,height=2.6em]{src}
+\end{center}
+\end{tcolorbox}
 
-This package provides \LaTeX{} support for the vscode icons project (\url{https://github.com/vscode-icons/vscode-icons}).
+\bigskip
 
-%\medskip
-%
-%\hspace*{5mm}\fbox{\begin{minipage}{0.75\linewidth}{\emph{A set of 5944 free MIT-licensed high-quality SVG/PDF icons for you to use in your web projects. Each icon is designed on a 24x24 grid and a 2px stroke.}}\end{minipage}}
-
-\medskip
-
-To use \textsf{vscodeicons} in your document, include the package with |\usepackage{vscodeicons}|.
-
-An icon can be accessed using the icon name. A list of all included icons with their respective \textit{page} can be found at the end of this document.
-
-\section{Example}
-
-\begin{Verbatim}[frame=single]
-...
+%---------- quick start
+\begin{tcolorbox}[enhanced,colback=white,colframe=mmmain,arc=2mm,boxrule=1pt,title={\ttfamily\bfseries Quick start},fonttitle=\large,coltitle=white,colbacktitle=mmmain,left=6pt,right=6pt]
+\begin{lstlisting}[style=doc,backgroundcolor=\color{white},xleftmargin=0pt,xrightmargin=0pt]
 \usepackage{vscodeicons}
 ...
-\begin{document}
-...
-Inline\vscodeicon{folder}version
-...
-\end{document}
-\end{Verbatim}
+Inline \vscodeicon{folder} version, \vscodeicon[filetype]{python} a file type,
+\vscodeicon[foldertype]{src} a folder type, and \vscodeicon[filetype,height=2em]{html} a bigger one.
+\end{lstlisting}
 
-Result: Inline\vscodeicon{folder}version
+\begin{itemize}
+  \item an icon is called by its \textit{name}, found in the list at the end of this document;
+  \item by default, the icon has the size of the text and is aligned on the line;
+  \item three sets of icons: \textit{default} (5 icons, by default), \code{filetype} (1150) and \code{foldertype} (398);
+  \item the icons are in color (the color of the text is not used);
+  \item only \texttt{graphicx} is loaded, and the list can be skipped with the option \code{nolist} (section~\ref{sec:nolist}).
+\end{itemize}
+Result: Inline \vscodeicon{folder} version, \vscodeicon[filetype]{python} a file type, \vscodeicon[foldertype]{src} a folder type, and \vscodeicon[filetype,height=2em]{html} a bigger one.
+\end{tcolorbox}
+
+\bigskip
+
+\tableofcontents
+
+\pagebreak
 
 \section{Usage}
 
+This package provides \LaTeX{} support for the \href{https://github.com/vscode-icons/vscode-icons}{vscode-icons} project: the icons of the files and folders of the VSCode editor. The package follows the version of the icons (\texttt{12.19.0}).
+
+\medskip
+
+The icons are provided as the pages of three \textsf{PDF} files, and they are inserted with the \code{\includegraphics} command of the \texttt{graphicx} package. A name can exist in several sets (for example \texttt{git} is a file type and a folder type): the key selects the set.
+
+\begin{lstlisting}[style=doc]
+vscodeicons-default-all.pdf (5)   vscodeicons-filetype-all.pdf (1150)   vscodeicons-foldertype-all.pdf (398)
+\end{lstlisting}
+
 \subsection{Generic macro}
 
-\begin{Verbatim}[frame=single]
-\vscodeicon%
-  [filetype=TF,foldertype=TF,height=...,(d)strut=...]%
-  <includegraphics options>%
-  {name}
-\end{Verbatim}
+\begin{lstlisting}[style=doc]
+\vscodeicon[filetype=TF,foldertype=TF,height=...,strut=...,dstrut=...]<includegraphics options>{name}
+\end{lstlisting}
 
-The boolean \texttt{[filetype]} activate \textsf{filetype} version of icon (if available) and the boolean \texttt{[foldertype]} activate \textsf{foldertype} version of icon (if available).
+\begin{mmtab}{p{3.2cm}p{12.6cm}}
+\rowcolor{mmmain}\hd{Key} & \hd{Effect} \\
+  \code{filetype}   & boolean, \texttt{false} by default: the \textit{filetype} set is used (\code{filetype} alone means \code{filetype=true}) \\
+  \code{foldertype} & boolean, \texttt{false} by default: the \textit{foldertype} set is used \\
+  \code{height}     & height of the icon, see below (default: \texttt{dauto}) \\
+  \code{strut}      & reference characters for the height of \code{height=auto} (default: \texttt{X}) \\
+  \code{dstrut}     & reference characters for the height and depth of \code{height=dauto} (default: \texttt{qX}) \\
+\end{mmtab}
 
-And key \texttt{[height=...]} can be:
+\medskip
 
-\begin{itemize}
-	\item \texttt{dauto} (by default): inline insertion with height/depth;
-	\item \texttt{auto}: inline insertion with height/nodepth;
-	\item \texttt{a length}: normal insertion with fixed height;
-	\item \texttt{manuel height/depth}: normal insertion with fixed height/depth.
+Without \code{filetype} or \code{foldertype}, the \textit{default} set (file, folder, root folder) is used. The optional argument between \code{<...>} is given to \code{\includegraphics}.
+
+\subsection{The key \texttt{height}}
+
+\begin{mmtab}{p{3.8cm}p{12cm}}
+\rowcolor{mmmain}\hd{Value} & \hd{Insertion} \\
+  \code{dauto} (default) & inline, with the height \textit{and} the depth of the reference characters (\code{dstrut}) \\
+  \code{auto}            & inline, with the height of the reference characters (\code{strut}), without depth \\
+  \code{a length}        & normal insertion, with a fixed height (\code{height=2em}, \code{height=1in}) \\
+  \code{height/depth}    & normal insertion with a fixed height and depth (\code{height={1.2em/-0.4em}}) \\
+\end{mmtab}
+
+\medskip
+
+\begin{tipbox}[title={The border of the icons}]
+By default, the icons are given with a small border: the given height is the height of the \textit{full} box, not the height of the drawing. Example: inline{\setlength\fboxsep{0pt}\fbox{\vscodeicon{root-folder}}}version, or inline {\setlength\fboxsep{0pt}\fbox{\vscodeicon{root-folder}}} version.
+\end{tipbox}
+
+\subsection{Direct macros}
+
+Three macros give directly access to one set of icons (the keys are not used, the argument is given to \code{\includegraphics}):
+
+\begin{lstlisting}[style=doc]
+\vscodeicondefault[includegraphics options]{name}
+\vscodeiconfiletype[includegraphics options]{name}
+\vscodeiconfoldertype[includegraphics options]{name}
+\end{lstlisting}
+
+\noindent The default height is the height of the \texttt{X} character at the beginning of the document:
+
+\vscodeicondefault{folder} \vscodeiconfiletype{python} \vscodeiconfoldertype{src}\qquad(length \code{\vscodeiconsDefaultHeight}).
+
+\section{Examples}
+
+\begin{mmtab}{p{8.6cm}p{7.2cm}}
+\rowcolor{mmmain}\hd{Code} & \hd{Result} \\
+\exrow{normal version: inline, automatic height/depth (qX)}+\vscodeicon[filetype]{arduino}+{q\vscodeicon[filetype]{arduino}X}
+\exrow{reference characters given (dstrut)}+(q\vscodeicon[foldertype,dstrut=(qB)]{story}B)+{(q\vscodeicon[foldertype,dstrut=(qB)]{story}B)}
+\exrow{automatic height (X), without depth}+\vscodeicon[foldertype,height=auto]{story}+{X\vscodeicon[foldertype,height=auto]{story}X}
+\exrow{manual height/depth}+\vscodeicon[foldertype,height={1.2em/-0.4em}]{story}+{qb\vscodeicon[foldertype,height={1.2em/-0.4em}]{story}Xz}
+\exrow{default set}+\vscodeicon{folder-opened}+{q\vscodeicon{folder-opened}X}
+\exrow{fixed height}+\vscodeicon[height=0.75in]{folder-opened}+{\vscodeicon[height=0.75in]{folder-opened}\vscodeicon[filetype,height=0.75in]{python}}
+\end{mmtab}
+
+\section{Option \texttt{nolist} and manual use}\label{sec:nolist}
+
+By default, the package loads the list of all the icons (file \texttt{vscodeicons-list.def}), so that an icon is accessed by its name. With the option \code{nolist}, this list is \textbf{not} loaded: only the icons declared by the user are available. An icon is declared with its \textit{page} in the \textsf{PDF} file (see the list at the end), one command for each set:
+
+\begin{lstlisting}[style=doc]
+\usepackage[nolist]{vscodeicons}
+...
+\GenerateVscodeIconDefault{<page>}{<name>}     %page in vscodeicons-default-all.pdf
+\GenerateVscodeIconFileType{<page>}{<name>}    %page in vscodeicons-filetype-all.pdf
+\GenerateVscodeIconFolderType{<page>}{<name>}  %page in vscodeicons-foldertype-all.pdf
+\end{lstlisting}
+
+\begin{lstlisting}[style=doc]
+\usepackage[nolist]{vscodeicons}
+...
+\GenerateVscodeIconFileType{863}{python}
+\GenerateVscodeIconFileType{863}{py}
+...
+\vscodeicon[filetype]{python} \vscodeicon[filetype,height=2em]{py}
+\end{lstlisting}
+
+\GenerateVscodeIconFileType{863}{mypython}\GenerateVscodeIconFileType{863}{mypy}%
+Result (with the names \texttt{mypython} and \texttt{mypy} declared by hand): \vscodeicon[filetype]{mypython} \vscodeicon[filetype,height=2em]{mypy}
+
+\smallskip
+
+\begin{tipbox}[title={Good to know}]
+\begin{itemize}[leftmargin=*]
+  \item the name can be freely chosen, and the same page can be declared under several names (aliases);
+  \item an icon declared in one set is not available in the others;
+  \item the page numbers of the list can change when the icons are updated: with \code{nolist}, check them after updating the package;
+  \item an unknown name gives the error \texttt{Unknown icon '<name>'}.
 \end{itemize}
+\end{tipbox}
 
-The keys \texttt{[(d)strut=...]} can be used to set the \textit{reference} box for dimension calculations.
-
-\medskip
-
-By default, icons are given with a small border, so the given height is the height of the \textit{full} box, not the height of the icons.
-
-\medskip
-
-Example: Inline{\setlength\fboxsep{0pt}\fbox{\vscodeicon{root-folder}}}version or inline {\setlength\fboxsep{0pt}\fbox{\vscodeicon{root-folder}}} version.
-
-\subsection{Examples}
-
-\begin{Verbatim}[frame=single]
-%normal version: inline with automatic height/depth (from qX characters)
-\vscodeicon[filetype,height=dauto]{arduino} %or \vscodeicon[filetype]{arduino}
-\end{Verbatim}
-
-{\Huge q\vscodeicon[filetype]{arduino}X}
-
-\begin{Verbatim}[frame=single]
-%normal version: inline with automatic height/depth (from specified characters)
-(q\vscodeicon[foldertype,height=dauto,dstrut=(qB)]{story}B)
-\end{Verbatim}
-
-{\Huge (q\vscodeicon[foldertype,height=dauto,dstrut=(qB)]{story}B)}
-
-\begin{Verbatim}[frame=single]
-%normal version: inline with automatic height (from X character) default version
-\vscodeicon[foldertype,height=auto]{story}
-\end{Verbatim}
-
-{\Huge X\vscodeicon[foldertype,height=auto]{story}X}
-
-\begin{Verbatim}[frame=single]
-%normal version: inline with manual height/depth
-\vscodeicon[foldertype,height={1.2em/-0.4em}]{story}
-\end{Verbatim}
-
-{\Huge qb\vscodeicon[foldertype,height={1.2em/-0.4em}]{story}Xz}
-
-\begin{Verbatim}[frame=single]
-%fixed height
-\vscodeicon[height=1in]{folder-opened}
-\end{Verbatim}
-
-\vscodeicon[height=1in]{folder-opened}
+\section{Package information}
 
 \subsection{Used packages}
 
-\texttt{graphicx} is loaded and used by the package (the key handling relies on \texttt{expl3}, which is part of the \LaTeX{} kernel since October 2020).
+\texttt{graphicx} is loaded and used by the package (the key handling relies on \texttt{expl3}, which is part of the \LaTeX{} kernel since October 2020). Works with pdf\LaTeX{}, Lua\LaTeX{} and Xe\LaTeX{}.
+
+\subsection{License and attribution}
+
+The package is released under the \LaTeX{} Project Public License v1.3c or later. The code of the \href{https://github.com/vscode-icons/vscode-icons}{vscode-icons} project is MIT licensed; its icons are licensed under the Creative Commons Attribution-ShareAlike (CC BY-SA) license, and the branded icons under their own copyright license.
 
 \subsection{Bugs}
 
-For bug reports and feature requests, report on the GitHub repository \url{https://github.com/cpierquet/latex-packages/issues}.
+For bug reports and feature requests, report on the GitHub repository:
 
-\newpage
+\medskip
+
+\url{https://github.com/cpierquet/latex-packages/issues}
+
+\subsection{History}
+
+\begin{lstlisting}[style=doc,language={}]
+12.19.0b  the list of the icons is in vscodeicons-list.def ; option [nolist]
+12.19.0a  expl3 version
+12.19.0   new version
+0.1.1     bugfix with syntax
+0.1.0     initial version
+\end{lstlisting}
+
+\pagebreak
 
 \section{List of icons}
 
-\subsection{Default version (5 icons)}
+\begin{tipbox}[title={How to read the list}]
+Each line gives the icon, its \textit{name} (the argument of \code{\vscodeicon}) and its \textit{page} in the \textsf{PDF} file of the set. The command depends on the set: \code{\vscodeicon{<name>}} (default), \code{\vscodeicon[filetype]{<name>}} or \code{\vscodeicon[foldertype]{<name>}}.
+\end{tipbox}
+
+\subsection{Default set (5 icons)}
 
 The \textsf{PDF} file is \texttt{vscodeicons-default-all.pdf}
 
 \input{vscodeiconsdefaultbindings}
 
-\subsection{FileType version (1061 icons)}
+\subsection{Filetype set (1150 icons)}
 
 The \textsf{PDF} file is \texttt{vscodeicons-filetype-all.pdf}
 
 \input{vscodeiconsfiletypebindings}
 
-\subsection{FolderType version (362 icons)}
+\subsection{Foldertype set (398 icons)}
 
 The \textsf{PDF} file is \texttt{vscodeicons-foldertype-all.pdf}
 

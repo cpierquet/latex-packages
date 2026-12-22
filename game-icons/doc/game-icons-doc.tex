@@ -2,135 +2,249 @@
 % arara: pdflatex: {shell: no, synctex: no, interaction: batchmode}
 % arara: pdflatex: {shell: no, synctex: no, interaction: batchmode}
 
-\documentclass[11pt,a4paper]{ltxdoc}
+\documentclass{article}
 \usepackage[margin=0.75in]{geometry}
 \usepackage{bera}
 \usepackage{inconsolata}
 \usepackage[T1]{fontenc}
 \usepackage[scale=0.875]{cabin}
 \usepackage{game-icons}
-\usepackage{xcolor}
-\definecolor{lightbg}{HTML}{F9F7F1}
-\pagecolor{lightbg}
+\usepackage{listings}
+\usepackage[table,dvipsnames]{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{needspace}
 \usepackage{longtable}
-\usepackage{booktabs}
-\usepackage{hyperref}
-\usepackage{fancyvrb}
-\usepackage{shortvrb}
-\MakeShortVerb{\|}
+\usepackage{multicol}
+\usepackage{etoolbox}
 \setlength{\parindent}{0pt}
 
+%---------- design
+\definecolor{mmmain}{HTML}{4A5568}   % slate grey
+\definecolor{mmdark}{HTML}{2B2D3A}
+\definecolor{mmsoft}{HTML}{EEF0F3}
+\definecolor{mmaccent}{HTML}{C3CAD6}
+\definecolor{mmgrey}{HTML}{6B7280}
+\arrayrulecolor{mmmain!60}
+\renewcommand\arraystretch{1.25}
+\setlist[itemize]{label=\textcolor{mmmain}{\textbullet},itemsep=1pt,topsep=3pt}
+\titleformat{\section}{\Large\bfseries\color{mmdark}}{\color{mmmain}\thesection}{0.6em}{}[\vspace{-0.5ex}{\color{mmmain}\titlerule[1.2pt]}]
+\titleformat{\subsection}{\large\bfseries\color{mmdark}}{\color{mmmain}\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{mmmain}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{2.2ex}{1.4ex}
+\pagestyle{fancy}\fancyhf{}
+\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\color{mmgrey}\ttfamily game-icons}
+\fancyfoot[R]{\small\color{mmgrey}\ttfamily\thepage}
+\renewcommand{\footrulewidth}{0.4pt}\renewcommand{\footrule}{{\color{mmmain!60}\hrule width\headwidth height\footrulewidth\vskip-\footrulewidth}}
+\newtcolorbox{tipbox}[1][]{enhanced,breakable,colback=mmsoft,colframe=mmmain,boxrule=0pt,leftrule=3pt,arc=0pt,
+  left=8pt,right=8pt,top=5pt,bottom=5pt,fonttitle=\bfseries\color{mmmain},coltitle=mmmain,attach boxed title to top left={yshift=-1mm,xshift=2mm},
+  boxed title style={colback=white,colframe=white,boxrule=0pt,left=2pt,right=2pt,top=0pt,bottom=0pt},#1}
+\pretocmd{\section}{\Needspace{9\baselineskip}}{}{}
+\pretocmd{\subsection}{\Needspace{6\baselineskip}}{}{}
+\newcommand\hd[1]{\textcolor{white}{\bfseries #1}}
+\NewDocumentCommand\code{v}{\texttt{#1}}
+
+%tables with alternating rows
+\newenvironment{mmtab}[1]{\rowcolors{2}{mmsoft}{white}\begin{tabular}{#1}}{\end{tabular}}
+
+%example: code (verbatim) | result ; usage: \exrow{caption}+code+{live}
+\NewDocumentCommand\exrow{mvm}{{\raggedright\footnotesize\itshape\textcolor{mmgrey}{#1}\par\ttfamily #2} & {\huge #3} \\}
+
+%list of the icons: icon | name | page (4 columns, compact)
 \newenvironment{gameiconcase}
 {%
   \scriptsize
   \setlength{\columnsep}{1em}%
   \setlength{\columnseprule}{0.2pt}%
-  \begin{multicols}{4}%icon + name + page
-    \raggedright
-  }%
-  {%
+  \begin{multicols}{4}%
+  \raggedright
+}%
+{%
   \end{multicols}%
 }
-
-\newenvironment{gameiconbadgecase}
-{%
-  \footnotesize
-  \begin{longtable}{cclr}%badge + badge on an icon + name + page
-    \cmidrule[\heavyrulewidth]{1-4}
-    \bfseries Badge & \bfseries On an icon & \bfseries Name & \bfseries PDF page \\
-    \cmidrule{1-4}
-    \endhead
-  }%
-  {%
-    \cmidrule[\heavyrulewidth]{1-4}
-  \end{longtable}%
-}
-
-\NewDocumentCommand{\showcasegameiconsbadge}{mm}{%name + page
-  \textcolor{violet}{\Large\gameiconsbadge{#1}} & \textcolor{violet}{\Large\gameicons[badge=#1]{meeple}} & \ttfamily #1 & \ttfamily #2 \\
-}
-
-\NewDocumentCommand{\showcasegameicons}{mm}{%name + page
+\NewDocumentCommand\showcasegameicons{mm}{%name + page
   \noindent\hangindent=1.9em\relax
-  \makebox[1.9em][l]{\textcolor{violet}{\gameicons[height=1.2em]{#1}}}%
+  \makebox[1.9em][l]{\textcolor{mmmain}{\gameicons[height=1.2em]{#1}}}%
   \itshape #1\upshape\hfill{\ttfamily #2}\par
 }
+%list of the badges: badge | badge on an icon | name | page
+\newenvironment{gameiconbadgecase}
+{\footnotesize\rowcolors{2}{mmsoft}{white}\begin{longtable}{cclr}\rowcolor{mmmain}\hd{Badge} & \hd{On an icon} & \hd{Name} & \hd{Page} \\\endhead}
+  {\end{longtable}}
+\NewDocumentCommand\showcasegameiconsbadge{mm}{%name + page
+  \textcolor{mmmain}{\Large\gameiconsbadge{#1}} & \textcolor{mmmain}{\Large\gameicons[badge=#1]{meeple}} & \ttfamily #1 & \ttfamily #2 \\
+}
+
+\lstdefinestyle{doc}{language={[latex]TeX},literate={É}{{\'E}}1,basicstyle=\footnotesize\ttfamily,commentstyle=\itshape\color{gray},keywordstyle=\color{mmmain},tabsize=4,frame=none,backgroundcolor=\color{mmsoft},xleftmargin=4pt,xrightmargin=4pt,aboveskip=6pt,belowskip=6pt,framexleftmargin=4pt,columns=flexible,keepspaces=true}
 
 \begin{document}
 
-\title{The \textsf{game-icons} package (0.1a) -- 30/10/2026}
-\author{%
-  Cédric Pierquet\\%
-  \url{https://game-icons.net} \\%
-  \url{https://github.com/cpierquet/latex-packages/tree/main/game-icons} (\LaTeX{} package)
-}
-\date{cpierquet -- at -- outlook . fr}\maketitle
+%---------- banner
+\begin{tcolorbox}[enhanced,colback=mmdark,colframe=mmdark,arc=3mm,boxrule=0pt,left=8mm,right=8mm,top=6mm,bottom=5mm]
+{\color{white}\sffamily\fontsize{28}{32}\selectfont\bfseries game-icons}\hfill{\color{mmaccent}\ttfamily\large v0.1b}\par\medskip
+{\color{mmaccent}\sffamily\itshape\large The Game-icons.net icons for \LaTeX{} --- 4133 icons and 59 badges\par}\medskip
+\begin{center}\color{white}
+\gameicons[height=2.6em]{meeple}\hspace{0.9em}\gameicons[height=2.6em]{wizard-staff}\hspace{0.9em}\gameicons[height=2.6em,badge=bolt]{crown}\hspace{0.9em}\gameicons[height=2.6em]{dragon-head}\hspace{0.9em}\gameicons[height=2.6em]{crossed-swords}\hspace{0.9em}\gameicons[height=2.6em]{death-skull}\hspace{0.9em}\gameicons[height=2.6em]{castle}\hspace{0.9em}\gameicons[height=2.6em]{treasure-map}
+\end{center}
+\end{tcolorbox}
 
-This package provides \LaTeX{} support for the \textsf{Game-icons.net} project (\url{https://game-icons.net}).
+\bigskip
 
-\medskip
-
-\hspace*{5mm}\fbox{\begin{minipage}{0.75\linewidth}{\emph{A set of 4133 free CC BY 3.0 licensed SVG/PDF icons (and 59 badges), by Lorc, Delapouite \& contributors, for use in your games and projects.}}\end{minipage}}
-
-\medskip
-
-To use \textsf{game-icons} in your document, include the package with |\usepackage{game-icons}|.
-
-An icon can be accessed using the icon name. A list of all included icons with their respective \textit{page} can be found at the end of this document.
-
-\medskip
-
-The individual icons are provided as pages of a PDF and are ultimately loaded using the |\includegraphics| command from the |graphicx| package.
-
-\medskip
-
-The icons are black by default and take the current color, so |\textcolor|, |\color|, etc. work as expected.
-
-\tableofcontents
-
-\section{Example}
-
-\begin{Verbatim}[frame=single]
+%---------- quick start
+\begin{tcolorbox}[enhanced,colback=white,colframe=mmmain,arc=2mm,boxrule=1pt,title={\ttfamily\bfseries Quick start},fonttitle=\large,coltitle=white,colbacktitle=mmmain,left=6pt,right=6pt]
+\begin{lstlisting}[style=doc,backgroundcolor=\color{white},xleftmargin=0pt,xrightmargin=0pt]
 \usepackage{game-icons}
 ...
-Inline \gameicons{meeple} version, and colored \textcolor{red}{\gameicons{meeple}}
-\end{document}
-\end{Verbatim}
+Inline \gameicons{meeple} version, and colored \textcolor{red}{\gameicons{meeple}},
+or with a badge \gameicons[badge=bolt]{wizard-staff}.
+\end{lstlisting}
 
-Result: Inline \gameicons{meeple} version, and \textcolor{red}{\gameicons{meeple}} colored version
+\begin{itemize}
+  \item an icon is called by its \textit{name}, found in the list at the end of this document;
+  \item by default, the icon has the size of the text and is aligned on the line;
+  \item the icons are black and take the \textit{current text color} (\code{\textcolor}, \code{\color}\ldots);
+  \item a \textit{badge} (59 available) can be added to an icon, and colored independently;
+  \item only \texttt{graphicx} is loaded, and the list can be skipped with the option \code{nolist} (section~\ref{sec:nolist}).
+\end{itemize}
+Result: Inline \gameicons{meeple} version, and colored \textcolor{red}{\gameicons{meeple}}, or with a badge \gameicons[badge=bolt]{wizard-staff}.
+\end{tcolorbox}
+
+\bigskip
+
+\tableofcontents
 
 \pagebreak
 
 \section{Usage}
 
+This package provides \LaTeX{} support for the \href{https://game-icons.net}{Game-icons.net} project: a set of 4133 free \textsf{CC BY 3.0} licensed \textsf{SVG}/\textsf{PDF} icons (and 59 badges), by Lorc, Delapouite \& contributors, for use in your games and projects.
+
+\medskip
+
+The icons are provided as the pages of a \textsf{PDF} file (and the badges as the pages of another one), and they are inserted with the \code{\includegraphics} command of the \texttt{graphicx} package.
+
+\begin{lstlisting}[style=doc]
+gameicons-all.pdf (4133 icons)     gameicons-badges-all.pdf (59 badges)
+\end{lstlisting}
+
 \subsection{Generic macro}
 
-\begin{Verbatim}[frame=single]
-\gameicons[height=...,(d)strut=...]<includegraphics options>{name}
-\end{Verbatim}
+\begin{lstlisting}[style=doc]
+\gameicons[height=...,strut=...,dstrut=...,badge=...,...]<includegraphics options>{name}
+\end{lstlisting}
 
-Key \texttt{[height=...]} can be:
+\begin{mmtab}{p{3.2cm}p{12.6cm}}
+\rowcolor{mmmain}\hd{Key} & \hd{Effect} \\
+  \code{height}     & height of the icon, see below (default: \texttt{dauto}) \\
+  \code{strut}      & reference characters for the height of \code{height=auto} (default: \texttt{X}) \\
+  \code{dstrut}     & reference characters for the height and depth of \code{height=dauto} (default: \texttt{qX}) \\
+  \code{badge}      & name of a badge added to the icon, see section~\ref{sec:badges} \\
+  \code{badgepos}   & position of the badge: \texttt{br} (default), \texttt{bl}, \texttt{tr}, \texttt{tl} or \texttt{c} \\
+  \code{badgescale} & size of the badge relative to the icon (default: \texttt{0.4}) \\
+  \code{badgecolor} & color of the badge (needs \texttt{xcolor} or \texttt{color}) \\
+\end{mmtab}
 
-\begin{itemize}
-  \item \texttt{dauto} (by default): inline insertion with height/depth;
-  \item \texttt{auto}: inline insertion with height/nodepth;
-  \item \texttt{a length}: normal insertion with fixed height;
-  \item \texttt{manual height/depth}: normal insertion with fixed height/depth.
+\medskip
+
+The optional argument between \code{<...>} is given to \code{\includegraphics}.
+
+\subsection{The key \texttt{height}}
+
+\begin{mmtab}{p{3.8cm}p{12cm}}
+\rowcolor{mmmain}\hd{Value} & \hd{Insertion} \\
+  \code{dauto} (default) & inline, with the height \textit{and} the depth of the reference characters (\code{dstrut}) \\
+  \code{auto}            & inline, with the height of the reference characters (\code{strut}), without depth \\
+  \code{a length}        & normal insertion, with a fixed height (\code{height=2em}, \code{height=1.5in}) \\
+  \code{height/depth}    & normal insertion with a fixed height and depth (\code{height={0.8em/-0.4em}}) \\
+\end{mmtab}
+
+\medskip
+
+\begin{tipbox}[title={The border of the icons}]
+The given height is the height of the \textit{full} box of the icon (the icon may include a small border). Example: inline{\setlength\fboxsep{0pt}\fbox{\gameicons{meeple}}}version, or inline {\setlength\fboxsep{0pt}\fbox{\gameicons{meeple}}} version.
+\end{tipbox}
+
+\pagebreak
+
+\section{Examples}
+
+\begin{mmtab}{p{8.6cm}p{7.2cm}}
+\rowcolor{mmmain}\hd{Code} & \hd{Result} \\
+\exrow{normal version: inline, automatic height/depth (qX)}+\gameicons{meeple}+{q\gameicons{meeple}X}
+\exrow{reference characters given (dstrut)}+(q\gameicons[dstrut=(qB)]{meeple}B)+{(q\gameicons[dstrut=(qB)]{meeple}B)}
+\exrow{automatic height (X), without depth}+\gameicons[height=auto]{meeple}+{X\gameicons[height=auto]{meeple}X}
+\exrow{manual height/depth}+\gameicons[height={0.8em/-0.4em}]{meeple}+{qb\gameicons[height={0.8em/-0.4em}]{meeple}Xz}
+\exrow{colored icon}+\textcolor{red}{\gameicons{meeple}}+{q\textcolor{red}{\gameicons{meeple}}X}
+\exrow{fixed height}+\gameicons[height=0.75in]{meeple}+{\gameicons[height=0.75in]{meeple}}
+\end{mmtab}
+
+\section{Badges}\label{sec:badges}
+
+The \textsf{Game-icons.net} badges (59 small symbols) can be added to an icon, as in the Studio of the website, with the key \code{badge}:
+
+\begin{lstlisting}[style=doc]
+\gameicons[badge=bolt]{wizard-staff}
+\gameicons[badge=number-3,badgepos=tr]{shield}
+\gameicons[badge=skull,badgepos=tl,badgecolor=red,badgescale=0.5]{anvil}
+\end{lstlisting}
+
+{\Huge q\gameicons{wizard-staff}X\quad q\gameicons[badge=bolt]{wizard-staff}X\quad q\gameicons[badge=number-3,badgepos=tr]{shield}X\quad q\gameicons[badge=skull,badgepos=tl,badgecolor=red,badgescale=0.5]{anvil}X}
+
+\medskip
+
+The height keys (\code{height}, \code{strut}, \code{dstrut}) apply to the icon, and the badge follows its size. A badge alone can also be used with:
+
+\begin{lstlisting}[style=doc]
+\gameiconsbadge[height=...]<includegraphics options>{name}
+\end{lstlisting}
+
+\gameiconsbadge{bolt}, \textcolor{red}{\gameiconsbadge{skull}}
+
+\section{Option \texttt{nolist} and manual use}\label{sec:nolist}
+
+By default, the package loads the list of all the icons and badges (file \texttt{game-icons-list.def}), so that an icon is accessed by its name. With the option \code{nolist}, this list is \textbf{not} loaded: only the icons declared by the user are available. An icon is declared with its \textit{page} in the \textsf{PDF} file (see the lists at the end):
+
+\begin{lstlisting}[style=doc]
+\usepackage[nolist]{game-icons}
+...
+\GenerateGameIcons{<page>}{<name>}       %page in gameicons-all.pdf
+\GenerateGameIconsBadge{<page>}{<name>}  %page in gameicons-badges-all.pdf
+\end{lstlisting}
+
+\begin{lstlisting}[style=doc]
+\usepackage[nolist]{game-icons}
+...
+\GenerateGameIcons{5}{abacus}
+\GenerateGameIcons{5}{boulier}
+\GenerateGameIconsBadge{1}{anvil}
+...
+\gameicons{abacus} \gameicons[badge=anvil,height=2em]{boulier}
+\end{lstlisting}
+
+\GenerateGameIcons{5}{myabacus}\GenerateGameIcons{5}{myboulier}\GenerateGameIconsBadge{1}{mybadge}%
+Result (with the names declared by hand): \gameicons{myabacus} \gameicons[badge=mybadge,height=2em]{myboulier}
+
+\smallskip
+
+\begin{tipbox}[title={Good to know}]
+\begin{itemize}[leftmargin=*]
+  \item the name can be freely chosen, and the same page can be declared under several names (aliases);
+  \item the icons and the badges are declared separately;
+  \item the page numbers of the list can change when the icons are updated: with \code{nolist}, check them after updating the package;
+  \item an unknown name gives the error \texttt{Unknown icon '<name>'} (or \texttt{Unknown badge}).
 \end{itemize}
+\end{tipbox}
 
-The keys \texttt{[(d)strut=...]} can be used to set the \textit{reference} box for dimension calculations.
-
-\medskip
-
-The given height is the height of the \textit{full} box of the icon (the icon may include a small border).
-
-\medskip
-
-Example: Inline{\setlength\fboxsep{0pt}\fbox{\gameicons{meeple}}}version or inline {\setlength\fboxsep{0pt}\fbox{\gameicons{meeple}}} version
+\section{Package information}
 
 \subsection{Used packages}
 
-\texttt{graphicx} is loaded and used by the package (the key handling relies on \texttt{expl3}, which is part of the \LaTeX{} kernel since October 2020).
+\texttt{graphicx} is loaded and used by the package (the key handling relies on \texttt{expl3}, which is part of the \LaTeX{} kernel since October 2020). Works with pdf\LaTeX{}, Lua\LaTeX{} and Xe\LaTeX{}.
 
 \subsection{License and attribution}
 
@@ -138,7 +252,7 @@ The package is released under the \LaTeX{} Project Public License v1.3c or later
 
 \medskip
 
-The icons are provided by \textsf{Game-icons.net} (\url{https://game-icons.net}) under the \textsf{CC BY 3.0} license (\url{https://creativecommons.org/licenses/by/3.0/}), except the icons of \textsf{Viscious Speed} and \textsf{Zeromancer}, which are \textsf{CC0}. The attribution is required: the authors must be credited when the icons are used, for example \textit{``Icons made by \{author\}. Available on \url{https://game-icons.net}''}, as requested in the \texttt{license.txt} file of the icons repository (\url{https://github.com/game-icons/icons}).
+The icons are provided by \textsf{Game-icons.net} (\url{https://game-icons.net}) under the \textsf{CC BY 3.0} license \href (\href{https://creativecommons.org/licenses/by/3.0/}{link}), except the icons of \textsf{Viscious Speed} and \textsf{Zeromancer}, which are \textsf{CC0}. The attribution is required: the authors must be credited when the icons are used, for example \textit{``Icons made by \{author\}. Available on \url{https://game-icons.net}''}, as requested in the \texttt{license.txt} file of the icons repository (\url{https://github.com/game-icons/icons}).
 
 \medskip
 
@@ -147,7 +261,7 @@ Each icon was drawn by one of the following contributors (one folder per contrib
 \medskip
 
 {\small
-  Lorc, Delapouite, John Colburn, Felbrigg, John Redman, Carl Olsen, Sbed, PriorBlue, Willdabeast, Viscious Speed (CC0), Lord Berandas, Irongamer, HeavenlyDog, Lucas, Faithtoken, Skoll, Andy Meneely, Cathelineau, Kier Heyl, Aussiesim, Sparker, Zeromancer (CC0), Rihlsul, Quoting, Guard13007, DarkZaitzev, SpencerDub, GeneralAce135, Zajkonur, Catsu, Starseeker, Pepijn Poolman, Pierre Leducq, Caro Asercion, SeregaCthtuf.\par}
+Lorc, Delapouite, John Colburn, Felbrigg, John Redman, Carl Olsen, Sbed, PriorBlue, Willdabeast, Viscious Speed (CC0), Lord Berandas, Irongamer, HeavenlyDog, Lucas, Faithtoken, Skoll, Andy Meneely, Cathelineau, Kier Heyl, Aussiesim, Sparker, Zeromancer (CC0), Rihlsul, Quoting, Guard13007, DarkZaitzev, SpencerDub, GeneralAce135, Zajkonur, Catsu, Starseeker, Pepijn Poolman, Pierre Leducq, Caro Asercion, SeregaCthtuf.\par}
 
 \medskip
 
@@ -159,87 +273,36 @@ The repository contains 4180 icons, but only 4133 different names: 47 names exis
 
 \subsection{Bugs}
 
-For bug reports and feature requests, report on the GitHub repository \url{https://github.com/cpierquet/latex-packages/issues}.
+For bug reports and feature requests, report on the GitHub repository:
+
+\medskip
+
+\url{https://github.com/cpierquet/latex-packages/issues}
+
+\subsection{History}
+
+\begin{lstlisting}[style=doc,language={}]
+0.1b  the list of the icons is in game-icons-list.def ; option [nolist]
+0.1a  initial version
+\end{lstlisting}
 
 \pagebreak
-
-\subsection{Examples}
-
-\begin{Verbatim}[frame=single]
-%normal version: inline with automatic height/depth (from qX characters)
-\gameicons[height=dauto]{meeple} %or \gameicons{meeple}
-\end{Verbatim}
-
-{\Huge q\gameicons{meeple}X}
-
-\begin{Verbatim}[frame=single]
-%normal version: inline with automatic height/depth (from specified characters)
-(q\gameicons[height=dauto,dstrut=(qB)]{meeple}B)
-\end{Verbatim}
-
-{\Huge (q\gameicons[height=dauto,dstrut=(qB)]{meeple}B)}
-
-\begin{Verbatim}[frame=single]
-%normal version: inline with automatic height (from X character)
-\gameicons[height=auto]{meeple}
-\end{Verbatim}
-
-{\Huge X\gameicons[height=auto]{meeple}X}
-
-\begin{Verbatim}[frame=single]
-%normal version: inline with manual height/depth
-\gameicons[height={0.8em/-0.4em}]{meeple}
-\end{Verbatim}
-
-{\Huge qb\gameicons[height={0.8em/-0.4em}]{meeple}Xz}
-
-\begin{Verbatim}[frame=single]
-%fixed height
-\gameicons[height=2in]{meeple}
-\end{Verbatim}
-
-\gameicons[height=1.5in]{meeple}
-
-\pagebreak
-
-\subsection{Badges}
-
-The \textsf{Game-icons.net} badges (59 small symbols) can be added to an icon, as in the Studio of the website, with the key \texttt{[badge=...]}:
-
-\begin{Verbatim}[frame=single]
-\gameicons[badge=bolt]{wizard-staff}
-\gameicons[badge=number-3,badgepos=tr]{shield}
-\gameicons[badge=skull,badgepos=tl,badgecolor=red,badgescale=0.5]{anvil}
-\end{Verbatim}
-
-{\Huge q\gameicons{wizard-staff}X\quad q\gameicons[badge=bolt]{wizard-staff}X\quad q\gameicons[badge=number-3,badgepos=tr]{shield}X\quad q\gameicons[badge=skull,badgepos=tl,badgecolor=red,badgescale=0.5]{anvil}X}
-
-\begin{itemize}
-  \item \texttt{badge=...}: name of the badge (see the list at the end of this document);
-  \item \texttt{badgepos=...}: position on the icon, \texttt{br} (by default), \texttt{bl}, \texttt{tr}, \texttt{tl} (corners) or \texttt{c} (center);
-  \item \texttt{badgescale=...}: size of the badge relative to the size of the icon (\texttt{0.4} by default);
-  \item \texttt{badgecolor=...}: color of the badge (needs the \texttt{xcolor} or \texttt{color} package), the icon keeps the current color.
-\end{itemize}
-
-The height keys (\texttt{height}, \texttt{strut}, \texttt{dstrut}) apply to the icon, and the badge follows its size. A badge alone can also be used with \verb|\gameiconsbadge[height=...]<includegraphics options>{name}|: \gameiconsbadge{bolt}, \textcolor{red}{\gameiconsbadge{skull}}.
-
-\newpage
 
 \section{List of icons}
 
-The \textsf{PDF} file is \texttt{gameicons-all}.
+The \textsf{PDF} file is \texttt{gameicons-all.pdf}. Each line gives the icon, its \textit{name} (the argument of \code{\gameicons}) and its \textit{page}.
 
-Icons are colored in \textcolor{violet}{violet}.
+\bigskip
 
 \input{gameiconsbindings}
 
-\newpage
+\pagebreak
 
 \section{List of badges}
 
-The \textsf{PDF} file is \texttt{gameicons-badges-all}.
+The \textsf{PDF} file is \texttt{gameicons-badges-all.pdf}.
 
-Icons are colored in \textcolor{darkgray}{darkgray} and badge in \textcolor{red}{red}.
+\bigskip
 
 \input{gameiconsbadgesbindings}
 

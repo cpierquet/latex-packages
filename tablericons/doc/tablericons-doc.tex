@@ -3,201 +3,291 @@
 % arara: pdflatex: {shell: no, synctex: no, interaction: batchmode}
 
 \documentclass{article}
-\usepackage[margin=1in]{geometry}
+\usepackage[margin=0.75in]{geometry}
 \usepackage{bera}
 \usepackage{inconsolata}
 \usepackage[T1]{fontenc}
 \usepackage[scale=0.875]{cabin}
 \usepackage{tablericons}
-\usepackage{xcolor}
-\pagecolor{teal!3}
+\usepackage{listings}
+\usepackage[table,dvipsnames]{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{needspace}
 \usepackage{longtable}
-\usepackage{booktabs}
-\usepackage{hyperref}
-\usepackage{fancyvrb}
-\usepackage{shortvrb}
-\MakeShortVerb{\|}
+\usepackage{multicol}
+\usepackage{etoolbox}
 \setlength{\parindent}{0pt}
 
+%---------- design
+\definecolor{mmmain}{HTML}{4A5568}   % slate grey
+\definecolor{mmdark}{HTML}{2B2D3A}
+\definecolor{mmsoft}{HTML}{EEF0F3}
+\definecolor{mmaccent}{HTML}{C3CAD6}
+\definecolor{mmgrey}{HTML}{6B7280}
+\arrayrulecolor{mmmain!60}
+\renewcommand\arraystretch{1.25}
+\setlist[itemize]{label=\textcolor{mmmain}{\textbullet},itemsep=1pt,topsep=3pt}
+\titleformat{\section}{\Large\bfseries\color{mmdark}}{\color{mmmain}\thesection}{0.6em}{}[\vspace{-0.5ex}{\color{mmmain}\titlerule[1.2pt]}]
+\titleformat{\subsection}{\large\bfseries\color{mmdark}}{\color{mmmain}\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{mmmain}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{2.2ex}{1.4ex}
+\pagestyle{fancy}\fancyhf{}
+\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\color{mmgrey}\ttfamily tablericons}
+\fancyfoot[R]{\small\color{mmgrey}\ttfamily\thepage}
+\renewcommand{\footrulewidth}{0.4pt}\renewcommand{\footrule}{{\color{mmmain!60}\hrule width\headwidth height\footrulewidth\vskip-\footrulewidth}}
+\newtcolorbox{tipbox}[1][]{enhanced,breakable,colback=mmsoft,colframe=mmmain,boxrule=0pt,leftrule=3pt,arc=0pt,
+  left=8pt,right=8pt,top=5pt,bottom=5pt,fonttitle=\bfseries\color{mmmain},coltitle=mmmain,attach boxed title to top left={yshift=-1mm,xshift=2mm},
+  boxed title style={colback=white,colframe=white,boxrule=0pt,left=2pt,right=2pt,top=0pt,bottom=0pt},#1}
+\pretocmd{\section}{\Needspace{9\baselineskip}}{}{}
+\pretocmd{\subsection}{\Needspace{6\baselineskip}}{}{}
+\newcommand\hd[1]{\textcolor{white}{\bfseries #1}}
+\NewDocumentCommand\code{v}{\texttt{#1}}
+
+%tables with alternating rows
+\newenvironment{mmtab}[1]{\rowcolors{2}{mmsoft}{white}\begin{tabular}{#1}}{\end{tabular}}
+
+%example: code (verbatim) | result ; usage: \exrow{caption}+code+{live}
+\NewDocumentCommand\exrow{mvm}{{\raggedright\footnotesize\itshape\textcolor{mmgrey}{#1}\par\ttfamily #2} & {\huge #3} \\}
+
+%list of the icons: outline | filled (if it exists, page 0 otherwise) | name | pages (outline / filled)
 \newenvironment{tablericonscase}
 {%
-  \small
-	\begin{longtable}{cllr}%icon + name + macro + page
-		\cmidrule[\heavyrulewidth]{1-4}% \toprule
-		\bfseries Icon & \bfseries Name & \bfseries Direct command & \bfseries PDF page \\
-		\cmidrule{1-4}
-		\endhead
+  \footnotesize
+  \setlength{\columnsep}{1.5em}%
+  \setlength{\columnseprule}{0.2pt}%
+  \begin{multicols}{2}%
+  \raggedright
 }%
 {%
-		\cmidrule[\heavyrulewidth]{1-4}
-	\end{longtable}%
+  \end{multicols}%
+}
+\NewDocumentCommand\showcasetablericon{mmm}{%name + page outline + page filled
+  \noindent\hangindent=4.4em\relax
+  \makebox[2.2em][l]{\textcolor{mmmain}{\Large\tablericon{#1}}}%
+  \makebox[2.2em][l]{\ifnum#3>0 \textcolor{mmmain}{\Large\tablericon[filled]{#1}}\fi}%
+  \itshape #1\upshape\hfill{\ttfamily #2\ifnum#3>0 \,/\,#3\fi}\par
 }
 
-\NewDocumentCommand{\showcasetablericonoutline}{mm}{%name + macro + page
-	\textcolor{violet}{\Large\tablericon{#1}} & \itshape #1 & \ttfamily \textbackslash tablericon\{#1\} & \sffamily #2 \\
-}
-
-\NewDocumentCommand{\showcasetablericonfilled}{mm}{%name + macro + page
-	\textcolor{violet}{\Large\tablericon[filled]{#1}} & \itshape #1 & \ttfamily \textbackslash tablericon[filled]\{#1\} & \sffamily #2 \\
-}
+\lstdefinestyle{doc}{language={[latex]TeX},literate={É}{{\'E}}1,basicstyle=\footnotesize\ttfamily,commentstyle=\itshape\color{gray},keywordstyle=\color{mmmain},tabsize=4,frame=none,backgroundcolor=\color{mmsoft},xleftmargin=4pt,xrightmargin=4pt,aboveskip=6pt,belowskip=6pt,framexleftmargin=4pt,columns=flexible,keepspaces=true}
 
 \begin{document}
 
-\title{The \textsf{tablericons} package (3.58) -- 2026/12/13}
-\author{%
-	Cédric Pierquet\\%
-	\url{https://tabler.io/icons} (Source version 3.58)\\%
-	\url{https://github.com/cpierquet/latex-packages/tree/main/tablericons} (\LaTeX{} package)
-}
-\date{cpierquet -- at -- outlook . fr}\maketitle
+%---------- banner
+\begin{tcolorbox}[enhanced,colback=mmdark,colframe=mmdark,arc=3mm,boxrule=0pt,left=8mm,right=8mm,top=6mm,bottom=5mm]
+{\color{white}\sffamily\fontsize{28}{32}\selectfont\bfseries tablericons}\hfill{\color{mmaccent}\ttfamily\large v3.58a}\par\medskip
+{\color{mmaccent}\sffamily\itshape\large The Tabler Icons for \LaTeX{} --- 6952 icons, outline and filled\par}\medskip
+\begin{center}\color{white}
+\tablericon[height=2.6em]{rocket}\hspace{0.9em}\tablericon[height=2.6em]{bulb}\hspace{0.9em}\tablericon[height=2.6em,filled]{star}\hspace{0.9em}\tablericon[height=2.6em]{school}\hspace{0.9em}\tablericon[height=2.6em]{book}\hspace{0.9em}\tablericon[height=2.6em,filled]{heart}\hspace{0.9em}\tablericon[height=2.6em]{math-function}\hspace{0.9em}\tablericon[height=2.6em]{dice-5}
+\end{center}
+\end{tcolorbox}
 
-This package provides \LaTeX{} support for the tabler Icons project (\url{https://github.com/tabler/tabler-icons}).
+\bigskip
 
-\medskip
-
-\hspace*{5mm}\fbox{\begin{minipage}{0.75\linewidth}{\emph{A set of 6952 free MIT-licensed high-quality SVG/PDF icons for you to use in your web projects. Each icon is designed on a 24x24 grid and a 2px stroke.}}\end{minipage}}
-
-\medskip
-
-To use \textsf{tablericons} in your document, include the package with |\usepackage{tablericons}|.
-
-An icon can be accessed using the icon name. A list of all included icons with their respective \textit{page} can be found at the end of this document.
-
-\medskip
-
-The individual icons are provided as pages of a PDF and are ultimately loaded using the |\includegraphics| command from the |graphicx| package.
-
-\medskip
-
-Thanks to \textsf{priiduonu} for the tip with stroke color !
-
-\section{Example}
-
-\begin{Verbatim}[frame=single]
-...
+%---------- quick start
+\begin{tcolorbox}[enhanced,colback=white,colframe=mmmain,arc=2mm,boxrule=1pt,title={\ttfamily\bfseries Quick start},fonttitle=\large,coltitle=white,colbacktitle=mmmain,left=6pt,right=6pt]
+\begin{lstlisting}[style=doc,backgroundcolor=\color{white},xleftmargin=0pt,xrightmargin=0pt]
 \usepackage{tablericons}
 ...
-\begin{document}
-...
-Inline\tablericon{alarm-snooze}version,
-and colored\textcolor{red}{\tablericon{alarm-snooze}}
-...
-\end{document}
-\end{Verbatim}
+Inline \tablericon{alarm-snooze} version, \tablericon[filled]{star} filled version,
+and \textcolor{red}{\tablericon[height=2em]{alarm-snooze}} a bigger red one.
+\end{lstlisting}
 
-Result: Inline\tablericon{alarm-snooze}version, and colored\textcolor{red}{\tablericon{alarm-snooze}}
+\begin{itemize}
+  \item an icon is called by its \textit{name}, found in the list at the end of this document;
+  \item by default, the icon has the size of the text and is aligned on the line;
+  \item the icons take the \textit{current text color} (no color is set in the \textsf{PDF} files);
+  \item each icon exists in \textit{outline} (default); many also exist \textit{filled}, with the key \code{filled};
+  \item only \texttt{graphicx} is loaded, and the list can be skipped with the option \code{nolist} (section~\ref{sec:nolist}).
+\end{itemize}
+Result: Inline \tablericon{alarm-snooze} version, \tablericon[filled]{star} filled version, and \textcolor{red}{\tablericon[height=2em]{alarm-snooze}} a bigger red one.
+\end{tcolorbox}
+
+\bigskip
+
+\tableofcontents
 
 \pagebreak
 
 \section{Usage}
 
+This package provides \LaTeX{} support for the \href{https://tabler.io/icons}{Tabler Icons} project (\url{https://github.com/tabler/tabler-icons}): a set of 6952 free MIT-licensed high-quality \textsf{SVG}/\textsf{PDF} icons, drawn on a $24\times24$ grid with a 2px stroke. The package follows the version of the icons (\texttt{3.58}).
+
+\medskip
+
+The icons of the two versions are provided as the pages of two \textsf{PDF} files, and they are inserted with the \code{\includegraphics} command of the \texttt{graphicx} package. The two files do not have the same numbering: the page of an icon is given in the list at the end.
+
+\begin{lstlisting}[style=doc]
+tablericons-outline-all.pdf (5579 icons)     tablericons-filled-all.pdf (1373 icons)
+\end{lstlisting}
+
 \subsection{Generic macro}
 
-\begin{Verbatim}[frame=single]
-\tablericon[filled=TF,height=...,(d)strut=...,trim=...]<includegraphics options>{name}
-\end{Verbatim}
+\begin{lstlisting}[style=doc]
+\tablericon[filled=TF,height=...,strut=...,dstrut=...,trim=...]<includegraphics options>{name}
+\end{lstlisting}
 
-The boolean \texttt{[filled]} activate \textsf{filled} version of icon (if available). And key \texttt{[height=...]} can be:
-
-\begin{itemize}
-	\item \texttt{dauto} (by default): inline insertion with height/depth;
-	\item \texttt{auto}: inline insertion with height/nodepth;
-	\item \texttt{a length}: normal insertion with fixed height;
-	\item \texttt{manuel height/depth}: normal insertion with fixed height/depth.
-\end{itemize}
-
-The keys \texttt{[(d)strut=...]} can be used to set the \textit{reference} box for dimension calculations.
+\begin{mmtab}{p{3.2cm}p{12.6cm}}
+\rowcolor{mmmain}\hd{Key} & \hd{Effect} \\
+  \code{filled} & boolean, \texttt{false} by default: the \textit{filled} version of the icon is used (\code{filled} alone means \code{filled=true}) \\
+  \code{height} & height of the icon, see below (default: \texttt{dauto}) \\
+  \code{strut}  & reference characters for the height of \code{height=auto} (default: \texttt{X}) \\
+  \code{dstrut} & reference characters for the height and depth of \code{height=dauto} (default: \texttt{qX}) \\
+  \code{trim}   & number of units of the $24$ grid cropped on the 4 sides (default: \texttt{0}), see below \\
+\end{mmtab}
 
 \medskip
 
-By default, icons are given with a small border (2 units on the 24 units grid), so the given height is the height of the \textit{full} box, not the height of the icons. The key \texttt{[trim=...]} can be used to crop this border (see below).
+The optional argument between \code{<...>} is given to \code{\includegraphics}. The name of the icon is case sensitive. The filled version exists only for a part of the icons (see the list at the end).
+
+\subsection{The key \texttt{height}}
+
+\begin{mmtab}{p{3.8cm}p{12cm}}
+\rowcolor{mmmain}\hd{Value} & \hd{Insertion} \\
+  \code{dauto} (default) & inline, with the height \textit{and} the depth of the reference characters (\code{dstrut}) \\
+  \code{auto}            & inline, with the height of the reference characters (\code{strut}), without depth \\
+  \code{a length}        & normal insertion, with a fixed height (\code{height=2em}, \code{height=1.5in}) \\
+  \code{height/depth}    & normal insertion with a fixed height and depth (\code{height={0.8em/-0.4em}}) \\
+\end{mmtab}
 
 \medskip
 
-Example: Inline{\setlength\fboxsep{0pt}\fbox{\tablericon{alarm-snooze}}}version or inline {\setlength\fboxsep{0pt}\fbox{\tablericon{alarm-snooze}}} version
-
-\pagebreak
-
-\subsection{Examples}
-
-\begin{Verbatim}[frame=single]
-%normal version: inline with automatic height/depth (from qX characters)
-\tablericon[height=dauto]{alarm-snooze} %or \tablericon{alarm-snooze}
-\end{Verbatim}
-
-{\Huge q\tablericon{alarm-snooze}X}
-
-\begin{Verbatim}[frame=single]
-%normal version: inline with automatic height/depth (from specified characters)
-(q\tablericon[height=dauto,dstrut=(qB)]{alarm-snooze}B)
-\end{Verbatim}
-
-{\Huge (q\tablericon[height=dauto,dstrut=(qB)]{alarm-snooze}B)}
-
-\begin{Verbatim}[frame=single]
-%normal version: inline with automatic height (from X character) default version
-\tablericon[height=auto]{alarm-snooze}
-\end{Verbatim}
-
-{\Huge X\tablericon[height=auto]{alarm-snooze}X}
-
-\begin{Verbatim}[frame=single]
-%normal version: inline with manual height/depth
-\tablericon[height={0.8em/-0.4em}]{alarm-snooze}
-\end{Verbatim}
-
-{\Huge qb\tablericon[height={0.8em/-0.4em}]{alarm-snooze}Xz}
-
-\begin{Verbatim}[frame=single]
-%fixed height
-\tablericon[height=2in]{alarm-snooze}
-\end{Verbatim}
-
-\tablericon[height=1.5in]{alarm-snooze}
+\begin{tipbox}[title={The border of the icons}]
+By default, the icons are given with a small border (about $2$ units on the $24$ grid): the given height is the height of the \textit{full} box, not the height of the drawing. Example: inline{\setlength\fboxsep{0pt}\fbox{\tablericon{alarm-snooze}}}version, or inline {\setlength\fboxsep{0pt}\fbox{\tablericon{alarm-snooze}}} version. The key \code{trim} crops this border.
+\end{tipbox}
 
 \subsection{Cropping the border: \texttt{trim}}
 
-Each icon is drawn on a $24\times24$ grid, with a free margin of about $2$ units on each side. The key \texttt{[trim=<n>]} crops \texttt{<n>} units of the grid on the 4~sides before the scaling: the box keeps the height given by \texttt{height}/\texttt{(d)strut}, but the icon itself is larger (about $+20\,\%$ with \texttt{trim=2}). The default value is \texttt{0} (no crop).
+The key \texttt{[trim=<n>]} crops \texttt{<n>} units of the grid on the 4~sides before the scaling: the box keeps the height given by \texttt{height}/\texttt{(d)strut}, but the icon itself is larger (about $+20\,\%$ with \texttt{trim=2}). The default value is \texttt{0} (no crop).
 
-\begin{Verbatim}[frame=single]
+\begin{lstlisting}[style=doc]
 \tablericon[dstrut={qÉ},trim=2]{cube}
 \tablericonsdefaulttrim{2} %global default value
-\end{Verbatim}
+\end{lstlisting}
 
-A few icons slightly exceed the nominal $2$ units margin: the content is not clipped, so it just overflows a little from the box (use \texttt{trim=1.5} or \texttt{trim=0} for these icons if needed).
-
-\medskip
+\smallskip
 
 {\Huge\setlength\fboxsep{0pt} q\fbox{\tablericon[dstrut={qÉ},trim=0]{cube}}É\ \ q\fbox{\tablericon[dstrut={qÉ},trim=2]{cube}}É}
 
 \medskip
 
-Icons take the current text color (no color is set in the PDF files): {\Large\textcolor{red}{q\tablericon[dstrut={qÉ},trim=2]{cube}É} \textcolor{blue}{q\tablericon[dstrut={qÉ},trim=2,filled]{dice-5}É}}
+A few icons slightly exceed the nominal $2$ units margin: the content is not clipped, so it just overflows a little from the box (use \texttt{trim=1.5} or \texttt{trim=0} for these icons if needed).
+
+\subsection{Direct macros}
+
+Two macros give directly access to one version of the icons (the keys are not used, the argument is given to \code{\includegraphics}):
+
+\begin{lstlisting}[style=doc]
+\tablericonoutline[includegraphics options]{name}      %outline version
+\tablericonfilled[includegraphics options]{name}       %filled version
+\end{lstlisting}
+
+\noindent The default height is the height of the \texttt{X} character at the beginning of the document:
+
+\tablericonoutline{star} \tablericonfilled{star}\qquad(length \code{\tablericonsDefaultHeight}).
+
+\section{Examples}
+
+\begin{mmtab}{p{8.6cm}p{7.2cm}}
+\rowcolor{mmmain}\hd{Code} & \hd{Result} \\
+\exrow{normal version: inline, automatic height/depth (qX)}+\tablericon{alarm-snooze}+{q\tablericon{alarm-snooze}X}
+\exrow{reference characters given (dstrut)}+(q\tablericon[dstrut=(qB)]{alarm-snooze}B)+{(q\tablericon[dstrut=(qB)]{alarm-snooze}B)}
+\exrow{automatic height (X), without depth}+\tablericon[height=auto]{alarm-snooze}+{X\tablericon[height=auto]{alarm-snooze}X}
+\exrow{manual height/depth}+\tablericon[height={0.8em/-0.4em}]{alarm-snooze}+{qb\tablericon[height={0.8em/-0.4em}]{alarm-snooze}Xz}
+\exrow{filled version}+\tablericon[filled]{star}+{q\tablericon[filled]{star}X}
+\exrow{colored icon}+\textcolor{red}{\tablericon{alarm-snooze}}+{q\textcolor{red}{\tablericon{alarm-snooze}}X}
+\exrow{cropped border}+\tablericon[dstrut={qÉ},trim=2]{cube}+{q\tablericon[dstrut={qÉ},trim=2]{cube}É}
+\exrow{fixed height (outline and filled)}+\tablericon[height=0.75in]{star}+{\tablericon[height=0.75in]{star}\tablericon[filled,height=0.75in]{star}}
+\end{mmtab}
+
+\bigskip
+
+\begin{tipbox}[title={Outline or filled ?}]
+The outline version exists for all the icons, the filled one only for some of them: the list at the end shows both icons on the same line when the filled one exists. Both versions follow the color of the text: \textcolor{red}{q\tablericon[dstrut={qÉ},trim=2]{cube}É} \textcolor{blue}{q\tablericon[dstrut={qÉ},trim=2,filled]{dice-5}É}
+\end{tipbox}
+
+\section{Option \texttt{nolist} and manual use}\label{sec:nolist}
+
+By default, the package loads the list of all the icons (file \texttt{tablericons-list.def}), so that an icon is accessed by its name. With the option \code{nolist}, this list is \textbf{not} loaded: only the icons declared by the user are available. An icon is declared with its \textit{page} in the \textsf{PDF} file (see the list at the end), one command for each version:
+
+\begin{lstlisting}[style=doc]
+\usepackage[nolist]{tablericons}
+...
+\defineTablerIconOutline{<page>}{<name>}  %page in tablericons-outline-all.pdf
+\defineTablerIconFilled{<page>}{<name>}   %page in tablericons-filled-all.pdf
+\end{lstlisting}
+
+\pagebreak
+
+\begin{lstlisting}[style=doc]
+\usepackage[nolist]{tablericons}
+...
+\defineTablerIconOutline{5}{abacus}
+\defineTablerIconOutline{5}{calculator-icon}
+...
+\tablericon{abacus} \tablericon[height=2em]{calculator-icon}
+\end{lstlisting}
+
+\defineTablerIconOutline{5}{myabacus}\defineTablerIconFilled{2}{myabacus}%
+Result (with the name \texttt{myabacus} declared by hand): \tablericon{myabacus} \tablericon[height=2em]{myabacus} \tablericon[filled,height=2em]{myabacus}
+
+\smallskip
+
+\begin{tipbox}[title={Good to know}]
+\begin{itemize}[leftmargin=*]
+  \item the name can be freely chosen, and the same page can be declared under several names (aliases);
+  \item an icon declared only in the outline version is not available with the key \code{filled}, and conversely;
+  \item the page numbers of the list can change when the icons are updated: with \code{nolist}, check them after updating the package;
+  \item an unknown name gives the error \texttt{Unknown icon '<name>'}.
+\end{itemize}
+\end{tipbox}
+
+\section{Package information}
 
 \subsection{Used packages}
 
-\texttt{graphicx} is loaded and used by the package (the key handling relies on \texttt{expl3}, which is part of the \LaTeX{} kernel since October 2020).
+\texttt{graphicx} is loaded and used by the package (the key handling relies on \texttt{expl3}, which is part of the \LaTeX{} kernel since October 2020). Works with pdf\LaTeX{}, Lua\LaTeX{} and Xe\LaTeX{}.
+
+\subsection{License and attribution}
+
+The package is released under the \LaTeX{} Project Public License v1.3c or later. The icons are provided by the \href{https://tabler.io/icons}{Tabler Icons} project under the MIT license (\url{https://github.com/tabler/tabler-icons}). Thanks to \textsf{priiduonu} for the tip with the stroke color!
 
 \subsection{Bugs}
 
-For bug reports and feature requests, report on the GitHub repository \url{https://github.com/cpierquet/latex-packages/issues}.
+For bug reports and feature requests, report on the GitHub repository:
 
-\newpage
+\medskip
+
+\url{https://github.com/cpierquet/latex-packages/issues}
+
+\subsection{History}
+
+\begin{lstlisting}[style=doc,language={}]
+3.58a  the list of the icons is in tablericons-list.def ; option [nolist]
+3.58   new version, key trim, \tablericonsdefaulttrim
+3.44a  expl3 version
+3.44   new version
+0.1.3  removing stroke for coloring
+0.1.2  new version
+0.1.1  add personal raise
+0.1.0  initial version
+\end{lstlisting}
+
+\pagebreak
 
 \section{List of icons}
 
-Icons are colored in \textcolor{violet}{violet}.
+\begin{tipbox}[title={How to read the list}]
+Each line gives the \textit{outline} icon, the \textit{filled} icon (when it exists), the \textit{name} (the argument of \code{\tablericon}) and the \textit{pages} in the \textsf{PDF} files: \texttt{outline\,/\,filled}, or the outline page only. The command is: \code{\tablericon{<name>}} (outline) or \code{\tablericon[filled]{<name>}} (filled). The icons are colored in grey only for the list.
+\end{tipbox}
 
-\subsection{Outline version (5579 icons)}
+\bigskip
 
-The \textsf{PDF} file is \texttt{tablericons-outline-all.pdf}
-
-\input{tablericonsoutlinebindings}
-
-\subsection{Filled version (1373 icons)}
-
-The \textsf{PDF} file is \texttt{tablericons-filled-all.pdf}
-
-\input{tablericonsfilledbindings}
+\input{tablericonsbindings}
 
 \end{document}
