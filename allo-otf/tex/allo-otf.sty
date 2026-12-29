@@ -1,0 +1,121 @@
+% allo-otf.sty
+% C. Pierquet 2026
+% Allo typeface by Josh Puckett (https://joshpuckett.me), based on Inter (https://github.com/rsms/inter),
+% is available under the SIL Open Font License 1.1 license.
+% This file is distributed under the terms of the LaTeX Project Public
+% License from CTAN archives in directory  macros/latex/base/lppl.txt.
+% Either version 1.3 or, at your option, any later version.
+
+\ProvidesPackage{allo-otf}[2026/12/29 v1.205 Supports the Allo font (OTF) for lualatex and xelatex (v1.205)]
+
+\RequirePackage{iftex}
+\RequireTUTeX
+\RequirePackage{fontspec}
+
+\makeatletter
+\def\Allo@weight{Regular}
+\def\Allo@scale{MatchLowercase}
+\def\Allo@feats{}
+\newif\ifAllo@main
+\newif\ifAllo@nosf
+\newif\ifAllo@ssa \newif\ifAllo@ssb \newif\ifAllo@ssc \newif\ifAllo@ssd \newif\ifAllo@sse
+\newif\ifAllo@zero \newif\ifAllo@tnum \newif\ifAllo@noarrows
+
+% weight=... (case-insensitive)
+\ExplSyntaxOn
+\cs_new_protected:Npn \Allo@set@weight #1
+  {
+    \str_case_e:nnF { \str_foldcase:n {#1} }
+      {
+        { thin }       { \def\Allo@weight{Thin} }
+        { extralight } { \def\Allo@weight{ExtraLight} }
+        { light }      { \def\Allo@weight{Light} }
+        { regular }    { \def\Allo@weight{Regular} }
+        { medium }     { \def\Allo@weight{Medium} }
+        { semibold }   { \def\Allo@weight{SemiBold} }
+        { bold }       { \def\Allo@weight{Bold} }
+        { extrabold }  { \def\Allo@weight{ExtraBold} }
+        { black }      { \def\Allo@weight{Black} }
+      }
+      {
+        \PackageError{allo-otf}
+          { Unknown~weight~`#1' }
+          { Use~Thin,~ExtraLight,~Light,~Regular,~Medium,~SemiBold,~Bold,~ExtraBold~or~Black. }
+      }
+  }
+\ExplSyntaxOff
+
+\DeclareKeys
+{
+  weight.code = \Allo@set@weight{#1} ,% Thin ... Black
+  scale.code  = \def\Allo@scale{#1}  ,%
+  main.if     = Allo@main            ,% also use it as main font
+  nosf.if     = Allo@nosf            ,% only fontspec + fontfamilies
+  ss01.if     = Allo@ssa             ,% single-story a
+  ss02.if     = Allo@ssb             ,% disambiguation (serifed I, tailed l, footed 1, slashed zero)
+  ss03.if     = Allo@ssc             ,% open figures 4 6 9
+  ss04.if     = Allo@ssd             ,% broken-bar currency
+  ss05.if     = Allo@sse             ,% round dots
+  zero.if     = Allo@zero            ,% slashed zero
+  tnum.if     = Allo@tnum            ,% tabular figures
+  noarrows.if = Allo@noarrows        ,% no typed arrows (-> => ...)
+}
+\ProcessKeyOptions
+
+% OpenType features of the default font (each one with its own RawFeature key)
+\newcommand*\Allo@addfeat[1]{\edef\Allo@feats{\Allo@feats,RawFeature=#1}}
+\ifAllo@ssa      \Allo@addfeat{+ss01}\fi
+\ifAllo@ssb      \Allo@addfeat{+ss02}\fi
+\ifAllo@ssc      \Allo@addfeat{+ss03}\fi
+\ifAllo@ssd      \Allo@addfeat{+ss04}\fi
+\ifAllo@sse      \Allo@addfeat{+ss05}\fi
+\ifAllo@zero     \Allo@addfeat{+zero}\fi
+\ifAllo@tnum     \Allo@addfeat{+tnum}\fi
+\ifAllo@noarrows \Allo@addfeat{-clig}\fi
+
+\edef\Allo@sfopts{Scale=\Allo@scale}
+\edef\Allo@dfopts{Scale=\Allo@scale\Allo@feats}
+
+% \Allo@newfam{<cmd>}{<fontspec name>}
+\newcommand*{\Allo@newfam}[2]{%
+  \begingroup
+  \edef\Allo@tmp{\endgroup\noexpand\newfontfamily\noexpand#1{#2}[\Allo@sfopts]}%
+  \Allo@tmp}
+
+%====default font (weight=Regular uses Allo.fontspec)
+\ifAllo@nosf
+\else
+  \def\Allo@regular{Regular}%
+  \ifx\Allo@weight\Allo@regular
+    \def\Allo@name{Allo}%
+  \else
+    \edef\Allo@name{Allo-\Allo@weight}%
+  \fi
+  \edef\Allo@file{Allo-\Allo@weight.otf}%
+  \expandafter\IfFontExistsTF\expandafter{\Allo@file}{%
+    \ifAllo@main
+      \begingroup
+      \edef\Allo@tmp{\endgroup\noexpand\setmainfont{\Allo@name}[\Allo@feats]}%
+      \Allo@tmp
+    \fi
+    \begingroup
+    \edef\Allo@tmp{\endgroup\noexpand\setsansfont{\Allo@name}[\Allo@dfopts]}%
+    \Allo@tmp
+  }{%
+    \PackageWarning{allo-otf}{Font file '\Allo@file' not found}%
+  }%
+\fi
+
+%====fontfamilies (independent of the options)
+\Allo@newfam\allo{Allo}
+\Allo@newfam\allothin{Allo-Thin}
+\Allo@newfam\alloextralight{Allo-ExtraLight}
+\Allo@newfam\allolight{Allo-Light}
+\Allo@newfam\allomedium{Allo-Medium}
+\Allo@newfam\allosemibold{Allo-SemiBold}
+\Allo@newfam\allobold{Allo-Bold}
+\Allo@newfam\alloextrabold{Allo-ExtraBold}
+\Allo@newfam\alloblack{Allo-Black}
+\makeatother
+
+\endinput

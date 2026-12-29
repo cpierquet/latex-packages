@@ -1,0 +1,276 @@
+% !TeX TXS-program:compile = txs:///arara
+% arara: lualatex: {shell: no, synctex: no, interaction: batchmode}
+
+\documentclass{article}
+\usepackage[margin=0.75in]{geometry}
+\usepackage{libertinus-otf}
+\setmonofont{IBMPlexMono}[Extension=.otf,UprightFont=*-Regular, BoldFont=*-Bold,ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic,Scale=MatchLowercase]
+\usepackage{allo-otf}
+\usepackage{listings}
+\usepackage[table,dvipsnames]{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{needspace}
+\usepackage{array}
+\usepackage{unicodefonttable}
+\newcolumntype{R}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlength{\parindent}{0pt}
+\newfontfamily\allonoarrows{Allo}[Scale=MatchLowercase,RawFeature=-clig]
+\newfontfamily\allonocalt{Allo}[Scale=MatchLowercase,RawFeature=-calt]
+\newfontfamily\allonoliga{Allo}[Scale=MatchLowercase,RawFeature=-liga]
+\newfontfamily\allossa{Allo}[Scale=MatchLowercase,RawFeature=+ss01]
+\newfontfamily\allossb{Allo}[Scale=MatchLowercase,RawFeature=+ss02]
+\newfontfamily\allossc{Allo}[Scale=MatchLowercase,RawFeature=+ss03]
+\newfontfamily\allossd{Allo}[Scale=MatchLowercase,RawFeature=+ss04]
+\newfontfamily\allosse{Allo}[Scale=MatchLowercase,RawFeature=+ss05]
+\newfontfamily\allozero{Allo}[Scale=MatchLowercase,RawFeature=+zero]
+\newfontfamily\allotnum{Allo}[Scale=MatchLowercase,RawFeature=+tnum]
+\newfontfamily\allofrac{Allo}[Scale=MatchLowercase,RawFeature=+frac]
+\newfontfamily\allonocase{Allo}[Scale=MatchLowercase,RawFeature=-calt]
+\newfontfamily\allocase{Allo}[Scale=MatchLowercase,RawFeature={-calt,+case}]
+
+%---------- design
+\definecolor{mmmain}{HTML}{4A5568}   % slate grey
+\definecolor{mmdark}{HTML}{2B2D3A}
+\definecolor{mmsoft}{HTML}{EEF0F3}
+\definecolor{mmaccent}{HTML}{C3CAD6}
+\definecolor{mmgrey}{HTML}{6B7280}
+\arrayrulecolor{mmmain!60}
+\renewcommand\arraystretch{1.25}
+\rowcolors{2}{mmsoft}{white}
+\AddToHook{env/tabular/begin}{\global\rownum=1\relax}% reset the row counter for each table
+\setlist[itemize]{label=\textcolor{mmmain}{\textbullet},itemsep=1pt,topsep=3pt}
+\titleformat{\section}{\Large\bfseries\color{mmdark}}{\color{mmmain}\thesection}{0.6em}{}[\vspace{-0.5ex}{\color{mmmain}\titlerule[1.2pt]}]
+\titleformat{\subsection}{\large\bfseries\color{mmdark}}{\color{mmmain}\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{mmmain}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{2.2ex}{1.4ex}
+\pagestyle{fancy}\fancyhf{}
+\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\color{mmgrey}\ttfamily allo-otf}
+\fancyfoot[R]{\small\color{mmgrey}\ttfamily\thepage}
+\renewcommand{\footrulewidth}{0.4pt}\renewcommand{\footrule}{{\color{mmmain!60}\hrule width\headwidth height\footrulewidth\vskip-\footrulewidth}}
+\newtcolorbox{tipbox}[1][]{enhanced,breakable,colback=mmsoft,colframe=mmmain,boxrule=0pt,leftrule=3pt,arc=0pt,
+  left=8pt,right=8pt,top=5pt,bottom=5pt,fonttitle=\bfseries\color{mmmain},coltitle=mmmain,attach boxed title to top left={yshift=-1mm,xshift=2mm},
+  boxed title style={colback=white,colframe=white,boxrule=0pt,left=2pt,right=2pt,top=0pt,bottom=0pt},#1}
+\newcommand\hd[1]{\textcolor{white}{\bfseries #1}}
+
+\newcommand\demotext{For \textsterling 45, almost anything can be found floating in fields.\\
+	!`THE DAZED BROWN FOX QUICKLY GAVE 12345--67890 JUMPS!\\
+	--- ?`But aren't Kafka's Schlo\ss{} and \AE sop's \OE uvres often na\"\i ve vis-\`a-vis the d\ae monic ph\oe nix's official r\^ole in fluffy souffl\'es?
+}
+\newcommand\samplesans{Hamburgefonstiv 01234567 \'El\`eve}
+%one row of samples : label, font family command (normal, oblique, bold)
+\newcommand\vrow[2]{#1 & {#2\samplesans} & {#2\itshape\samplesans} & {#2\bfseries\samplesans} \\}
+
+\lstdefinestyle{doc}{language={[latex]TeX},basicstyle=\small\ttfamily,commentstyle=\itshape\color{gray},keywordstyle=\color{mmmain},tabsize=4,frame=none,backgroundcolor=\color{mmsoft},xleftmargin=4pt,xrightmargin=4pt,aboveskip=6pt,belowskip=6pt,framexleftmargin=4pt}
+\NewDocumentCommand\code{v}{\texttt{#1}}
+
+\begin{document}
+
+\begin{tcolorbox}[enhanced,colback=mmdark,colframe=mmdark,arc=3mm,boxrule=0pt,left=8mm,right=8mm,top=6mm,bottom=5mm]
+{\color{white}\alloextrabold\fontsize{30}{34}\selectfont allo-otf}\hfill{\color{mmaccent}\ttfamily\large v1.205}\par\medskip
+{\color{mmaccent}\allolight\itshape\large Allo for XeLaTeX \& LuaLaTeX\par}\medskip
+{\color{white!85!mmdark}\allolight\LARGE 9 weights, true obliques, typed arrows \& stylistic sets\par}
+\end{tcolorbox}
+
+\bigskip
+
+\begin{tcolorbox}[enhanced,colback=white,colframe=mmmain,arc=2mm,boxrule=1pt,title={\allobold Quick start},fonttitle=\large,coltitle=white,colbacktitle=mmmain,left=6pt,right=6pt]
+\begin{lstlisting}[style=doc,backgroundcolor=\color{white},xleftmargin=0pt,xrightmargin=0pt]
+\usepackage{allo-otf}                          %default sans font
+\usepackage[main]{allo-otf}                    %also the main font
+\usepackage[weight=Light,ss01,zero]{allo-otf}
+\usepackage[noarrows]{allo-otf}                %no typed arrows
+\usepackage[nosf]{allo-otf}                    %only fontspec files and families
+\end{lstlisting}
+\vspace{-2pt}
+\begin{itemize}
+	\item 9 weights (Thin to Black), each with a \textit{true oblique} (18 \texttt{.otf} files) ;
+	\item 5 stylistic sets, slashed zero, tabular figures, fractions, \dots ;
+	\item \textbf{typed arrows are on by default} (\texttt{->} gives {\allo ->}) : see section~\ref{sec:notes}.
+\end{itemize}
+\end{tcolorbox}
+
+\section{Usages}
+
+With \code{\usepackage{fontspec}} (so with \texttt{XeTeX} or \texttt{LuaLaTeX} compilation), you can use the \texttt{Allo} fonts by Josh Puckett (OpenType \texttt{.otf}, based on \texttt{Inter}), under the SIL Open Font License. The version of the package follows the version of the fonts (1.205, release 1.2.5).
+
+\begin{lstlisting}[style=doc]
+Allo-<Weight>.otf         Allo-<Weight>Oblique.otf
+(Regular oblique : Allo-Oblique.otf)
+\end{lstlisting}
+
+with \texttt{<Weight>} $\in$ \texttt{Thin}, \texttt{ExtraLight}, \texttt{Light}, \texttt{Regular}, \texttt{Medium}, \texttt{SemiBold}, \texttt{Bold}, \texttt{ExtraBold}, \texttt{Black}. That makes 18 files. They are the static instances (\textit{Text} size, \textit{Friendly} roundness) of the variable font of the family, which is not used here.
+
+\section{The default settings}
+
+The package comes with 9 \texttt{fontspec} config files, named after the font (the weight is added with a dash, \texttt{Regular} is omitted) : \texttt{Allo}, \texttt{Allo-Thin}, \texttt{Allo-Light}, \dots, \texttt{Allo-Black}.
+
+\medskip
+
+For example, the config for the Regular font (bold = Bold) and for the Thin font (bold = Medium) :
+
+\begin{lstlisting}[style=doc]
+\defaultfontfeatures[Allo]
+    {Extension=.otf,
+    UprightFont=Allo-Regular,
+    ItalicFont=Allo-Oblique,
+    BoldFont=Allo-Bold,
+    BoldItalicFont=Allo-BoldOblique}
+
+\defaultfontfeatures[Allo-Thin]
+    {Extension=.otf,
+    UprightFont=Allo-Thin,
+    ItalicFont=Allo-ThinOblique,
+    BoldFont=Allo-Medium,
+    BoldItalicFont=Allo-MediumOblique}
+\end{lstlisting}
+
+\needspace{9\baselineskip}
+The bold of each weight is the following one :
+
+\medskip
+
+\begin{tabular}{R{6cm}R{4cm}}
+	\rowcolor{mmmain}\hd{Weight} & \hd{Bold} \\
+	Thin, ExtraLight & Medium \\
+	Light & SemiBold \\
+	Regular, Medium & Bold \\
+	SemiBold, Bold & ExtraBold \\
+	ExtraBold, Black & Black \\
+\end{tabular}
+
+\subsection{With config files}
+
+\begin{lstlisting}[style=doc]
+\usepackage{fontspec}
+\setsansfont{Allo}[Scale=MatchLowercase]
+\setmainfont{Allo-Light}[RawFeature=+ss01]      %other weight and feature
+\newfontfamily\titre{Allo-Black}
+\end{lstlisting}
+
+\subsection{With the package loading}
+
+{\raggedright With \code{\usepackage[options]{allo-otf}}, \texttt{fontspec} is loaded and the \textit{default sans font} is set with \code{\setsansfont} (so \code{\sffamily} and \code{\textsf} use it), with \code{Scale=MatchLowercase}.\par}
+
+\medskip
+
+\begin{tabular}{R{4.2cm}R{11.6cm}}
+	\rowcolor{mmmain}\hd{Option} & \hd{Effect} \\
+	\code{weight=...}    & weight of the default font : \texttt{Thin}, \texttt{ExtraLight}, \texttt{Light}, \texttt{Regular} (default), \texttt{Medium}, \texttt{SemiBold}, \texttt{Bold}, \texttt{ExtraBold}, \texttt{Black} (case-insensitive) \\
+	\code{scale=...}     & scale of the sans font (default \texttt{MatchLowercase}) \\
+	\code{main}          & also sets the font as the \textit{main} font (without scale) \\
+	\code{nosf}          & does \textit{not} set the default sans font \\
+	\code{ss01}, \dots, \code{ss05} & stylistic sets of the default font \\
+	\code{zero}          & slashed zero \\
+	\code{tnum}          & tabular figures \\
+	\code{noarrows}      & disables the typed arrows (\code{RawFeature=-clig}) \\
+\end{tabular}
+
+\medskip
+
+The feature options apply to the default font only (not to the families). With \code{nosf}, only the \texttt{fontspec} files and the font families are loaded. These families are always defined, whatever the options :
+
+\begin{lstlisting}[style=doc]
+\allo  \allothin  \alloextralight  \allolight  \allomedium
+\allosemibold  \allobold  \alloextrabold  \alloblack
+\end{lstlisting}
+
+\begin{lstlisting}[style=doc]
+\usepackage{allo-otf}                              %sans = Regular
+\usepackage[weight=Light,ss01,ss02]{allo-otf}      %Light, single-story a, disambiguation
+\usepackage[main,tnum,noarrows]{allo-otf}          %main and sans
+{\alloblack\Huge A title}                          %family, any option
+\end{lstlisting}
+
+\needspace{16\baselineskip}
+\subsection{OpenType features}
+
+Through the options of the package, or with \code{RawFeature=+ss01} in \code{\newfontfamily} / \code{\addfontfeatures} :
+
+\medskip
+
+{\begin{tabular}{R{3.4cm}R{5.6cm}R{5.6cm}}
+	\rowcolor{mmmain}\hd{Feature} & \hd{Without} & \hd{With} \\
+	\code{liga} (default) & {\allonoliga tt ff tf ft office} & {\allo tt ff tf ft office} \\
+	\code{ss01}   & {\allo a \`a \^a \"a \c{c}a Hamburg} & {\allossa a \`a \^a \"a \c{c}a Hamburg} \\
+	\code{ss02}   & {\allo Il1 0O ilI} & {\allossb Il1 0O ilI} \\
+	\code{ss03}   & {\allo 4 6 9 2469} & {\allossc 4 6 9 2469} \\
+	\code{ss04}   & {\allo \$ \textcent\ \textsterling\ \texteuro\ \textyen} & {\allossd \$ \textcent\ \textsterling\ \texteuro\ \textyen} \\
+	\code{ss05}   & {\allo i j ? ! : ; \textperiodcentered} & {\allosse i j ? ! : ; \textperiodcentered} \\
+	\code{zero}   & {\allo 0 10 2026} & {\allozero 0 10 2026} \\
+	\code{tnum}   & {\allo 1 111 7 777 0 000} & {\allotnum 1 111 7 777 0 000} \\
+	\code{frac}   & {\allo 1/2 3/4 7/8 12/25} & {\allofrac 1/2 3/4 7/8 12/25} \\
+	\code{case}$^*$ & {\allonocase (HELLO) [A--B] \textexclamdown OLA!} & {\allocase (HELLO) [A--B] \textexclamdown OLA!} \\
+\end{tabular}}
+
+{\small $^*$ shown with \code{calt} disabled : \code{calt} (on by default) already applies the same lifting, see section~\ref{sec:notes}.\par}
+
+\needspace{12\baselineskip}
+\section{Font Samples}
+
+\subsection{Weights}
+
+{\begin{tabular}{llll}
+	\rowcolor{mmmain}\hd{Weight} & \hd{Normal} & \hd{Oblique} & \hd{Bold} \\
+	\vrow{Thin}{\allothin}
+	\vrow{ExtraLight}{\alloextralight}
+	\vrow{Light}{\allolight}
+	\vrow{Regular}{\allo}
+	\vrow{Medium}{\allomedium}
+	\vrow{SemiBold}{\allosemibold}
+	\vrow{Bold}{\allobold}
+	\vrow{ExtraBold}{\alloextrabold}
+	\vrow{Black}{\alloblack}
+\end{tabular}}
+
+\medskip
+
+{\allo\raggedright\demotext\par\smallskip
+\textit{\demotext}\par\smallskip
+\textbf{\demotext}\par}
+
+\medskip
+
+\subsection{Sample paragraph}
+
+{\alloblack\LARGE Typography, at every size}\par\smallskip
+{\allo\raggedright Typography is the craft of making written language easy and pleasant to read. A good sans serif keeps its rhythm from a small footnote to a large title, in \textit{oblique} and in \textbf{bold}. A stuffed office offers fifty shifts, with the standard ligatures. Figures matter too : 1\,234,56 euros, the year 2026, three pages out of four (3/4), and a few accents~: \'el\`eve, na\"ive, \oe uvre, fa\c{c}on.\par}
+
+\needspace{10\baselineskip}
+\section{Notes}\label{sec:notes}
+
+\begin{tipbox}[title={Typed arrows and contextual lifting}]
+Two contextual features are \textit{on by default} in the fonts. \texttt{clig} turns the typed arrows into real arrows, when they have a space (or nothing) on each side : {\allo a -> b \quad a <- b \quad a --> b \quad a => b}. With \code{noarrows} (or \code{RawFeature=-clig}), they stay as typed : {\allonoarrows a -> b \quad a <- b \quad a --> b \quad a => b}. \texttt{calt} lifts the punctuation and the signs next to capitals and figures : {\allo (A) [1] +2\% \textexclamdown HOLA! @ACME}, against {\allonocalt (A) [1] +2\% \textexclamdown HOLA! @ACME} without it (\code{RawFeature=-calt}).
+\end{tipbox}
+
+\medskip
+
+\begin{tipbox}[title={Glyph coverage}]
+There are 831 characters per font : French typography is covered (accents, \texttt{\oe}, \texttt{\ae}, guillemets, \texttt{\texteuro}, \texttt{\textquoteright}), the arrows and most of the math signs \texttt{$\pm$ $\leq$ $\geq$ $\neq$ $\infty$ $\pi$}. But there are no \texttt{$\surd$ $\sum$ $\int$} and no \texttt{fi} / \texttt{fl} characters (the ligatures \texttt{tt}, \texttt{ff}, \texttt{tf}, \texttt{ft} share one crossbar) : for these characters, another font is needed.
+\end{tipbox}
+
+\medskip
+
+\begin{tipbox}[title={Which engine ?}]
+The package needs \texttt{LuaLaTeX} or \texttt{XeLaTeX} (it loads \texttt{fontspec}) and the OpenType fonts must be installed in the \texttt{TEXMF} tree (for example \texttt{fonts/opentype/public/allo/}), with the \texttt{.fontspec} files and the \texttt{.sty} in \texttt{tex/latex/allo-otf/}.
+\end{tipbox}
+
+\clearpage
+\section{Glyph table}
+
+All the characters of the Regular font (831), with the \texttt{unicodefonttable} package (\texttt{XeLaTeX} or \texttt{LuaLaTeX}). The table is the same for the 18 files.
+
+\begin{lstlisting}[style=doc]
+\usepackage{unicodefonttable}
+\fonttablesetup{display-block=none}
+\displayfonttable{Allo-Regular.otf}
+\end{lstlisting}
+
+{\small\fonttablesetup{display-block=none}\displayfonttable{Allo-Regular.otf}}
+
+\end{document}
