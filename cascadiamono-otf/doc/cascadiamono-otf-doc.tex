@@ -1,343 +1,273 @@
-% !TeX TXS-program:compile = txs:///arara
+% !TeX TXS-program:compile = txs:///retex
 % arara: lualatex: {shell: no, synctex: no, interaction: batchmode}
 
-\documentclass{article}
+\documentclass[11pt]{article}
 \usepackage[margin=0.75in]{geometry}
-\usepackage{cascadiamono-otf}
+%\usepackage[nosf]{kpfonts-otf}
+\usepackage{libertinus-otf}
+\setmonofont{IBMPlexMono}[Extension=.otf,UprightFont=*-Regular, BoldFont=*-Bold,ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic,Scale=MatchLowercase]
+\usepackage[nott,scale=MatchLowercase]{cascadiamono-otf}
 \usepackage{listings}
-\usepackage{xcolor}
+\usepackage[table,dvipsnames]{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{array}
+\newcolumntype{R}[1]{>{\raggedright\arraybackslash}p{#1}}
 \setlength{\parindent}{0pt}
+
+\newfontfamily\cczero{cascadiacode}[Scale=MatchLowercase,Numbers=SlashedZero]
+\newfontfamily\ccsstwo{cascadiacode}[Scale=MatchLowercase,StylisticSet=2]
+\newfontfamily\ccssone{cascadiacode}[Scale=MatchLowercase,ItalicFeatures={StylisticSet=1}]
+\newfontfamily\ccsstwenty{cascadiacode}[Scale=MatchLowercase,StylisticSet=20]
+\newfontfamily\cccase{cascadiacode}[Scale=MatchLowercase,RawFeature=+case]
+
+%---------- design
+\definecolor{mmmain}{HTML}{4A5568}
+\definecolor{mmdark}{HTML}{2B2D3A}
+\definecolor{mmsoft}{HTML}{EEF0F3}
+\definecolor{mmaccent}{HTML}{C3CAD6}
+\definecolor{mmgrey}{HTML}{6B7280}
+\arrayrulecolor{mmmain!60}
+\renewcommand\arraystretch{1.25}
+\rowcolors{2}{mmsoft}{white}
+\AddToHook{env/tabular/begin}{\global\rownum=1\relax}% reset the row counter for each table
+\setlist[itemize]{label=\textcolor{mmmain}{\textbullet},itemsep=1pt,topsep=3pt}
+\titleformat{\section}{\Large\bfseries\color{mmdark}}{\color{mmmain}\thesection}{0.6em}{}[\vspace{-0.5ex}{\color{mmmain}\titlerule[1.2pt]}]
+\titleformat{\subsection}{\large\bfseries\color{mmdark}}{\color{mmmain}\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{2.2ex}{1.4ex}
+\pagestyle{fancy}\fancyhf{}
+\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\color{mmgrey}\ttfamily cascadiamono-otf}
+\fancyfoot[R]{\small\color{mmgrey}\ttfamily\thepage}
+\renewcommand{\footrulewidth}{0.4pt}\renewcommand{\footrule}{{\color{mmmain!60}\hrule width\headwidth height\footrulewidth\vskip-\footrulewidth}}
+\newtcolorbox{tipbox}[1][]{enhanced,breakable,colback=mmsoft,colframe=mmmain,boxrule=0pt,leftrule=3pt,arc=0pt,
+  left=8pt,right=8pt,top=5pt,bottom=5pt,fonttitle=\bfseries\color{mmmain},coltitle=mmmain,attach boxed title to top left={yshift=-1mm,xshift=2mm},
+  boxed title style={colback=white,colframe=white,boxrule=0pt,left=2pt,right=2pt,top=0pt,bottom=0pt},#1}
+\newcommand\hd[1]{\textcolor{white}{\bfseries #1}}
 
 \newcommand\demotext{For \textsterling 45, almost anything can be found floating in fields.\\
 	!`THE DAZED BROWN FOX QUICKLY GAVE 12345--67890 JUMPS!\\
 	--- ?`But aren't Kafka's Schlo\ss{} and \AE sop's \OE uvres often na\"\i ve vis-\`a-vis the d\ae monic ph\oe nix's official r\^ole in fluffy souffl\'es?
 }
+\newcommand\samplettxt{oO08 iIlL1 g9q fl}
+% label, family : normal, italic (real), bold, bold italic
+\newcommand\vrowtt[2]{#1 & {#2\samplettxt} & {#2\itshape\samplettxt} & {#2\bfseries\samplettxt} & {#2\bfseries\itshape\samplettxt} \\}
+\newcommand\ligtxt{\detokenize{-> => != == === !== <= >= <-> :: // /* */ || && ++ -- --- |> <| ~~> www}}
 
-\newcommand\samplettxt{oO08 iIlL1 g9qCGQ <=>}
-\newcommand\samplett[1][]{#1\samplettxt}
-\newcommand\samplettit[1][]{\textit{#1\samplettxt}}
-\newcommand\samplettbf[1][]{\textbf{#1\samplettxt}}
-\newcommand\samplettbfit[1][]{\textbf{\textit{#1\samplettxt}}}
-\newcommand\sampletttbl[1][]{& \samplett[#1] &  \samplettit[#1] & \samplettbf[#1] & \samplettbfit[#1]}
+\lstdefinestyle{doc}{language={[latex]TeX},basicstyle=\footnotesize\ttfamily,commentstyle=\itshape\color{gray},keywordstyle=\color{mmmain},tabsize=4,frame=none,backgroundcolor=\color{mmsoft},xleftmargin=4pt,xrightmargin=4pt,aboveskip=6pt,belowskip=6pt,framexleftmargin=4pt}
+\NewDocumentCommand\code{v}{\texttt{#1}}
+
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
 
 \begin{document}
 
-\part*{cascadiamono-otf (v 0.3)}
+\begin{tcolorbox}[enhanced,colback=mmdark,colframe=mmdark,arc=3mm,boxrule=0pt,left=8mm,right=8mm,top=6mm,bottom=5mm]
+{\color{white}\cascadiacode\bfseries\fontsize{26}{30}\selectfont cascadiamono-otf}\hfill{\color{mmaccent}\ttfamily\large v0.30a}\par\medskip
+{\color{mmaccent}\large Cascadia Mono \& Cascadia Code (Microsoft) for XeLaTeX \& LuaLaTeX\par}\medskip
+{\color{white!85!mmdark}\cascadiacode\large def f(x): return x -> 2*x + 1 \quad if a != b and c >= d\par}
+\end{tcolorbox}
+
+\bigskip
+
+\begin{tcolorbox}[enhanced,colback=white,colframe=mmmain,arc=2mm,boxrule=1pt,title={\bfseries Quick start},fonttitle=\large,coltitle=white,colbacktitle=mmmain,left=6pt,right=6pt]
+\begin{lstlisting}[style=doc,backgroundcolor=\color{white},xleftmargin=0pt,xrightmargin=0pt]
+\usepackage{cascadiamono-otf}                    % Cascadia Mono, Regular, no ligatures
+\usepackage[code,weight=Light]{cascadiamono-otf} % Cascadia Code, Light, ligatures
+\usepackage[nott]{cascadiamono-otf}              % only the families, no default monofont
+\end{lstlisting}
+\vspace{-2pt}
+\begin{itemize}
+	\item 6 weights with real italics (12 \texttt{OTF} files) ; \emph{Mono} = \emph{Code} without the 104 coding ligatures ;
+	\item \texttt{zero} (slashed zero), \texttt{ss02}, \texttt{ss01} (cursive italic) and \texttt{ss20} are available ;
+	\item two sets of \texttt{fontspec} config files (without and with ligatures), one per weight.
+\end{itemize}
+\end{tcolorbox}
 
 \section{Usages}
 
-With \lstinline[language={[latex]TeX},basicstyle=\ttfamily]|\usepackage{fontspec}| (so with \lstinline[language={[latex]TeX},basicstyle=\ttfamily]|XeTeX| or \lstinline[language={[latex]TeX},basicstyle=\ttfamily]|LuaLaTeX| compilation), you can use \texttt{CascadiaCode} fonts, and \textit{remove} ligature's features, in order to use (in fact) \texttt{CascadiaMono} fonts.
+With \code{\usepackage{fontspec}} (so with \texttt{XeTeX} or \texttt{LuaLaTeX} compilation), you can use the \texttt{Cascadia Code} fonts (version 2111.001, \href{https://github.com/microsoft/cascadia-code}{\texttt{github.com/microsoft/cascadia-code}}, SIL Open Font License) in 6 weights, with true italics :
 
-\smallskip
-
-Following OpenType fonts are supported (it's based on \texttt{CascadiaCode} without the ligatures) :
-
-\begin{lstlisting}[language={[latex]TeX},basicstyle=\footnotesize\ttfamily,commentstyle=\itshape\color{gray},keywordstyle=\color{magenta},tabsize=4,frame=single]
-CascadiaCode-Bold.otf                      CascadiaCode-BoldItalic.otf
-CascadiaCode-ExtraLight.otf                CascadiaCode-ExtraLightItalic.otf
-CascadiaCode-Italic.otf                    CascadiaCode-Light.otf
-CascadiaCode-LightItalic.otf               CascadiaCode-Regular.otf
-CascadiaCode-SemiBold.otf                  CascadiaCode-SemiBoldItalic.otf
-CascadiaCode-SemiLight.otf                 CascadiaCode-SemiLightItalic.otf
+\begin{lstlisting}[style=doc]
+CascadiaCode-ExtraLight.otf  CascadiaCode-Light.otf  CascadiaCode-SemiLight.otf
+CascadiaCode-Regular.otf     CascadiaCode-SemiBold.otf  CascadiaCode-Bold.otf
+(+ the same with Italic : CascadiaCode-LightItalic.otf, ...)
 \end{lstlisting}
 
-\section{The default settings}
+The ligatures (\textit{coding ligatures}) are in the feature \texttt{calt}, active by default in \emph{Code}. \emph{Mono} is the same font with \code{Contextuals=AlternateOff}, so there are two versions of the config files :
 
-The \texttt{fontspec} config for the \textit{normal} version :
+\medskip
 
-\begin{lstlisting}[language={[latex]TeX},basicstyle=\footnotesize\ttfamily,commentstyle=\itshape\color{gray},keywordstyle=\color{magenta},tabsize=4,frame=single]
-\defaultfontfeatures[CascadiaMono]
+\begin{tabular}{R{2.6cm}R{8.6cm}R{4.2cm}}
+	\rowcolor{mmmain}\hd{Version} & \hd{Config files} & \hd{Ligatures} \\
+	Mono & \texttt{CascadiaMono}, \texttt{CascadiaMono-Light}, \dots & no (\code{AlternateOff}) \\
+	Code & \texttt{cascadiacode}, \texttt{cascadiacode-light}, \dots & yes (\code{Alternate}) \\
+\end{tabular}
+
+\section{The config files}
+
+The \texttt{fontspec} config for the Regular versions :
+
+\begin{lstlisting}[style=doc]
+\defaultfontfeatures[cascadiacode]
     {Extension=.otf,
-    UprightFont=CascadiaCode-Regular,
-    ItalicFont=CascadiaCode-Italic,
-    BoldFont=CascadiaCode-Bold,
-    BoldItalicFont=CascadiaCode-BoldItalic,
-    Contextuals=AlternateOff}
+    UprightFont=CascadiaCode-Regular,  ItalicFont=CascadiaCode-Italic,
+    BoldFont=CascadiaCode-Bold,        BoldItalicFont=CascadiaCode-BoldItalic,
+    Contextuals=Alternate}              % Mono : Contextuals=AlternateOff
 \end{lstlisting}
 
-The \texttt{fontspec} config for the other versions are :
+For the other weights, there is one file per weight, the bold being two weights further (limited to Bold) :
 
-\begin{lstlisting}[language={[latex]TeX},basicstyle=\footnotesize\ttfamily,commentstyle=\itshape\color{gray},keywordstyle=\color{magenta},tabsize=4,frame=single]
-\defaultfontfeatures[CascadiaMono-Light]
-    {Extension=.otf,
-    UprightFont=CascadiaCode-Light,
-    ItalicFont=CascadiaCode-LightItalic,
-    BoldFont=CascadiaCode-Regular,
-    BoldItalicFont=CascadiaCode-Italic,
-    Contextuals=AlternateOff}
-\end{lstlisting}
+\medskip
 
-\begin{lstlisting}[language={[latex]TeX},basicstyle=\footnotesize\ttfamily,commentstyle=\itshape\color{gray},keywordstyle=\color{magenta},tabsize=4,frame=single]
-\defaultfontfeatures[CascadiaMono-SemiLight]
-    {Extension=.otf,
-    UprightFont=CascadiaCode-SemiLight,
-    ItalicFont=CascadiaCode-SemiLightItalic,
-    BoldFont=CascadiaCode-SemiBold,
-    BoldItalicFont=CascadiaCode-SemiBoldItalic,
-    Contextuals=AlternateOff}
-\end{lstlisting}
+\begin{tabular}{R{6cm}R{4cm}}
+    \rowcolor{mmmain}\hd{Weight} & \hd{Bold} \\
+    ExtraLight & SemiLight \\
+    Light & Regular \\
+    SemiLight & SemiBold \\
+    Regular, SemiBold, Bold & Bold \\
+\end{tabular}
 
-\begin{lstlisting}[language={[latex]TeX},basicstyle=\footnotesize\ttfamily,commentstyle=\itshape\color{gray},keywordstyle=\color{magenta},tabsize=4,frame=single]
-\defaultfontfeatures[CascadiaMono-ExtraLight]
-    {Extension=.otf,
-    UprightFont=CascadiaCode-ExtraLight,
-    ItalicFont=CascadiaCode-ExtraLightItalic,
-    BoldFont=CascadiaCode-SemiLight,
-    BoldItalicFont=CascadiaCode-SemiLightItalic,
-    Contextuals=AlternateOff}
-\end{lstlisting}
+\medskip
 
-It's possible to use ligatures with \texttt{Code} alias, instead of \texttt{Mono}.
-
-\pagebreak
-
-\subsection{With config files}
-
-The idea is to propose \texttt{fontspec} config files to load correctly \texttt{CascadiaMono} features.
-
-\begin{lstlisting}[language={[latex]TeX},basicstyle=\footnotesize\ttfamily,commentstyle=\itshape\color{gray},keywordstyle=\color{magenta},tabsize=4,frame=single]
+\begin{lstlisting}[style=doc]
 \usepackage{fontspec}
-%w/o ligatures
-\setmonofont{CascadiaMono}[options]                %version regular
-\setmonofont{CascadiaMono-SemiLight}[options]      %version semilight
-\setmonofont{CascadiaMono-Light}[options]          %version light
-\setmonofont{CascadiaMono-ExtraLight}[options]     %version extralight
-%w ligatures
-\setmonofont{cascadiacode}[options]                %version regular
-\setmonofont{cascadiacode-semilight}[options]      %version semilight
-\setmonofont{cascadiacode-light}[options]          %version light
-\setmonofont{cascadiacode-extralight}[options]     %version extralight
+\setmonofont{CascadiaMono}[options]            %Regular, no ligatures
+\setmonofont{cascadiacode}[options]            %Regular, ligatures
+\setmonofont{CascadiaMono-Light}[options]      %other weight (Mono)
+\setmonofont{cascadiacode-light}[options]      %other weight (Code, lowercase)
 \end{lstlisting}
 
-\subsection{With the package loading}
+\section{Package loading}
 
-With \lstinline[language={[latex]TeX},basicstyle=\ttfamily]|\usepackage[scale=...]{cascadiamono-otf}|, \lstinline[language={[latex]TeX},basicstyle=\ttfamily]|fontspec| is loaded, and \lstinline[language={[latex]TeX},basicstyle=\ttfamily]|fontfamily| are defined :
+With \code{\usepackage[options]{cascadiamono-otf}}, \texttt{fontspec} is loaded and the \emph{default monospace font} is set with \code{\setmonofont} (so \code{\texttt}, \code{\ttfamily} and \texttt{verbatim} use it).
 
-\begin{lstlisting}[language={[latex]TeX},basicstyle=\footnotesize\ttfamily,commentstyle=\itshape\color{gray},keywordstyle=\color{magenta},tabsize=4,frame=single]
-%w/o ligatures
-\newfontfamily\cascadiamono{CascadiaMono}
-\newfontfamily\cascadiamonosemilight{CascadiaMono-SemiLight}
-\newfontfamily\cascadiamonolight{CascadiaMono-Light}
-\newfontfamily\cascadiamonoextralight{CascadiaMono-ExtraLight}
-%w ligatures
-\newfontfamily\cascadiacode{cascadiacode}
-\newfontfamily\cascadiacodesemilight{cascadiacode-semilight}
-\newfontfamily\cascadiacodelight{cascadiacode-light}
-\newfontfamily\cascadiacodeextralight{cascadiacode-extralight}
+\begin{tabular}{R{4.6cm}R{11.2cm}}
+	\rowcolor{mmmain}\hd{Option} & \hd{Effect} \\
+	\code{weight=...}              & weight of the default monospace font : \texttt{ExtraLight}, \texttt{Light}, \texttt{SemiLight}, \texttt{Regular} (default), \texttt{SemiBold}, \texttt{Bold} \\
+	\code{code} (alias \code{lig}) & Cascadia \emph{Code} (ligatures) instead of \emph{Mono} for the default monospace font \\
+	\code{zero}                    & slashed zero (adds \code{Numbers=SlashedZero}) \\
+	\code{nott}                    & does \emph{not} set the default monospace font : only the families \\
+	\code{scale=...}               & scale of the font (default \texttt{MatchLowercase}) \\
+	\code{StylisticSet}, \code{RawFeature} & other \texttt{fontspec} features, added to all the fonts \\
+\end{tabular}
+
+\medskip
+
+These families are defined, whatever the options (\texttt{<w>} = \texttt{extralight}, \texttt{light}, \texttt{semilight}, \texttt{semibold}, \texttt{bold}) :
+
+\begin{lstlisting}[style=doc]
+\cascadiamono  \cascadiamono<w>    %Mono, no ligatures (Regular without <w>)
+\cascadiacode  \cascadiacode<w>    %Code, ligatures    (Regular without <w>)
 \end{lstlisting}
 
-\section{Font Samples}
+\needspace{12\baselineskip}
+\section{OpenType features}
 
-\subsection{Normal version (Regular - Italic - Bold - BoldItalic)}
+\begin{tabular}{R{4.3cm}R{1cm}R{4.0cm}R{5.6cm}}
+	\rowcolor{mmmain}\hd{Fontspec} & \hd{Tag} & \hd{Description} & \hd{Sample} \\
+	default (Code)                  & \texttt{calt}   & 104 coding ligatures & {\cascadiacode -> => != == <= >= |> <|} \\
+	\code{Numbers=SlashedZero}      & \texttt{zero}   & slashed zero (\texttt{ss19}) & {\cczero 0 O 2026} ({\cascadiacode 0 O 2026}) \\
+	\code{StylisticSet=2}           & \texttt{ss02}   & \texttt{\textasciitilde=} drawn as \texttt{!=} & {\ccsstwo != ==} \\
+	\code{StylisticSet=1}           & \texttt{ss01}   & cursive \texttt{f}, \texttt{l} (italic only) & {\cascadiacode\itshape fl} $\to$ {\ccssone\itshape fl} \\
+	\code{StylisticSet=20}          & \texttt{ss20}   & graphic control pictures & {\ccsstwenty \symbol{"2400}\symbol{"2409}\symbol{"240A}} (default : {\cascadiacode \symbol{"2400}\symbol{"2409}\symbol{"240A}}) \\
+	\code{RawFeature=+case}         & \texttt{case}   & case-sensitive forms & {\cccase [A-B] (X) \{M\}} \\
+\end{tabular}
 
-\setmonofont{CascadiaMono}[Scale=MatchLowercase]
+\medskip
 
-\texttt{\demotext}\par\bigskip
+The italics are true cursive italics (own glyphs, not a slant). \texttt{ss01} goes further for \texttt{f} and \texttt{l}, in the italic fonts only :
 
-\texttt{\textit{\demotext}}\par\bigskip
+\medskip
 
-\texttt{\textbf{\demotext}}\par\bigskip
-
-\texttt{\textbf{\textit{\demotext}}}\par
-
-\subsection{SemiLight version (SemiLight - SemiLightItalic - SemiBold - SemiBoldItalic)}
-
-\setmonofont{CascadiaMono-SemiLight}[Scale=MatchLowercase]
-
-\texttt{\demotext}\par\bigskip
-
-\texttt{\itshape\demotext}\par\bigskip
-
-\texttt{\bfseries\demotext}\par\bigskip
-
-\texttt{\bfseries\itshape\demotext}\par
-
-\subsection{Light version (Light - LightItalic - Regular - Italic)}
-
-\setmonofont{CascadiaMono-Light}[Scale=MatchLowercase]
-
-\texttt{\demotext}\par\bigskip
-
-\texttt{\itshape\demotext}\par\bigskip
-
-\texttt{\bfseries\demotext}\par\bigskip
-
-\texttt{\bfseries\itshape\demotext}\par
-
-\subsection{ExtraLight version (ExtraLight - ExtraLightItalic - SemiLightItalic - SemiLightItalic)}
-
-\setmonofont{CascadiaMono-ExtraLight}[Scale=MatchLowercase]
-
-\texttt{\demotext}\par\bigskip
-
-\texttt{\itshape\demotext}\par\bigskip
-
-\texttt{\bfseries\demotext}\par\bigskip
-
-\texttt{\bfseries\itshape\demotext}\par
-
-\pagebreak
-
-\section{Simple code samples}
-
-\setmonofont{CMU Typewriter Text}[Scale=MatchLowercase]
-
-\noindent{\small \begin{tabular}{lllll}
-	\hline
-	Type & Normal & Italic & Bold & BoldItalic \\ \hline
-	ttdefault \sampletttbl[\ttfamily] \\ \hline
-	Cmonoregular \sampletttbl[\cascadiamono]\\ \hline
-	Cmonosemilight \sampletttbl[\cascadiamonosemilight] \\ \hline
-	Cmonolight \sampletttbl[\cascadiamonolight] \\ \hline
-	Cmonoextralight \sampletttbl[\cascadiamonoextralight]\\ \hline
-	Ccoderegular \sampletttbl[\cascadiacode]\\ \hline
-	Ccodesemilight \sampletttbl[\cascadiacodesemilight] \\ \hline
-	Ccodelight \sampletttbl[\cascadiacodelight] \\ \hline
-	Ccodeextralight \sampletttbl[\cascadiacodeextralight]\\ \hline
+{\footnotesize\begin{tabular}{R{3.6cm}R{5cm}R{5cm}}
+	\rowcolor{mmmain}\hd{Italic} & \hd{Default} & \hd{\texttt{StylisticSet=1} (\texttt{ss01})} \\
+	Regular & {\cascadiacode\itshape fl fluffy leaf} & {\ccssone\itshape fl fluffy leaf} \\
 \end{tabular}}
 
-\section{Algorithm samples, without ligatures}
+\medskip
 
-\subsection{Normal version}
+Other features : \texttt{frac}, \texttt{numr}, \texttt{dnom}, \texttt{sups}, \texttt{subs}, \texttt{sinf}, \texttt{ordn}.
 
-\setmonofont{CascadiaMono}[Scale=MatchLowercase]
+\needspace{14\baselineskip}
+\section{Font Samples}
 
-\begin{lstlisting}[language=python,basicstyle=\footnotesize\ttfamily,commentstyle=\itshape\color{gray},keywordstyle=\bfseries\color{magenta},tabsize=4,frame=single]
-def Fibonacci(n) :
-  # Check if input is 0 then it will print incorrect input
-  if n < 0 :
-    print("Incorrect input")
-  elif n == 0 :
-    return 0
-  elif n == 1 or n == 2 :
-    return 1
-  else :
-    return Fibonacci(n-1) + Fibonacci(n-2)
-\end{lstlisting}
+\subsection{Cascadia Mono (no ligatures)}
 
-\subsection{SemiLight version}
+{\footnotesize\begin{tabular}{R{3.6cm}llll}
+	\rowcolor{mmmain}\hd{Weight (bold)} & \hd{Normal} & \hd{Italic} & \hd{Bold} & \hd{BoldItalic} \\
+	\vrowtt{ExtraLight (SemiLight)}{\cascadiamonoextralight}
+	\vrowtt{Light (Regular)}{\cascadiamonolight}
+	\vrowtt{SemiLight (SemiBold)}{\cascadiamonosemilight}
+	\vrowtt{Regular (Bold)}{\cascadiamono}
+	\vrowtt{SemiBold (Bold)}{\cascadiamonosemibold}
+	\vrowtt{Bold (Bold)}{\cascadiamonobold}
+\end{tabular}}
 
-\setmonofont{CascadiaMono-SemiLight}[Scale=MatchLowercase]
+\subsection{Cascadia Code (ligatures)}
 
-\begin{lstlisting}[language=python,basicstyle=\footnotesize\ttfamily,commentstyle=\itshape\color{gray},keywordstyle=\bfseries\color{magenta},tabsize=4,frame=single]
-def Fibonacci(n) :
-  # Check if input is 0 then it will print incorrect input
-  if n < 0 :
-    print("Incorrect input")
-  elif n == 0 :
-    return 0
-  elif n == 1 or n == 2 :
-    return 1
-  else :
-    return Fibonacci(n-1) + Fibonacci(n-2)
-\end{lstlisting}
+{\footnotesize\begin{tabular}{R{3.6cm}llll}
+	\rowcolor{mmmain}\hd{Weight (bold)} & \hd{Normal} & \hd{Italic} & \hd{Bold} & \hd{BoldItalic} \\
+	\vrowtt{ExtraLight (SemiLight)}{\cascadiacodeextralight}
+	\vrowtt{Light (Regular)}{\cascadiacodelight}
+	\vrowtt{SemiLight (SemiBold)}{\cascadiacodesemilight}
+	\vrowtt{Regular (Bold)}{\cascadiacode}
+	\vrowtt{SemiBold (Bold)}{\cascadiacodesemibold}
+	\vrowtt{Bold (Bold)}{\cascadiacodebold}
+\end{tabular}}
 
-\subsection{Light version}
+\needspace{14\baselineskip}
+\subsection{Text}
 
-\setmonofont{CascadiaMono-Light}[Scale=MatchLowercase]
+{\cascadiamonolight\footnotesize\raggedright\demotext\par}\medskip
+{\cascadiamono\footnotesize\raggedright\demotext\par}\medskip
+{\cascadiamono\itshape\footnotesize\raggedright\demotext\par}
 
-\begin{lstlisting}[language=python,basicstyle=\footnotesize\ttfamily,commentstyle=\itshape\color{gray},keywordstyle=\bfseries\color{magenta},tabsize=4,frame=single]
-def Fibonacci(n) :
-  # Check if input is 0 then it will print incorrect input
-  if n < 0 :
-    print("Incorrect input")
-  elif n == 0 :
-    return 0
-  elif n == 1 or n == 2 :
-    return 1
-  else :
-    return Fibonacci(n-1) + Fibonacci(n-2)
-\end{lstlisting}
+\needspace{12\baselineskip}
+\section{Ligatures}
 
-\subsection{ExtraLight version}
+\begin{tabular}{R{3.6cm}R{12.2cm}}
+	\rowcolor{mmmain}\hd{Version} & \hd{Sample} \\
+	Mono (no ligatures) & {\cascadiamono\ligtxt} \\
+	Code (ligatures)    & {\cascadiacode\ligtxt} \\
+\end{tabular}
 
-\setmonofont{CascadiaMono-ExtraLight}[Scale=MatchLowercase]
+\medskip
 
-\begin{lstlisting}[language=python,basicstyle=\footnotesize\ttfamily,commentstyle=\itshape\color{gray},keywordstyle=\bfseries\color{magenta},tabsize=4,frame=single]
-def Fibonacci(n) :
-  # Check if input is 0 then it will print incorrect input
-  if n < 0 :
-    print("Incorrect input")
-  elif n == 0 :
-    return 0
-  elif n == 1 or n == 2 :
-    return 1
-  else :
-    return Fibonacci(n-1) + Fibonacci(n-2)
-\end{lstlisting}
+\begin{tabular}{R{3.6cm}ll}
+	\rowcolor{mmmain}\hd{Typed} & \hd{Mono} & \hd{Code} \\
+	\texttt{->}  & {\cascadiamono ->}  & {\cascadiacode ->} \\
+	\texttt{=>}  & {\cascadiamono =>}  & {\cascadiacode =>} \\
+	\texttt{!=}  & {\cascadiamono !=}  & {\cascadiacode !=} \\
+	\texttt{<=}  & {\cascadiamono <=}  & {\cascadiacode <=} \\
+	\texttt{>=}  & {\cascadiamono >=}  & {\cascadiacode >=} \\
+	\texttt{<->} & {\cascadiamono <->} & {\cascadiacode <->} \\
+	\texttt{|>}  & {\cascadiamono |>}  & {\cascadiacode |>} \\
+\end{tabular}
 
-\pagebreak
+\begin{tipbox}[title={Ligatures and listings}]
+The \texttt{listings} package typesets the characters one by one, which may prevent the \texttt{calt} ligatures in a listing : check the result before using \emph{Code} for code listings.
+\end{tipbox}
 
-\section{Algorithm code, with ligatures}
+\section{Notes}
 
-\setmonofont{CMU Typewriter Text}[Scale=MatchLowercase]
+\begin{tipbox}[title={Installation}]
+The 12 \texttt{.otf} files must be in a place where \texttt{LuaLaTeX} or \texttt{XeLaTeX} find them (for example within folder  \texttt{fonts/opentype/public/cascadiacode/} in a \texttt{TEXMF} tree, or the system fonts).
 
-Regular version of the fonts, with ligatures enable, can be uses with \texttt{code} alias (\lstinline[language={[latex]TeX},basicstyle=\ttfamily]|\cascadiacode|).
-
-\makeatletter
-\renewcommand*\verbatim@nolig@list{}
-\makeatother
-
-\begin{lstlisting}[language=python,basicstyle=\footnotesize\cascadiacode,commentstyle=\itshape\color{gray},keywordstyle=\bfseries\color{magenta},tabsize=4,frame=single,columns=flexible,showstringspaces=false]
-\lstset{
-  language=python,
-  basicstyle=\footnotesize\cascadiacode,
-  commentstyle=\itshape\color{gray},
-  keywordstyle=\bfseries\color{magenta},
-  tabsize=4,
-  frame=single,
-  columns=flexible,
-  showstringspaces=false
-}
-\end{lstlisting}
-\begin{lstlisting}[language=python,basicstyle=\footnotesize\cascadiacode,commentstyle=\itshape\color{gray},keywordstyle=\bfseries\color{magenta},tabsize=4,frame=single,columns=flexible,showstringspaces=false]
-const similar = "oO08 iIlL1 g9qCGQ"
-const diacritics_etc = "â é ù ï ø ç Ã Ē Æ œ"
-
-window.toggleFavorite = (alias) => {
-  try {
-    let favorites = JSON.parse(localStorage.getItem('favorites')) || []
-    if (favorites.indexOf(alias) > -1) {
-      favorites = favorites.filter((v) => {
-        return v !== alias
-      })
-    } else {
-      favorites.push(alias)
-    }
-    localStorage.setItem('favorites', JSON.stringify(Array.from(new Set(favorites))))
-  } catch (err) {
-    // eslint-disable-next-line no-console
-    console.error('could not save favorite', err)
-  }
-  renderSelectList()
-  return false
-}
-\end{lstlisting}
-
-\begin{lstlisting}[language=python,basicstyle=\footnotesize\cascadiacode,commentstyle=\itshape\color{gray},keywordstyle=\bfseries\color{magenta},tabsize=4,frame=single,columns=flexible,showstringspaces=false]
-def Fibonacci(n) :
-  # Check if input is 0 then it will print incorrect input
-  if n < 0 :
-    print("Incorrect input")
-  elif n == 0 :
-    return 0
-  elif 1 <= n <= 2 :
-    return 1
-  else :
-    return Fibonacci(n-1) + Fibonacci(n-2)
-\end{lstlisting}
-
-\pagebreak
-
+The package file and the 12 \texttt{.fontspec} files go in \texttt{tex/latex/cascadiamono-otf/}.
+\end{tipbox}
 
 \section{History}
 
-\setmonofont{CMU Typewriter Text}[Scale=MatchLowercase]
-
-\begin{verbatim}
-v0.3 Package loading with fontfamily + 'code' version
-v0.2 New weight options
-v0.1 Initial version
-\end{verbatim}
+\begin{lstlisting}[style=doc]
+v0.30a version aligned with the fonts (Cascadia Code 2111.001)
+       options weight, code (lig), zero, nott, scale, StylisticSet, RawFeature ;
+       families and config files for SemiBold and Bold ; slashed zero, ss01, ss02, ss20
+v0.3   previous version (xkeyval, scale option only)
+\end{lstlisting}
 
 \end{document}
