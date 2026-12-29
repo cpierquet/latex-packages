@@ -1,0 +1,186 @@
+% Author        : C. Pierquet
+% licence       : Released under the LaTeX Project Public License v1.3c or later, see http://www.latex-project.org/lppl.txt
+% licence emojis : MIT License (Microsoft Corporation), see https://github.com/microsoft/fluentui-emoji
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{fluentemoji}[2026/12/29 v0.1.0 LaTeX fluentemoji]
+
+%====history
+% 0.1.0: initial version (Fluent UI Emoji, key trim, option [nolist])
+
+%====packages
+\RequirePackage{graphicx}
+
+%====lengths (names kept for compatibility)
+\newlength{\fluentemojiDefaultTotalHeight}
+\newlength{\fluentemojiDefaultHeight}
+\newlength{\fluentemojiNormalHeight}
+\newlength{\fluentemojiDefaultDepth}
+\AtBeginDocument{%
+  \setlength{\fluentemojiDefaultHeight}{\fontcharht\font`X}%
+  \setlength{\fluentemojiNormalHeight}{\fontcharht\font`X}%
+  }
+
+%====suppress warnings
+\begingroup\expandafter\expandafter\expandafter\endgroup
+\expandafter\ifx\csname pdfsuppresswarningpagegroup\endcsname\relax
+\else
+  \pdfsuppresswarningpagegroup=1\relax
+\fi
+
+\ExplSyntaxOn
+
+%====variables
+\tl_new:N   \l__fluentemoji_name_tl
+\tl_new:N   \l__fluentemoji_page_tl
+\tl_new:N   \l__fluentemoji_height_tl
+\tl_new:N   \l__fluentemoji_strut_tl
+\tl_new:N   \l__fluentemoji_dstrut_tl
+\dim_new:N  \l__fluentemoji_height_dim
+\dim_new:N  \l__fluentemoji_depth_dim
+\box_new:N  \l__fluentemoji_box
+\seq_new:N  \l__fluentemoji_seq
+\bool_new:N \l__fluentemoji_nolist_bool
+\fp_new:N   \l__fluentemoji_trim_fp
+\fp_new:N   \g__fluentemoji_trimdefault_fp
+\dim_new:N  \g__fluentemoji_pagesize_dim
+\dim_new:N  \l__fluentemoji_trimdim_dim
+\tl_new:N   \l__fluentemoji_trimtl
+\box_new:N  \l__fluentemoji_tmpbox
+
+%====keys
+\keys_define:nn { fluentemoji }
+  {
+    height .tl_set:N  = \l__fluentemoji_height_tl ,
+    height .initial:n = dauto ,
+    strut  .tl_set:N  = \l__fluentemoji_strut_tl ,
+    strut  .initial:n = X ,
+    dstrut .tl_set:N  = \l__fluentemoji_dstrut_tl ,
+    dstrut .initial:n = qX ,
+      trim   .fp_set:N  = \l__fluentemoji_trim_fp ,
+  }
+
+%====package option : [nolist]
+\DeclareOption { nolist } { \bool_set_true:N \l__fluentemoji_nolist_bool }
+\ProcessOptions\relax
+
+%====message
+\msg_new:nnn { fluentemoji } { unknown-icon }
+  { Unknown~icon~'#1'. }
+
+%====registration of the icons : \defineFluentEmoji{page}{name}
+\NewDocumentCommand \defineFluentEmoji { m m }
+  { \cs_gset_nopar:cpn { __fluentemoji_page_ #2 } {#1} }
+
+%====inclusion of an emoji (#1 = unused, #2 = pdf file, #3 = includegraphics keys)
+\cs_new_protected:Npn \__fluentemoji_measure_page:n #1
+  {
+    \dim_compare:nNnT { \g__fluentemoji_pagesize_dim } = { \c_zero_dim }
+      {
+        \hbox_set:Nn \l__fluentemoji_tmpbox { \includegraphics [ page = 1 ] {#1} }
+        \dim_gset:Nn \g__fluentemoji_pagesize_dim { \box_wd:N \l__fluentemoji_tmpbox }
+      }
+  }
+
+%====trim (in units of the 32 grid, same on the 4 sides)
+\cs_new_protected:Npn \__fluentemoji_include:nnn #1#2#3
+  {
+    \cs_if_exist:cTF { __fluentemoji_page_ \l__fluentemoji_name_tl }
+      {
+        \tl_set_eq:Nc \l__fluentemoji_page_tl { __fluentemoji_page_ \l__fluentemoji_name_tl }
+        \fp_compare:nTF { \l__fluentemoji_trim_fp > 0 }
+          {
+            \__fluentemoji_measure_page:n {#2}
+            \dim_set:Nn \l__fluentemoji_trimdim_dim
+              { \fp_to_dim:n { \dim_to_fp:n { \g__fluentemoji_pagesize_dim } * \l__fluentemoji_trim_fp / 32 } }
+            \tl_set:Nx \l__fluentemoji_trimtl
+              { \dim_to_decimal_in_bp:n { \l__fluentemoji_trimdim_dim } bp }
+            \use:x
+              {
+                \exp_not:N \includegraphics
+                  [ page = \l__fluentemoji_page_tl ,
+                    trim = { \l__fluentemoji_trimtl \c_space_tl \l__fluentemoji_trimtl \c_space_tl
+                             \l__fluentemoji_trimtl \c_space_tl \l__fluentemoji_trimtl } ,
+                    \exp_not:n {#3} ]
+                  {#2}
+              }
+          }
+          { \includegraphics [ page = \l__fluentemoji_page_tl , #3 ] {#2} }
+      }
+      { \msg_error:nnV { fluentemoji } { unknown-icon } \l__fluentemoji_name_tl }
+  }
+
+%====inclusion with the pdf file (#1 = includegraphics keys)
+\cs_new_protected:Npn \__fluentemoji_variants:n #1
+  { \__fluentemoji_include:nnn { } { fluentemoji-all.pdf } {#1} }
+
+\cs_new_protected:Npn \__fluentemoji_include:nn #1#2
+  { \__fluentemoji_variants:n { height = #1 , #2 } }
+
+%====height / depth (#1 = extra includegraphics keys)
+\cs_new_protected:Npn \__fluentemoji_typeset:n #1
+  {
+    \str_if_eq:VnTF \l__fluentemoji_height_tl { auto }
+      {
+        % height of the strut
+        \hbox_set:Nn \l__fluentemoji_box { \l__fluentemoji_strut_tl }
+        \dim_set:Nn \l__fluentemoji_height_dim { \box_ht:N \l__fluentemoji_box }
+        \__fluentemoji_include:nn { \l__fluentemoji_height_dim } {#1}
+      }
+      {
+        \str_if_eq:VnTF \l__fluentemoji_height_tl { dauto }
+          {
+            % total height and depth of the dstrut
+            \hbox_set:Nn \l__fluentemoji_box { \l__fluentemoji_dstrut_tl }
+            \dim_set:Nn \l__fluentemoji_depth_dim { \box_dp:N \l__fluentemoji_box }
+            \dim_set:Nn \l__fluentemoji_height_dim { \box_ht:N \l__fluentemoji_box + \box_dp:N \l__fluentemoji_box }
+            \raisebox { - \l__fluentemoji_depth_dim }
+              { \__fluentemoji_include:nn { \l__fluentemoji_height_dim } {#1} }
+          }
+          {
+            \seq_set_split:NnV \l__fluentemoji_seq { / } \l__fluentemoji_height_tl
+            \int_compare:nNnTF { \seq_count:N \l__fluentemoji_seq } > { 1 }
+              {
+                % height/depth given manually
+                \dim_set:Nn \l__fluentemoji_height_dim { \seq_item:Nn \l__fluentemoji_seq { 1 } }
+                \dim_set:Nn \l__fluentemoji_depth_dim  { \seq_item:Nn \l__fluentemoji_seq { 2 } }
+                \raisebox { \l__fluentemoji_depth_dim }
+                  { \__fluentemoji_include:nn { \l__fluentemoji_height_dim } {#1} }
+              }
+              {
+                \dim_set:Nn \l__fluentemoji_height_dim { \l__fluentemoji_height_tl }
+                \__fluentemoji_include:nn { \l__fluentemoji_height_dim } {#1}
+              }
+          }
+      }
+  }
+
+%====main macro
+\NewDocumentCommand \fluentemojidefaulttrim { m }
+  { \fp_gset:Nn \g__fluentemoji_trimdefault_fp {#1} }
+
+\NewDocumentCommand \fluentemoji { O{} D<>{} m }
+  {
+    \group_begin:
+      \fp_set_eq:NN \l__fluentemoji_trim_fp \g__fluentemoji_trimdefault_fp
+      \keys_set:nn { fluentemoji } {#1}
+      \tl_set:Nn \l__fluentemoji_name_tl {#3}
+      \__fluentemoji_typeset:n {#2}
+    \group_end:
+  }
+
+%====loading of the list of the icons
+\cs_new_protected:Npn \__fluentemoji_load_list:
+  {
+    \bool_if:NF \l__fluentemoji_nolist_bool
+      {
+        \ExplSyntaxOff
+        \input { fluentemoji-list.def }
+        \ExplSyntaxOn
+      }
+  }
+\__fluentemoji_load_list:
+
+\ExplSyntaxOff
+
+\endinput
