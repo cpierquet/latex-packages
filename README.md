@@ -2,6 +2,7 @@
 
 https://ctan.org/author/pierquet
 
+* allo-otf
 * calculatoritems
 * cascadiamono-otf
 * circularglyphs
@@ -21,6 +22,7 @@ https://ctan.org/author/pierquet
 * JeuxCartes
 * logoetalab
 * lucide-icons
+* maplemono-otf
 * mathador
 * nodepthtext
 * openmoji

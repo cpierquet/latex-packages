@@ -1,0 +1,8 @@
+\defaultfontfeatures[cascadiacode-semibold]
+   {Extension=.otf,
+    UprightFont=CascadiaCode-SemiBold,
+    ItalicFont=CascadiaCode-SemiBoldItalic,
+    BoldFont=CascadiaCode-Bold,
+    BoldItalicFont=CascadiaCode-BoldItalic,
+    Contextuals=Alternate
+}

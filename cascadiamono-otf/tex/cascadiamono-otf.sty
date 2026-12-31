@@ -1,29 +1,97 @@
 % cascadiamono-otf.sty
-% C. Pierquet 2025
+% C. Pierquet 2025-2026
+% Cascadia Code / Cascadia Mono fonts (https://github.com/microsoft/cascadia-code,
+% SIL Open Font License 1.1), OpenType files CascadiaCode-<Weight>[Italic].otf
 % This file is distributed under the terms of the LaTeX Project Public
 % License from CTAN archives in directory  macros/latex/base/lppl.txt.
 % Either version 1.3 or, at your option, any later version.
+%
+% "Mono" = Cascadia Code without the coding ligatures (calt switched off).
+% Weights: ExtraLight, Light, SemiLight, Regular, SemiBold, Bold (with real italics).
+%
+% Options:
+%   weight=       weight of the default monospace font (default Regular)
+%   code (lig)    the default monospace font has the ligatures (default: Mono, no ligatures)
+%   zero          slashed zero (the default zero is dotted)
+%   nott          does not set the default monospace font (only the families)
+%   scale=        scale (default MatchLowercase)
+%   StylisticSet=, RawFeature=   other fontspec features (added to all fonts)
 
-\ProvidesPackage{cascadiamono-otf}[2025/01/10 v0.3 Supports cascadiamono fonts for lualatex and xelatex.] 
+\ProvidesPackage{cascadiamono-otf}[2026/12/28 v0.30a Supports Cascadia Code / Cascadia Mono fonts for lualatex and xelatex (v2111.001)]
 
-\RequirePackage{xkeyval}
-
-\newcommand*{\CascadiaMono@scale}{MatchLowercase}
-\DeclareOptionX{scale}{\renewcommand*{\CascadiaMono@scale}{#1}}
-\ProcessOptionsX\relax
-
+\RequirePackage{iftex}
+\RequireTUTeX
 \RequirePackage{fontspec}
-\defaultfontfeatures{
-  HyphenChar = None,
-  Scale      = \CascadiaMono@scale}
+
+\makeatletter
+\def\CASCADIA@weight{Regular}
+\def\CASCADIA@scale{MatchLowercase}
+\def\CASCADIA@feat{}
+\newif\ifCASCADIA@nott
+\newif\ifCASCADIA@code
+\newif\ifCASCADIA@zero
+\newcommand*{\CASCADIA@addfeat}[2]{\g@addto@macro\CASCADIA@feat{,#1={#2}}}
+
+\DeclareKeys
+{
+  weight.code       = \def\CASCADIA@weight{#1}                  ,% ExtraLight, Light, SemiLight, Regular, SemiBold, Bold
+  scale.code        = \def\CASCADIA@scale{#1}                   ,%
+  nott.if           = CASCADIA@nott                             ,%
+  code.if           = CASCADIA@code                             ,% ligatures for the default monofont
+  lig.if            = CASCADIA@code                             ,% alias of code
+  zero.if           = CASCADIA@zero                             ,%
+  StylisticSet.code = \CASCADIA@addfeat{StylisticSet}{#1}       ,%
+  RawFeature.code   = \CASCADIA@addfeat{RawFeature}{#1}
+}
+\ProcessKeyOptions
+
+\ifCASCADIA@zero \g@addto@macro\CASCADIA@feat{,Numbers=SlashedZero}\fi
+
+\edef\CASCADIA@all{HyphenChar=None,Scale=\CASCADIA@scale\CASCADIA@feat}
+\expandafter\defaultfontfeatures\expandafter{\CASCADIA@all}
+
+%====default monofont: file names of the fontspec configs
+% Mono   : CascadiaMono, CascadiaMono-<Weight>        Code : cascadiacode, cascadiacode-<weight>
+\ifCASCADIA@nott
+\else
+  \def\CASCADIA@regular{Regular}
+  \expandafter\lowercase\expandafter{\expandafter\def\expandafter\CASCADIA@lcweight\expandafter{\CASCADIA@weight}}
+  \ifCASCADIA@code
+    \ifx\CASCADIA@weight\CASCADIA@regular
+      \def\CASCADIA@name{cascadiacode}
+    \else
+      \edef\CASCADIA@name{cascadiacode-\CASCADIA@lcweight}
+    \fi
+  \else
+    \ifx\CASCADIA@weight\CASCADIA@regular
+      \def\CASCADIA@name{CascadiaMono}
+    \else
+      \edef\CASCADIA@name{CascadiaMono-\CASCADIA@weight}
+    \fi
+  \fi
+  \edef\CASCADIA@file{CascadiaCode-\CASCADIA@weight.otf}
+  \expandafter\IfFontExistsTF\expandafter{\CASCADIA@file}{%
+    \expandafter\setmonofont\expandafter{\CASCADIA@name}%
+  }{%
+    \PackageWarning{cascadiamono-otf}{Font file '\CASCADIA@file' not found (check the weight)}%
+  }%
+\fi
+
+%====font families, Mono (no ligatures)
 \newfontfamily\cascadiamono{CascadiaMono}
-\newfontfamily\cascadiamonosemilight{CascadiaMono-SemiLight}
-\newfontfamily\cascadiamonolight{CascadiaMono-Light}
 \newfontfamily\cascadiamonoextralight{CascadiaMono-ExtraLight}
+\newfontfamily\cascadiamonolight{CascadiaMono-Light}
+\newfontfamily\cascadiamonosemilight{CascadiaMono-SemiLight}
+\newfontfamily\cascadiamonosemibold{CascadiaMono-SemiBold}
+\newfontfamily\cascadiamonobold{CascadiaMono-Bold}
+%====font families, Code (ligatures)
 \newfontfamily\cascadiacode{cascadiacode}
-\newfontfamily\cascadiacodesemilight{cascadiacode-semilight}
-\newfontfamily\cascadiacodelight{cascadiacode-light}
 \newfontfamily\cascadiacodeextralight{cascadiacode-extralight}
+\newfontfamily\cascadiacodelight{cascadiacode-light}
+\newfontfamily\cascadiacodesemilight{cascadiacode-semilight}
+\newfontfamily\cascadiacodesemibold{cascadiacode-semibold}
+\newfontfamily\cascadiacodebold{cascadiacode-bold}
 \defaultfontfeatures{}
+\makeatother
 
 \endinput
