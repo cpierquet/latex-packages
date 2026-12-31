@@ -1,56 +1,59 @@
-# maplemono-otf
+maplemono-otf fonts
+===================
 
-Support of the **Maple Mono** fonts (v7.900, OpenType, 8 weights with true italics) for `LuaLaTeX` and `XeLaTeX`.
+## Description
 
-- Fonts: <https://github.com/subframe7536/maple-font>, SIL Open Font License 1.1.
-- Fonts are **not** bundled: install the 16 OTF files (`MapleMono-Thin`, `-ExtraLight`, `-Light`, `-Regular`, `-Medium`, `-SemiBold`, `-Bold`, `-ExtraBold` and the matching `...Italic` files, `MapleMono-Italic` for Regular) or put them in a `fonts/` folder of your TeX tree.
-- The version of the package follows the version of the fonts (7.900).
+`maplemono-otf` is a font family with mono/code support (actual version v8.005).
+Official site is https://github.com/subframe7536/maple-font.
+Maple Mono typeface family are available under the SIL Open Font License 1.1 license.
 
-## Which build of the fonts?
+## Contents
 
-Maple Mono is released in several builds (ligatures or not, hinted or not, with Nerd Font symbols...). This package targets the **OTF build with ligatures** (`config.json` with `"ligature": true`, features not frozen). The ligatures are in `calt`: active by default, switched off with `Contextuals=AlternateOff`. The same font files therefore serve both the "ligature" and "no ligature" versions.
-
-## Files
-
-- `tex/maplemono-otf.sty` : package
-- `tex/MapleMono.fontspec` (Regular), `-Thin`, `-ExtraLight`, `-Light`, `-Medium`, `-SemiBold`, `-Bold`, `-ExtraBold` : with ligatures
-- `tex/MapleMonoNoLIG.fontspec` (Regular), `-Thin`, ... `-ExtraBold` : without ligatures
-- `doc/maplemono-otf-doc.tex` : documentation (`lualatex`)
-
-Bold is mapped three weights further (limited to Bold): Thin to Regular, ExtraLight to Medium, Light to SemiBold, Regular/Medium/SemiBold/Bold to Bold, ExtraBold to ExtraBold. Italics use the real italic files of the matching weights.
+* the `tex/`   directory holds the fontspec configuration files and the .sty file;
+* the `doc/`   directory holds short documentation with samples;
+* the `font/`  directory holds the font files (16 OTF files `MapleMono-<Weight>[Italic].otf`: Thin, ExtraLight, Light, Regular, Medium, SemiBold, Bold, ExtraBold, with true italics; `MapleMono-Italic.otf` for the Regular italic) and the license `OFL.txt`. They come from the official release (`MapleMono-OTF.zip`, default preset with ligatures).
 
 ## Usage
+
+lualatex/xelatex and fontspec are necessary in order to use Maple Mono fonts.
+
+Ligatures (feature `calt`) are active by default, and can be disabled (`nolig`); the same font files serve both versions.
 
 ```latex
 \usepackage{maplemono-otf}                      % default monofont = Regular, ligatures
 \usepackage[nolig,weight=Light]{maplemono-otf}  % Light, no ligatures
-\usepackage[nott]{maplemono-otf}                % only fontspec files + font families, no default monofont
+\usepackage[nott]{maplemono-otf}                % only fontspec files and font families
 ```
 
-| Option | Effect |
-|---|---|
-| `weight=...` | weight of the default monofont: `Thin`, `ExtraLight`, `Light`, `Regular` (default), `Medium`, `SemiBold`, `Bold`, `ExtraBold` |
-| `nolig` (alias `noligatures`) | disables the ligatures (`Contextuals=AlternateOff`) |
-| `zero` | slashed zero (`Numbers=SlashedZero`) |
-| `nott` | does not set the default monofont (only fontspec files and families) |
-| `scale=...` | scale (default `MatchLowercase`) |
-| `StylisticSet`, `CharacterVariant`, `RawFeature` | other fontspec features |
+Options: `weight=` (Thin, ExtraLight, Light, Regular, Medium, SemiBold, Bold, ExtraBold), `nolig` (alias `noligatures`), `zero` (slashed zero), `nott` (no default monofont), `scale=` (default `MatchLowercase`), `StylisticSet`, `CharacterVariant`, `RawFeature`.
 
-Families (always defined): `\maplemono`, `\maplemonothin`, `\maplemonoextralight`, `\maplemonolight`, `\maplemonomedium`, `\maplemonosemibold`, `\maplemonobold`, `\maplemonoextrabold`.
+Font families: `\maplemono`, `\maplemonothin`, `\maplemonoextralight`, `\maplemonolight`, `\maplemonomedium`, `\maplemonosemibold`, `\maplemonobold`, `\maplemonoextrabold`.
 
-With fontspec only:
+Features of the fonts: `ss01`-`ss13`, `cv01`-`cv13`, `cv31`-`cv47` (italic), `cv61`-`cv69`, `zero`, `frac`, `numr`, `dnom`, `sups`, `subs`, `sinf`, `ordn`, `case`.
 
-```latex
-\usepackage{fontspec}
-\setmonofont{MapleMono}[Scale=MatchLowercase]         % ligatures
-\setmonofont{MapleMonoNoLIG}[Scale=MatchLowercase]    % no ligatures
-\setmonofont{MapleMono-Light}[Scale=MatchLowercase]
-```
+## Installation
 
-## Features of the fonts
+This package is meant to be installed automatically by TeXLive, MikTeX, etc.  
+Otherwise, `maplemono-otf` can be installed under TEXMFHOME or TEXMFLOCAL, f.i.
 
-`ss01`-`ss11` (ligature variants), `cv01`-`cv11`, `cv31`-`cv44`, `cv61`-`cv66` (shape variants), `zero`, plus `frac`, `numr`, `dnom`, `sups`, `subs`, `sinf`, `ordn`, `case`. See the project documentation for the details of each `cv`.
++ sty file (`tex/*.sty`) in directory `texmf-local/tex/latex/maplemono-otf/`
++ fontspec files (`tex/*.fontspec`) in directory `texmf-local/tex/latex/maplemono-otf/`
++ documentation (from doc/ directory) in `texmf-local/doc/fonts/.../maplemono-otf/`
++ font files (from font/ directory) in `texmf-local/fonts/opentype/.../maplemono-otf/`
+
+Don't forget to rebuild the file database (mktexlsr or so) if you install under TEXMFLOCAL.  
+Finally, you may want to make the system font database aware of the Maple Mono fonts (fontconfig under Linux).
 
 ## License
 
-Package files: LPPL 1.3 or later.
+* Files are distributed under the terms of the LaTeX Project
+Public License from CTAN archives in directory macros/latex/base/lppl.txt.  
+Either version 1.3 or, at your option, any later version.  
+Maple Mono family typeface are available under the SIL Open Font License 1.1 license.
+
+## Changes
+* v8.005 (experimental).
+
+---
+Copyright 2026 C. Pierquet
+E-mail: cpierquet (at) outlook (dot) fr
