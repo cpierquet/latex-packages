@@ -36,8 +36,8 @@
 \usepackage[margin=1.5cm]{geometry}
 \setlength{\parindent}{0pt}
 
-\def\TPversion{0.1.2}
-\def\TPdate{14 septembre 2024}
+\def\TPversion{0.2.0}
+\def\TPdate{31 décembre 2026}
 \usepackage{tcolorbox}
 
 
@@ -68,9 +68,9 @@
 				{\LARGE Des panneaux de signalisation} \\
 				{\LARGE routière, au format vectoriel .} \\
 			\end{tabular}
-			
+
 			\medskip
-			
+
 			{\small \texttt{Version \TPversion{} -- \TPdate}}
 		\end{center}
 	\end{tcolorbox}
@@ -81,7 +81,7 @@
 	\begin{tabular}{c}
 	\texttt{Cédric Pierquet}\\
 	{\ttfamily c pierquet -- at -- outlook . fr}\\
-	\texttt{\url{https://github.com/cpierquet/PanneauxRoute}}
+	\texttt{\url{https://github.com/cpierquet/latex-packages/tree/main/panneauxroute}}
 \end{tabular}
 \end{center}
 
@@ -123,23 +123,27 @@ L'idée est de proposer des panneaux de signalisation routière pour des documen
 
 \smallskip
 
-Les panneaux sont au format \MontreCode{pdf}, obtenu à l'aide de fichiers \MontreCode{svg}, donc au format vectoriel, avec comme sources :
+Les panneaux proviennent des fichiers \MontreCode{pdf} détourés (vectoriels, fond transparent) mis à disposition par le \textbf{Cerema}, et sont regroupés \textbf{par famille} dans des \MontreCode{pdf} fusionnés (une page par panneau).
 
 \medskip
 
 \begin{itemize}
-	\item \og Annexe de l’Arrêté interministériel du 24 novembre 1967 \fg{} ;  \hfill\href{https://equipementsdelaroute.cerema.fr/version-consolidee-de-l-arrete-du-24-novembre-1967-a537.html}{[lien]}
-	\item Le travail de Bertrand Bouteilles, sur le site de geoinformations.\hfill\href{https://www.geoinformations.developpement-durable.gouv.fr/panneaux-routiers-au-format-svg-et-png-par-a2688.html}{[lien]}
-	\item les fichiers \MontreCode{svg} de base sont proposés sous licence CC BY-SA 3.0.\hfill\href{http://sig974.free.fr/?p=1520}{[lien]}
+	\item Source : Cerema, \og Signalisation routière : panneaux \fg{} ;  \hfill\href{https://equipementsdelaroute.cerema.fr/}{[lien]}
+	\item Licence : \textbf{Licence Ouverte 2.0} (Etalab) ;  \hfill\href{https://www.etalab.gouv.fr/licence-ouverte-open-licence/}{[lien]}
+	\item Fichiers modifiés : fond retiré, regroupement par famille, textes vectorisés (\MontreCode{C23}, \MontreCode{SC8\_19}).
 \end{itemize}
 
 \subsection{Historique}
 
-\verb|v0.1.2|~:~~~~Nouveaux panneaux
+\verb|v0.2.0|~:~Refonte : nouvelle source (Cerema), \MontreCode{pdf} fusionnés par famille
 
-\verb|v0.1.1|~:~~~~Ajout du panneau B14 (80) pour la limitation de vitesse 80
+\verb|      |~:~Fichiers \MontreCode{def} (listes et alias), hauteurs \MontreCode{auto}/\MontreCode{dauto}/manuelle
 
-\verb|v0.1.0|~:~~~~Version initiale
+\verb|v0.1.2|~:~Nouveaux panneaux
+
+\verb|v0.1.1|~:~Ajout du panneau B14 (80) pour la limitation de vitesse 80
+
+\verb|v0.1.0|~:~Version initiale
 
 \subsection{Chargement}
 
@@ -147,6 +151,31 @@ Le package se charge dans le préambule, via \MontreCode{\textbackslash usepacka
 
 \begin{codehigh}[language=latex/latex3,style/main=cyan!5,style/code=cyan!5]
 \usepackage{PanneauxRoute}
+\end{codehigh}
+
+Les panneaux sont répartis en \textbf{familles}, chacune dans un \MontreCode{pdf} fusionné \MontreCode{PanneauxRoute-<famille>.pdf}, avec un fichier de liste \MontreCode{PanneauxRoute-list-<famille>.def} (code du panneau $\to$ page). Par défaut, toutes les familles sont chargées ; des options permettent d'alléger :
+
+\begin{center}
+\begin{tblr}{hlines,vlines,colspec={Q[c,m,12mm]X[l,m]Q[c,m,12mm]X[l,m]},row{1}={cyan!5,font=\sffamily}}
+	Option & Famille & Option & Famille \\
+	\texttt{A} & Danger (30) & \texttt{C} & Indication (74) \\
+	\texttt{AB} & Intersection et priorité (9) & \texttt{CE} & Services (42) \\
+	\texttt{AK} & Danger temporaire (10) & \texttt{X} & Divers : codes de l'ancien package sans équivalent Cerema (32) \\
+	\texttt{B} & Interdiction, obligation, fins (108) & \texttt{all} & Toutes les familles (défaut) \\
+\end{tblr}
+\end{center}
+
+L'option \MontreCode{nolist} évite le chargement des listes : les panneaux se déclarent alors à la main, avec \MontreCode{\textbackslash definePanneauRoute} (famille, page dans le \MontreCode{pdf}, code). L'option \MontreCode{noalias} évite le chargement de \MontreCode{PanneauxRoute-alias.def} (donc sans les commandes \MontreCode{\textbackslash pr<NomPanneau>}).
+
+\begin{codehigh}[language=latex/latex3,style/main=cyan!5,style/code=cyan!5]
+\usepackage[nolist]{PanneauxRoute}
+\definePanneauRoute{B}{12}{B14_50}
+\end{codehigh}
+
+Exemple de chargement allégé :
+
+\begin{codehigh}[language=latex/latex3,style/main=cyan!5,style/code=cyan!5]
+\usepackage[A,AB,B]{PanneauxRoute}
 \end{codehigh}
 
 \subsection{Commandes et utilisation}
@@ -167,11 +196,30 @@ Chaque panneau (disponible) est disponible au format \MontreCode{pdf} (vectoriel
 \AffPanneau{A3b} ou \prChausRetG
 \end{demohigh}
 
-Les deux commandes permettent d'insérer un panneau avec une hauteur de 1.15~cm, mais la taille du panneau peut-être modifiée grâce à un argument optionnel, et entre \MontreCode{[...]}, compatible avec les options de \MontreCode{\textbackslash includegraphics} (comme \MontreCode{scale}, \MontreCode{height} ou \MontreCode{width}).
+Les deux commandes permettent d'insérer un panneau avec une hauteur de 1.15~cm, mais la taille du panneau peut-être modifiée grâce à un argument optionnel, et entre \MontreCode{[...]}, compatible avec les options de \MontreCode{\textbackslash includegraphics} (comme \MontreCode{scale} ou \MontreCode{width}), et avec la clé \MontreCode{height} décrite ci-dessous.
 
 \medskip
 
-Par défaut (dû à \MontreCode{\textbackslash includegraphics}) les \textit{images} sont placées sur la ligne de base, mais avec \MontreCode{\textbackslash raisebox} ou \MontreCode{\textbackslash vcenter}, on peut décaler le panneau verticalement.
+\subsubsection*{Hauteur du panneau}
+
+La clé \MontreCode{height} accepte plusieurs modes (comme pour \MontreCode{\textbackslash ceicon}) :
+
+\begin{center}
+\begin{tblr}{hlines,vlines,colspec={Q[l,m,32mm]X[l,m]},row{1}={cyan!5,font=\sffamily}}
+	Valeur & Effet \\
+	\texttt{height=1.15cm} & hauteur donnée (défaut), le panneau est posé sur la ligne de base \\
+	\texttt{height=auto} & hauteur d'un \texttt{X} de la police courante (clé \texttt{strut}), sur la ligne de base \\
+	\texttt{height=dauto} & hauteur + profondeur de \texttt{qX} (clé \texttt{dstrut}), le panneau descend sous la ligne de base \\
+	\texttt{height=h/d} & hauteur \texttt{h} et décalage vertical \texttt{d} manuels, par exemple \texttt{height=1cm/-2pt} \\
+\end{tblr}
+\end{center}
+
+\begin{demohigh}[language=latex/latex3,style/main=cyan!5,style/code=cyan!5,style/demo=cyan!5]
+Vitesse \AffPanneau[height=auto]{B14_50} ou \AffPanneau[height=dauto]{B14_50}, puis
+\prVirDroit[height=1cm/-2pt] et \AffPanneau[height=1.5cm]{A3b}.
+\end{demohigh}
+
+Les autres clés sont transmises à \MontreCode{\textbackslash includegraphics}. Par défaut (dû à \MontreCode{\textbackslash includegraphics}) les \textit{images} sont placées sur la ligne de base, mais avec \MontreCode{\textbackslash raisebox} ou \MontreCode{\textbackslash vcenter}, on peut décaler le panneau verticalement.
 
 \begin{demohigh}[language=latex/latex3,style/main=cyan!5,style/code=cyan!5,style/demo=cyan!5]
 \raisebox{-0.2\height}{\AffPanneau[height=2ex]{B2b}} donne pareil que \raisebox{-0.2\height}{\prInterdTournD[height=2ex]}

@@ -1,0 +1,10 @@
+%% PanneauxRoute - liste de la famille AB (generee) : \definePanneauRoute{famille}{page}{code}
+\definePanneauRoute{AB}{1}{AB1}
+\definePanneauRoute{AB}{2}{AB2}
+\definePanneauRoute{AB}{3}{AB3a}
+\definePanneauRoute{AB}{4}{AB3b}
+\definePanneauRoute{AB}{5}{AB4}
+\definePanneauRoute{AB}{6}{AB5}
+\definePanneauRoute{AB}{7}{AB6}
+\definePanneauRoute{AB}{8}{AB7}
+\definePanneauRoute{AB}{9}{AB25}

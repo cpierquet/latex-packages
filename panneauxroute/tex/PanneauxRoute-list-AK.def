@@ -1,0 +1,11 @@
+%% PanneauxRoute - liste de la famille AK (generee) : \definePanneauRoute{famille}{page}{code}
+\definePanneauRoute{AK}{1}{AK2}
+\definePanneauRoute{AK}{2}{AK3}
+\definePanneauRoute{AK}{3}{AK4}
+\definePanneauRoute{AK}{4}{AK5}
+\definePanneauRoute{AK}{5}{AK14}
+\definePanneauRoute{AK}{6}{AK17}
+\definePanneauRoute{AK}{7}{AK22}
+\definePanneauRoute{AK}{8}{AK30}
+\definePanneauRoute{AK}{9}{AK31}
+\definePanneauRoute{AK}{10}{AK32}
