@@ -3,10 +3,11 @@
 % licence emojis : MIT License (Microsoft Corporation), see https://github.com/microsoft/fluentui-emoji
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{fluentemoji}[2026/12/29 v0.1.0 LaTeX fluentemoji]
+\ProvidesPackage{fluentemoji}[2027/01/01 v0.1.1 LaTeX fluentemoji]
 
 %====history
 % 0.1.0: initial version (Fluent UI Emoji, key trim, option [nolist])
+% 0.1.1: style high contrast (key style=flat|highcontrast, options [flat] / [highcontrast], \fluentemojisetup)
 
 %====packages
 \RequirePackage{graphicx}
@@ -42,6 +43,9 @@
 \seq_new:N  \l__fluentemoji_seq
 \bool_new:N \l__fluentemoji_nolist_bool
 \fp_new:N   \l__fluentemoji_trim_fp
+\tl_new:N   \l__fluentemoji_style_tl
+\tl_new:N   \g__fluentemoji_style_tl
+\tl_gset:Nn \g__fluentemoji_style_tl { flat }
 \fp_new:N   \g__fluentemoji_trimdefault_fp
 \dim_new:N  \g__fluentemoji_pagesize_dim
 \dim_new:N  \l__fluentemoji_trimdim_dim
@@ -57,10 +61,21 @@
     strut  .initial:n = X ,
     dstrut .tl_set:N  = \l__fluentemoji_dstrut_tl ,
     dstrut .initial:n = qX ,
-      trim   .fp_set:N  = \l__fluentemoji_trim_fp ,
+    trim   .fp_set:N  = \l__fluentemoji_trim_fp ,
+    style  .choices:nn = { flat , highcontrast }
+      { \tl_set:Nx \l__fluentemoji_style_tl { \l_keys_choice_tl } } ,
   }
 
-%====package option : [nolist]
+%setup of the default style (global)
+\keys_define:nn { fluentemoji / setup }
+  {
+    style  .choices:nn = { flat , highcontrast }
+      { \tl_gset:Nx \g__fluentemoji_style_tl { \l_keys_choice_tl } } ,
+  }
+
+%====package options : [nolist], [flat], [highcontrast]
+\DeclareOption { flat }         { \tl_gset:Nn \g__fluentemoji_style_tl { flat } }
+\DeclareOption { highcontrast } { \tl_gset:Nn \g__fluentemoji_style_tl { highcontrast } }
 \DeclareOption { nolist } { \bool_set_true:N \l__fluentemoji_nolist_bool }
 \ProcessOptions\relax
 
@@ -112,7 +127,11 @@
 
 %====inclusion with the pdf file (#1 = includegraphics keys)
 \cs_new_protected:Npn \__fluentemoji_variants:n #1
-  { \__fluentemoji_include:nnn { } { fluentemoji-all.pdf } {#1} }
+  {
+    \str_if_eq:VnTF \l__fluentemoji_style_tl { highcontrast }
+      { \__fluentemoji_include:nnn { } { fluentemoji-highcontrast-all.pdf } {#1} }
+      { \__fluentemoji_include:nnn { } { fluentemoji-all.pdf } {#1} }
+  }
 
 \cs_new_protected:Npn \__fluentemoji_include:nn #1#2
   { \__fluentemoji_variants:n { height = #1 , #2 } }
@@ -159,10 +178,14 @@
 \NewDocumentCommand \fluentemojidefaulttrim { m }
   { \fp_gset:Nn \g__fluentemoji_trimdefault_fp {#1} }
 
+\NewDocumentCommand \fluentemojisetup { m }
+  { \keys_set:nn { fluentemoji / setup } {#1} }
+
 \NewDocumentCommand \fluentemoji { O{} D<>{} m }
   {
     \group_begin:
       \fp_set_eq:NN \l__fluentemoji_trim_fp \g__fluentemoji_trimdefault_fp
+      \tl_set_eq:NN \l__fluentemoji_style_tl \g__fluentemoji_style_tl
       \keys_set:nn { fluentemoji } {#1}
       \tl_set:Nn \l__fluentemoji_name_tl {#3}
       \__fluentemoji_typeset:n {#2}

@@ -723,7 +723,8 @@
   Step=\def\pflstepcurve{#1},%
   Name=\def\pflnamecurve{#1},
   H=\def\pflhderiv{#1},%
-  TraceStyle=\def\pflsplinestyle{#1}
+  TraceStyle=\def\pflsplinestyle{#1},%
+  TikzOpts=\tikzset{tkzgrphextra/.style={#1}}%
 }
 \setKVdefault[GraphicTikzCourbe]{%
   Color=black,%
@@ -736,7 +737,8 @@
   Tension=0.5,%
   H={},%
   Spline=false,%
-  TraceStyle={}
+  TraceStyle={},%
+  TikzOpts={}
 }
 
 \NewDocumentCommand\DefineFunction{ O{} D<>{f} m }{%old version
@@ -752,7 +754,7 @@
     \clip ({\pflxmin},{\pflymin}) rectangle ({\pflxmax},{\pflymax});
     \ifboolKV[GraphicTikzCourbe]{Trace}%
       {%
-        \path[draw,tkzgrphcurve,\pflsplinestyle,{\useKV[GraphicTikzCourbe]{Color}},name path global=\pflnamecurve] plot[smooth] coordinates {%
+        \path[draw,tkzgrphcurve,\pflsplinestyle,{\useKV[GraphicTikzCourbe]{Color}},name path global=\pflnamecurve,tkzgrphextra] plot[smooth] coordinates {%
           \xintthecoords\xintfloatexpr
           seq((x,#2(x)),x={\useKV[GraphicTikzCourbe]{Start}}..[\pflstepcurve]..{\useKV[GraphicTikzCourbe]{End}},{\useKV[GraphicTikzCourbe]{End}})
           \relax
@@ -781,7 +783,7 @@
     \clip ({\pflxmin},{\pflymin}) rectangle ({\pflxmax},{\pflymax});
     \ifboolKV[GraphicTikzCourbe]{Trace}%
       {%
-        \path[draw,tkzgrphcurve,\pflsplinestyle,{\useKV[GraphicTikzCourbe]{Color}},name path global=\pflnamecurve] plot[smooth] coordinates {%
+        \path[draw,tkzgrphcurve,\pflsplinestyle,{\useKV[GraphicTikzCourbe]{Color}},name path global=\pflnamecurve,tkzgrphextra] plot[smooth] coordinates {%
           \xintthecoords\xintfloatexpr
           seq((x,#2(x)),x={\useKV[GraphicTikzCourbe]{Start}}..[\pflstepcurve]..{\useKV[GraphicTikzCourbe]{End}},{\useKV[GraphicTikzCourbe]{End}})
           \relax
@@ -808,14 +810,14 @@
   \ifboolKV[GraphicTikzCourbe]{Clip}{\begin{scope}\clip ({\pflxmin},{\pflymin}) rectangle ({\pflxmax},{\pflymax});}{}
   \IfEq{\pflnamecurve}{}%
     {%
-      \draw[tkzgrphcurve,\pflsplinestyle,{\useKV[GraphicTikzCourbe]{Color}}] plot[smooth] coordinates {%
+      \draw[tkzgrphcurve,\pflsplinestyle,{\useKV[GraphicTikzCourbe]{Color}},tkzgrphextra] plot[smooth] coordinates {%
         \xintthecoords\xintfloatexpr
         seq((x,#3),x={\useKV[GraphicTikzCourbe]{Start}}..[\pflstepcurve]..{\useKV[GraphicTikzCourbe]{End}},{\useKV[GraphicTikzCourbe]{End}})
         \relax
       };
     }%
     {%
-      \path[draw,tkzgrphcurve,{\useKV[GraphicTikzCourbe]{Color}},name path global=\pflnamecurve] plot[smooth] coordinates {%
+      \path[draw,tkzgrphcurve,{\useKV[GraphicTikzCourbe]{Color}},name path global=\pflnamecurve,tkzgrphextra] plot[smooth] coordinates {%
         \xintthecoords\xintfloatexpr
         seq((x,#3),x={\useKV[GraphicTikzCourbe]{Start}}..[\pflstepcurve]..{\useKV[GraphicTikzCourbe]{End}},{\useKV[GraphicTikzCourbe]{End}})
         \relax
@@ -857,10 +859,10 @@
       \ifboolKV[GraphicTikzCourbe]{Clip}{\begin{scope}\clip ({\pflxmin},{\pflymin}) rectangle ({\pflxmax},{\pflymax});}{}%
       \IfEq{\pflnamecurve}{}%
         {%
-          \draw[tkzgrphcurve,\pflstylecurve,{\useKV[GraphicTikzCourbe]{Color}}] plot[smooth] coordinates {\pfllistederivspline} ;
+          \draw[tkzgrphcurve,\pflsplinestyle,{\useKV[GraphicTikzCourbe]{Color}},tkzgrphextra] plot[smooth] coordinates {\pfllistederivspline} ;
         }%
         {%
-          \draw[tkzgrphcurve,\pflstylecurve,{\useKV[GraphicTikzCourbe]{Color}}] plot[smooth] coordinates {\pfllistederivspline} ;
+          \draw[tkzgrphcurve,\pflsplinestyle,{\useKV[GraphicTikzCourbe]{Color}},tkzgrphextra] plot[smooth] coordinates {\pfllistederivspline} ;
         }%
       \ifboolKV[GraphicTikzCourbe]{Clip}{\end{scope}}{}%
     }%
@@ -875,7 +877,7 @@
       {\begin{scope}\clip ({\pflxmin},{\pflymin}) rectangle ({\pflxmax},{\pflymax});}{}%
       \IfEq{\pflnamecurve}{}%
         {%
-          \draw[tkzgrphcurve,\pflstylecurve,{\useKV[GraphicTikzCourbe]{Color}}]
+          \draw[tkzgrphcurve,\pflsplinestyle,{\useKV[GraphicTikzCourbe]{Color}},tkzgrphextra]
             plot[smooth] coordinates {%
               \xintthecoords\xintfloatexpr
               seq((x,pflnumderiv(x)),
@@ -885,7 +887,7 @@
             };%
         }%
         {%
-          \draw[tkzgrphcurve,\pflstylecurve,{\useKV[GraphicTikzCourbe]{Color}},name path global=\pflnamecurve]
+          \draw[tkzgrphcurve,\pflsplinestyle,{\useKV[GraphicTikzCourbe]{Color}},name path global=\pflnamecurve,tkzgrphextra]
             plot[smooth] coordinates {%
               \xintthecoords\xintfloatexpr
               seq((x,pflnumderiv(x)),
@@ -908,7 +910,7 @@
   % Pas de tracé par défaut
   \IfStrEq{\pflstepcurve}{}%
     {\xdef\pflstepcurve{\xintfloateval{%
-      ((\useKV[GraphicTikzCourbe]{Fin})-(\useKV[GraphicTikzCourbe]{Start}))/100}}}%
+      ((\useKV[GraphicTikzCourbe]{End})-(\useKV[GraphicTikzCourbe]{Start}))/100}}}%
     {}%
   % Bornes sécurisées (comme pour \TracerDerivee)
   \xdef\pfldebutprim{\xintfloateval{(\useKV[GraphicTikzCourbe]{Start})+\pflstepcurve/10}}%
@@ -938,7 +940,7 @@
     {\begin{scope}\clip ({\pflxmin},{\pflymin}) rectangle ({\pflxmax},{\pflymax});}{}%
   \IfEq{\pflnamecurve}{}%
     {%
-      \draw[tkzgrphcurve,\pflstylecurve,{\useKV[GraphicTikzCourbe]{Color}}]
+      \draw[tkzgrphcurve,\pflsplinestyle,{\useKV[GraphicTikzCourbe]{Color}},tkzgrphextra]
         plot[smooth] coordinates {%
           \xintthecoords\xintfloatexpr
           seq((x,pflnumprimitive(x)),
@@ -948,7 +950,7 @@
         };%
     }%
     {%
-      \path[draw,tkzgrphcurve,\pflstylecurve,{\useKV[GraphicTikzCourbe]{Color}},name path global=\pflnamecurve]
+      \path[draw,tkzgrphcurve,\pflsplinestyle,{\useKV[GraphicTikzCourbe]{Color}},name path global=\pflnamecurve,tkzgrphextra]
         plot[smooth] coordinates {%
           \xintthecoords\xintfloatexpr
           seq((x,pflnumprimitive(x)),
@@ -970,7 +972,7 @@
   \begin{scope}
     \ifboolKV[GraphicTikzCourbe]{Trace}%
       {%
-        \path[draw,tkzgrphcurve,{\useKV[GraphicTikzCourbe]{Color}},name path global=\pflnamecurve] plot[smooth,tension={\useKV[GraphicTikzCourbe]{Tension}}] coordinates {#2};
+        \path[draw,tkzgrphcurve,{\useKV[GraphicTikzCourbe]{Color}},name path global=\pflnamecurve,tkzgrphextra] plot[smooth,tension={\useKV[GraphicTikzCourbe]{Tension}}] coordinates {#2};
       }%
       {%
         \path[draw=none,tkzgrphcurve,{\useKV[GraphicTikzCourbe]{Color}},name path global=\pflnamecurve] plot[smooth,tension={\useKV[GraphicTikzCourbe]{Tension}}] coordinates {#2};
@@ -983,7 +985,7 @@
   \restoreKV[GraphicTikzCourbe]%
   \setKV[GraphicTikzCourbe]{#1}%
   \begin{scope}
-    \draw[tkzgrphcurve,{\useKV[GraphicTikzCourbe]{Color}}] plot [smooth,tension={\useKV[GraphicTikzCourbe]{Tension}}] coordinates {#2} ;
+    \draw[tkzgrphcurve,{\useKV[GraphicTikzCourbe]{Color}},tkzgrphextra] plot [smooth,tension={\useKV[GraphicTikzCourbe]{Tension}}] coordinates {#2} ;
   \end{scope}
 }
 
@@ -1007,7 +1009,8 @@
 
 \defKV[GraphicTikzSpline]{%
   Name=\def\pflsplinename{#1},%
-  Coeffs=\def\pflsplinecoeffs{#1}
+  Coeffs=\def\pflsplinecoeffs{#1},%
+  TikzOpts=\tikzset{tkzgrphextra/.style={#1}}%
 }
 
 \setKVdefault[GraphicTikzSpline]{%
@@ -1015,7 +1018,8 @@
   Color=black,%
   Coeffs=3,%
   Trace=false,%
-  Alt=false
+  Alt=false,%
+  TikzOpts={}
 }
 
 \NewDocumentCommand\GenerateSpline{ s m m O{\myspline} }{%
@@ -1071,7 +1075,7 @@
   \begin{scope}
     \ifboolKV[GraphicTikzSpline]{Trace}%
       {%
-        \path[draw,tkzgrphcurve,{\useKV[GraphicTikzSpline]{Color}},name path global=\pflsplinename] #3 ;
+        \path[draw,tkzgrphcurve,{\useKV[GraphicTikzSpline]{Color}},name path global=\pflsplinename,tkzgrphextra] #3 ;
       }%
       {%
         \path[draw=none,tkzgrphcurve,name path global=\pflsplinename] #3 ;
@@ -1087,7 +1091,7 @@
   \begin{scope}
     \ifboolKV[GraphicTikzSpline]{Trace}%
       {%
-        \path[draw,tkzgrphcurve,{\useKV[GraphicTikzSpline]{Color}},name path global=\pflsplinename] #3 ;
+        \path[draw,tkzgrphcurve,{\useKV[GraphicTikzSpline]{Color}},name path global=\pflsplinename,tkzgrphextra] #3 ;
       }%
       {%
         \path[draw=none,tkzgrphcurve,name path global=\pflsplinename] #3 ;
@@ -1099,7 +1103,7 @@
   %1=liste
   \restoreKV[GraphicTikzSpline]%
   \setKV[GraphicTikzSpline]{#1}%
-  \ifboolKV[GraphiqueTikzSpline]{Alt}%
+  \ifboolKV[GraphicTikzSpline]{Alt}%
     {%
       \GenerateSpline*{#2}{\pflsplinecoeffs}[#3]%
     }%
@@ -1107,7 +1111,7 @@
       \GenerateSpline{#2}{\pflsplinecoeffs}[#3]%
     }%
   \begin{scope}
-    \draw[tkzgrphcurve,{\useKV[GraphicTikzSpline]{Color}}] #3 ;
+    \draw[tkzgrphcurve,{\useKV[GraphicTikzSpline]{Color}},tkzgrphextra] #3 ;
   \end{scope}
 }
 
@@ -1123,7 +1127,7 @@
       \GenerateSpline{#2}{\pflsplinecoeffs}[#3]%
     }%
   \begin{scope}
-    \draw[tkzgrphcurve,{\useKV[GraphicTikzSpline]{Color}}] #3 ;
+    \draw[tkzgrphcurve,{\useKV[GraphicTikzSpline]{Color}},tkzgrphextra] #3 ;
   \end{scope}
 }
 
@@ -1837,7 +1841,8 @@
   OffsetR=\def\pfltgttikzkr{#1},%
   h=\def\pfltgttikzh{#1},%
   Direction=\def\pfltgttikzsens{#1},%
-  Delta=\def\tmptgtedelta{#1}
+  Delta=\def\tmptgtedelta{#1},%
+  TikzOpts=\tikzset{tkzgrphextra/.style={#1}}%
 }
 \setKVdefault[GraphicTikzTgte]{%
   Colors=black,%
@@ -1849,7 +1854,8 @@
   Direction=lr,%
   Node=false,%
   Delta=0.01,%
-  Style=o
+  Style=o,%
+  TikzOpts={}
 }
 
 \NewDocumentCommand\DrawTangent{ O{} m m D<>{} }{%
@@ -1920,7 +1926,7 @@
         \def\tztangentLFn{(\tzTANRRY-\tzTANLLY)/(\tzTANRRX-\tzTANLLX)*(\x-\tzTANLLX)+\tzTANLLY}%
         \begin{scope}
           \clip ({\pflxmin},{\pflymin}) rectangle ({\pflxmax},{\pflymax}) ;
-          \draw[tkzgrphline,\pfltgttikzline,domain=\tmptgtdeb:\tmptgtfin,samples=2,#4] plot (\x,{\tztangentLFn}) ;
+          \draw[tkzgrphline,\pfltgttikzline,domain=\tmptgtdeb:\tmptgtfin,samples=2,#4,tkzgrphextra] plot (\x,{\tztangentLFn}) ;
         \end{scope}
     }%
     {%
@@ -1933,7 +1939,7 @@
         }%
       \begin{scope}
         \clip ({\pflxmin},{\pflymin}) rectangle ({\pflxmax},{\pflymax}) ;
-        \draw[tkzgrphline,\pfltgttikzline,#4] plot[smooth] coordinates {%
+        \draw[tkzgrphline,\pfltgttikzline,#4,tkzgrphextra] plot[smooth] coordinates {%
           \xintthecoords\xintfloatexpr
           seq((x,\TmpResNbDeriv*(x-(\pfltgttikzx))+#2(\pfltgttikzx)),x=\tmptgtdeb,\tmptgtfin)
           \relax
@@ -1959,7 +1965,8 @@
 %====loi normale
 \defKV[GraphicTikzGaussienne]{%
   Step=\def\pflgaussstep{#1},%
-  Name=\def\pflgaussname{#1}
+  Name=\def\pflgaussname{#1},%
+  TikzOpts=\tikzset{tkzgrphextra/.style={#1}}%
 }
 
 \setKVdefault[GraphicTikzGaussienne]{%
@@ -1968,7 +1975,8 @@
   Trace=false,%
   Step={},%
   Start={\pflxmin},%
-  End={\pflxmax}
+  End={\pflxmax},%
+  TikzOpts={}
 }
 
 \NewDocumentCommand\DefineStandartDeviation{ O{} D<>{phi} m m }{%
@@ -1987,7 +1995,7 @@
     \clip ({\pflxmin},{\pflymin}) rectangle ({\pflxmax},{\pflymax});
     \ifboolKV[GraphicTikzGaussienne]{Trace}%
       {%
-        \path[draw,tkzgrphcurve,{\useKV[GraphicTikzGaussienne]{Color}},name path global=\pflgaussname] plot[smooth] coordinates {%
+        \path[draw,tkzgrphcurve,{\useKV[GraphicTikzGaussienne]{Color}},name path global=\pflgaussname,tkzgrphextra] plot[smooth] coordinates {%
           \xintthecoords\xintfloatexpr
           seq((x,#2(x)),x={\useKV[GraphicTikzGaussienne]{Start}}..[\pflgaussstep]..{\useKV[GraphicTikzGaussienne]{End}},{\useKV[GraphicTikzGaussienne]{End}})
           \relax
@@ -2016,7 +2024,7 @@
     {}%
   \begin{scope}
     \clip ({\pflxmin},{\pflymin}) rectangle ({\pflxmax},{\pflymax});
-    \draw[tkzgrphcurve,{\useKV[GraphicTikzGaussienne]{Color}}]  plot[smooth] coordinates {%
+    \draw[tkzgrphcurve,{\useKV[GraphicTikzGaussienne]{Color}},tkzgrphextra]  plot[smooth] coordinates {%
       \xintthecoords\xintfloatexpr
       seq((x,#2),x={\useKV[GraphicTikzGaussienne]{Start}}..[\pflgaussstep]..{\useKV[GraphicTikzGaussienne]{End}},{\useKV[GraphicTikzGaussienne]{End}})
       \relax
@@ -2040,7 +2048,7 @@
     \clip ({\pflxmin},{\pflymin}) rectangle ({\pflxmax},{\pflymax});
     \ifboolKV[GraphicTikzGaussienne]{Trace}%
       {%
-        \path[draw,tkzgrphcurve,{\useKV[GraphicTikzGaussienne]{Color}},name path global=\pflgaussname] plot[smooth] coordinates {%
+        \path[draw,tkzgrphcurve,{\useKV[GraphicTikzGaussienne]{Color}},name path global=\pflgaussname,tkzgrphextra] plot[smooth] coordinates {%
           \xintthecoords\xintfloatexpr
           seq((x,#2(x)),x={\useKV[GraphicTikzGaussienne]{Start}}..[\pflgaussstep]..{\useKV[GraphicTikzGaussienne]{End}},{\useKV[GraphicTikzGaussienne]{End}})
           \relax
@@ -2069,7 +2077,7 @@
     {}%
   \begin{scope}
     \clip ({\pflxmin},{\pflymin}) rectangle ({\pflxmax},{\pflymax});
-    \draw[tkzgrphcurve,{\useKV[GraphicTikzGaussienne]{Color}}]  plot[smooth] coordinates {%
+    \draw[tkzgrphcurve,{\useKV[GraphicTikzGaussienne]{Color}},tkzgrphextra]  plot[smooth] coordinates {%
       \xintthecoords\xintfloatexpr
       seq((x,#2),x={\useKV[GraphicTikzGaussienne]{Start}}..[\pflgaussstep]..{\useKV[GraphicTikzGaussienne]{End}},{\useKV[GraphicTikzGaussienne]{End}})
       \relax
@@ -2079,7 +2087,8 @@
 
 %====droite
 \defKV[GraphicTikzLine]{%
-  Name=\def\pfldroitename{#1}
+  Name=\def\pfldroitename{#1},%
+  TikzOpts=\tikzset{tkzgrphextra/.style={#1}}%
 }
 
 \setKVdefault[GraphicTikzLine]{%
@@ -2087,7 +2096,8 @@
   Color=black,%
   Start={\pflxmin},%
   End={\pflxmax},%
-  Name={}
+  Name={},%
+  TikzOpts={}
 }
 
 \NewDocumentCommand\DrawLine{ O{} m m D<>{} }{%
@@ -2116,19 +2126,19 @@
       {%
         \IfEq{\pfldroitename}{}%
           {%
-            \draw[tkzgrphline,{\useKV[GraphicTikzLine]{Color}},#4] (\pfldtetikzxA,\pflymin) -- (\pfldtetikzxA,\pflymax) ;
+            \draw[tkzgrphline,{\useKV[GraphicTikzLine]{Color}},#4,tkzgrphextra] (\pfldtetikzxA,\pflymin) -- (\pfldtetikzxA,\pflymax) ;
           }%
           {%
-            \draw[tkzgrphline,{\useKV[GraphicTikzLine]{Color}},#4,name path global=\pfldroitename] (\pfldtetikzxA,\pflymin) -- (\pfldtetikzxA,\pflymax) ;
+            \draw[tkzgrphline,{\useKV[GraphicTikzLine]{Color}},#4,name path global=\pfldroitename,tkzgrphextra] (\pfldtetikzxA,\pflymin) -- (\pfldtetikzxA,\pflymax) ;
           }%
       }%
       {%
         \IfEq{\pfldroitename}{}%
           {%
-            \draw[tkzgrphline,{\useKV[GraphicTikzLine]{Color}},domain={\useKV[GraphicTikzLine]{Start}}:{\useKV[GraphicTikzLine]{End}},samples=2,#4] plot (\x,{\pfldtepente*(\x-\pfldtetikzxA)+\pfldtetikzyA}) ;
+            \draw[tkzgrphline,{\useKV[GraphicTikzLine]{Color}},domain={\useKV[GraphicTikzLine]{Start}}:{\useKV[GraphicTikzLine]{End}},samples=2,#4,tkzgrphextra] plot (\x,{\pfldtepente*(\x-\pfldtetikzxA)+\pfldtetikzyA}) ;
           }%
           {%
-            \draw[tkzgrphline,{\useKV[GraphicTikzLine]{Color}},domain={\useKV[GraphicTikzLine]{Start}}:{\useKV[GraphicTikzLine]{End}},samples=2,name path global=\pfldroitename,#4] plot (\x,{\pfldtepente*(\x-\pfldtetikzxA)+\pfldtetikzyA}) ;
+            \draw[tkzgrphline,{\useKV[GraphicTikzLine]{Color}},domain={\useKV[GraphicTikzLine]{Start}}:{\useKV[GraphicTikzLine]{End}},samples=2,name path global=\pfldroitename,#4,tkzgrphextra] plot (\x,{\pfldtepente*(\x-\pfldtetikzxA)+\pfldtetikzyA}) ;
           }%
       }%
   \end{scope}
@@ -2139,7 +2149,7 @@
   \restoreKV[GraphicTikzLine]%
   \setKV[GraphicTikzLine]{#1}%
   %tracé
-  \draw[tkzgrphline,{\useKV[GraphicTikzLine]{Color}},#3] ({#2},{\pflymin})--({#2},{\pflymax}) ;
+  \draw[tkzgrphline,{\useKV[GraphicTikzLine]{Color}},#3,tkzgrphextra] ({#2},{\pflymin})--({#2},{\pflymax}) ;
 }
 
 %====minmax

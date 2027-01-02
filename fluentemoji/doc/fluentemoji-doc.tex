@@ -73,7 +73,7 @@
 
 %---------- banner
 \begin{tcolorbox}[enhanced,colback=fedark,colframe=fedark,arc=3mm,boxrule=0pt,left=8mm,right=8mm,top=6mm,bottom=5mm]
-{\color{white}\sffamily\fontsize{28}{32}\selectfont\bfseries fluentemoji}\hfill{\color{feaccent}\ttfamily\large v0.1.0}\par\medskip
+{\color{white}\sffamily\fontsize{28}{32}\selectfont\bfseries fluentemoji}\hfill{\color{feaccent}\ttfamily\large v0.1.1}\par\medskip
 {\color{feaccent}\sffamily\itshape\large The Fluent UI Emoji for \LaTeX{} --- 1595 emojis\par}\medskip
 \begin{center}
 \fluentemoji[height=2.6em]{rocket}\hspace{0.9em}\fluentemoji[height=2.6em]{party-popper}\hspace{0.9em}\fluentemoji[height=2.6em]{light-bulb}\hspace{0.9em}\fluentemoji[height=2.6em]{rainbow}\hspace{0.9em}\fluentemoji[height=2.6em]{smiling-face-with-sunglasses}\hspace{0.9em}\fluentemoji[height=2.6em]{books}\hspace{0.9em}\fluentemoji[height=2.6em]{sparkles}\hspace{0.9em}\fluentemoji[height=2.6em]{red-heart}
@@ -106,20 +106,21 @@ Result: Inline \fluentemoji{rocket} version, and \fluentemoji[height=2em]{rocket
 
 \section{Usage}
 
-This package provides \LaTeX{} support for the \href{https://github.com/microsoft/fluentui-emoji}{Fluent UI Emoji} of Microsoft (\textit{flat} style): 1595 emojis (default skin tone), MIT licensed.
+This package provides \LaTeX{} support for the \href{https://github.com/microsoft/fluentui-emoji}{Fluent UI Emoji} of Microsoft (two styles: \textit{flat} (colored) and \textit{high contrast} (monochrome)): 1595 emojis (default skin tone), MIT licensed.
 
 \medskip
 
 The emojis are provided as the pages of a single \textsf{PDF} file, and they are inserted with the \code{\includegraphics} command of the \texttt{graphicx} package. The page of each emoji is given in the list at the end.
 
 \begin{lstlisting}[style=doc]
-fluentemoji-all.pdf     (1595 pages)
+fluentemoji-all.pdf                (1595 pages, flat style)
+fluentemoji-highcontrast-all.pdf   (1595 pages, high contrast style, same pages)
 \end{lstlisting}
 
 \subsection{Generic macro}
 
 \begin{lstlisting}[style=doc]
-\fluentemoji[height=...,strut=...,dstrut=...,trim=...]<includegraphics options>{name}
+\fluentemoji[height=...,strut=...,dstrut=...,trim=...,style=...]<includegraphics options>{name}
 \end{lstlisting}
 
 \begin{mmtab}{p{3.2cm}p{12.6cm}}
@@ -128,6 +129,7 @@ fluentemoji-all.pdf     (1595 pages)
   \code{strut}  & reference characters for the height of \code{height=auto} (default: \texttt{X}) \\
   \code{dstrut} & reference characters for the height and depth of \code{height=dauto} (default: \texttt{qX}) \\
   \code{trim}   & number of units of the $32$ grid cropped on the 4 sides (default: \texttt{0}), see below \\
+  \code{style}  & \texttt{flat} (default) or \texttt{highcontrast}, see section~\ref{sec:style} \\
 \end{mmtab}
 
 \medskip
@@ -156,6 +158,52 @@ The emojis have a small border (about $2$ units on the $32$ grid). The key \text
 \smallskip
 
 {\Huge\setlength\fboxsep{0pt} q\fbox{\fluentemoji[dstrut={qÉ},trim=0]{rocket}}É\ \ q\fbox{\fluentemoji[dstrut={qÉ},trim=2]{rocket}}É}
+
+\pagebreak
+
+\section{The styles: \texttt{flat} and \texttt{highcontrast}}\label{sec:style}
+
+Two styles of the Fluent UI Emoji are provided, with the \textbf{same page numbers} (so the list at the end is valid for both):
+
+\begin{mmtab}{p{3.2cm}p{12.6cm}}
+\rowcolor{femain}\hd{Style} & \hd{Description} \\
+  \code{flat} (default) & colored emojis, with fixed colors (file \texttt{fluentemoji-all.pdf}) \\
+  \code{highcontrast}   & monochrome emojis, which \textbf{follow the color of the text} (\code{\textcolor}, \code{\color}), file \texttt{fluentemoji-highcontrast-all.pdf} \\
+\end{mmtab}
+
+\medskip
+
+The style can be chosen for one emoji, for the whole document:
+
+\begin{itemize}
+  \item package option,
+  \item or at any time with \code{\fluentemojisetup}).
+\end{itemize}
+
+\begin{lstlisting}[style=doc]
+\usepackage[highcontrast]{fluentemoji}  % package option (or [flat], default)
+\fluentemojisetup{style=highcontrast}   % at any time (global)
+\fluentemoji[style=highcontrast]{rocket} % for one emoji
+\end{lstlisting}
+
+\medskip
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}lcccccccc@{}}
+flat          & \fluentemoji[height=2.2em]{rocket} & \fluentemoji[height=2.2em]{red-heart} & \fluentemoji[height=2.2em]{light-bulb} & \fluentemoji[height=2.2em]{star} & \fluentemoji[height=2.2em]{alarm-clock} & \fluentemoji[height=2.2em]{airplane} & \fluentemoji[height=2.2em]{camera} & \fluentemoji[height=2.2em]{thumbs-up} \\
+high contrast & \fluentemoji[style=highcontrast,height=2.2em]{rocket} & \fluentemoji[style=highcontrast,height=2.2em]{red-heart} & \fluentemoji[style=highcontrast,height=2.2em]{light-bulb} & \fluentemoji[style=highcontrast,height=2.2em]{star} & \fluentemoji[style=highcontrast,height=2.2em]{alarm-clock} & \fluentemoji[style=highcontrast,height=2.2em]{airplane} & \fluentemoji[style=highcontrast,height=2.2em]{camera} & \fluentemoji[style=highcontrast,height=2.2em]{thumbs-up} \\
+colored       & {\color{femain}\fluentemoji[style=highcontrast,height=2.2em]{rocket}} & {\color{red!80!black}\fluentemoji[style=highcontrast,height=2.2em]{red-heart}} & {\color{orange}\fluentemoji[style=highcontrast,height=2.2em]{light-bulb}} & {\color{yellow!70!orange}\fluentemoji[style=highcontrast,height=2.2em]{star}} & {\color{fedark}\fluentemoji[style=highcontrast,height=2.2em]{alarm-clock}} & {\color{femain}\fluentemoji[style=highcontrast,height=2.2em]{airplane}} & {\color{gray}\fluentemoji[style=highcontrast,height=2.2em]{camera}} & {\color{green!50!black}\fluentemoji[style=highcontrast,height=2.2em]{thumbs-up}} \\
+\end{tabular}
+\end{center}
+
+\begin{tipbox}[title={Good to know}]
+\begin{itemize}
+  \item the key \texttt{trim} and the key \texttt{height} work in the same way for both styles;
+  \item with the option \code{nolist}, the emojis declared with \code{\defineFluentEmoji} are available in both styles;
+  \item the high contrast emojis do not have their own colors: they use the current text color (black by default).
+\end{itemize}
+\end{tipbox}
 
 \pagebreak
 
@@ -213,7 +261,7 @@ Result (with the name \texttt{mystar} declared by hand): \fluentemoji{mystar} \f
 
 \subsection{License and attribution}
 
-The package is released under the \LaTeX{} Project Public License v1.3c or later. The emojis are the \href{https://github.com/microsoft/fluentui-emoji}{Fluent UI Emoji} of Microsoft Corporation (\textit{flat} style), under the \textsf{MIT} license (copyright Microsoft Corporation); the license text is provided with the package (\texttt{LICENSE-fluentui-emoji.txt}).
+The package is released under the \LaTeX{} Project Public License v1.3c or later. The emojis are the \href{https://github.com/microsoft/fluentui-emoji}{Fluent UI Emoji} of Microsoft Corporation (\textit{flat} and \textit{high contrast} styles), under the \textsf{MIT} license (copyright Microsoft Corporation); the license text is provided with the package (\texttt{LICENSE-fluentui-emoji.txt}).
 
 \subsection{Bugs}
 
@@ -226,6 +274,7 @@ For bug reports and feature requests, report on the GitHub repository:
 \subsection{History}
 
 \begin{lstlisting}[style=doc,language={}]
+0.1.1  high contrast style (key style, options [flat] and [highcontrast], \fluentemojisetup)
 0.1.0  initial version (1595 emojis, option [nolist], key trim)
 \end{lstlisting}
 

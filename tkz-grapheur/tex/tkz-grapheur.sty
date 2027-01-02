@@ -2,13 +2,14 @@
 % licence    : Released under the LaTeX Project Public License v1.3c or later, see http://www.latex-project.org/lppl.txt
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{tkz-grapheur}[2026/12/19 0.32e Des outils en TikZ pour travailler comme avec un grapheur]
-\def\tkzgrapheurversion{0.32e}
-\def\tkzgrapheurdateversion{19/12/2026}
-\def\tkzgrapheurdatefrversion{19 décembre 2026}
+\ProvidesPackage{tkz-grapheur}[2027/01/01 0.32f Des outils en TikZ pour travailler comme avec un grapheur]
+\def\tkzgrapheurversion{0.32f}
+\def\tkzgrapheurdateversion{01/01/2027}
+\def\tkzgrapheurdatefrversion{01 janvier 2027}
 
 %====HISTORIQUE
-% v 0.32e  Mise ne conformité avec siunitx
+% v 0.32f  Ajout de clés [OptsTikz/TikzOpts] pour 'les' tracés + Correction de bugs (récurrence) + commandes 'normalisation'
+% v 0.32e  Mise en conformité avec siunitx
 % v 0.32d  Bugfix (ToileRecurrence) + modif comportement clé [Origine] dans les axes + Amélioration grilles [alt] + nouveaux aliases
 % v 0.32c  Compatibilité avec calx et détection de valeurs interdites (version normalisée) + améliorations codes LUA
 % v 0.32b  Ajout des suites en version normalisée + pointsur + droites H/V
@@ -145,6 +146,7 @@
 \setlength\pflststylethick{0.95pt}
 
 %====STYLES DE BASE (PARTAGÉS - FR)
+\tikzset{tkzgrphextra/.style={}}
 \tikzset{pflnoeud/.style={}}
 \tikzset{pflpoint/.style={line width=0.95pt}}
 \tikzset{pflpointmc/.style={radius=0.875pt}}

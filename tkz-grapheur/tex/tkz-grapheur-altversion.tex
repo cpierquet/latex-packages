@@ -4,6 +4,28 @@
 % Principe : normalisation interne, TikZ travaille dans [0,Largeur]x[0,Hauteur]
 % En phase(s) de test(s)
 
+%====NORMALIZATION
+\NewDocumentCommand\tkzGrphDefNormFuncs{}{%
+  \xintdeffloatfunc tkzgnx(x) := (x-\pflstxmin)/\pflstampx*\pflstlargeur ;%
+  \xintdeffloatfunc tkzgny(y) := (y-\pflstymin)/\pflstampy*\pflsthauteur ;%
+}
+\NewDocumentCommand\tkzGrphNormX{ m O{\tkzgrphnx} }{%
+  \xdef#2{\xintFloatToDecimal{\xintfloateval{((#1)-\pflstxmin)/\pflstampx*\pflstlargeur}}}%
+}
+\NewDocumentCommand\tkzGrphNormY{ m O{\tkzgrphny} }{%
+  \xdef#2{\xintFloatToDecimal{\xintfloateval{((#1)-\pflstymin)/\pflstampy*\pflsthauteur}}}%
+}
+\pgfkeys{/tkzgrph cs/.cd,
+  x/.store in=\tkzgrphcs@x,
+  y/.store in=\tkzgrphcs@y,
+  x=0,y=0}
+\tikzdeclarecoordinatesystem{tkzgrph}{%
+  \pgfkeys{/tkzgrph cs/.cd,x=0,y=0,#1}%
+  \edef\tkzgrphcs@nx{\xintFloatToDecimal{\xintfloateval{((\tkzgrphcs@x)-\pflstxmin)/\pflstampx*\pflstlargeur}}}%
+  \edef\tkzgrphcs@ny{\xintFloatToDecimal{\xintfloateval{((\tkzgrphcs@y)-\pflstymin)/\pflstampy*\pflsthauteur}}}%
+  \pgfpointxy{\tkzgrphcs@nx}{\tkzgrphcs@ny}%
+}
+
 %====LENGTHS
 \newlength\tmptkzgstwidth
 \newlength\tmptkzgstheight
@@ -189,6 +211,7 @@
     % {\xdef\pflstoy{0}}%
     % {\xdef\pflstoy{\xintfloateval{(\pflstOytmp-\pflstymin)/\pflstampy*\pflsthauteur}}}%
   %---- ouverture tikzpicture (x=1cm, y=1cm : coordonnées en cm purs)
+  \tkzGrphDefNormFuncs%
   \begin{tikzpicture}[x=1cm,y=1cm,#1]%
   %---- thèmes (identiques à GraphiqueTikz)
   \IfStrEqCase{\pflstgraphthem}{%
@@ -300,6 +323,7 @@
 }
 
 \newcommand\tkzGrph@open[1]{%
+  \tkzGrphDefNormFuncs%
   \begin{tikzpicture}[x=1cm,y=1cm,#1]%
   %-- thèmes
   \IfStrEqCase{\pflstgraphthem}{%
@@ -884,7 +908,8 @@
   ValeursInterdites=\def\pflstvalinter{#1},forbiddenvalues=\def\pflstvalinter{#1},%
   DeltaVI=\def\pfldeltavi{#1},deltafv=\def\pfldeltavi{#1},%
   Type=\def\pfltypespline{#1},type=\def\pfltypespline{#1},%
-  TypeTrace=\tikzset{pflplotstyle/.style={#1}},tracetype=\tikzset{pflplotstyle/.style={#1}}%
+  TypeTrace=\tikzset{pflplotstyle/.style={#1}},tracetype=\tikzset{pflplotstyle/.style={#1}},%
+  OptsTikz=\tikzset{tkzgrphextra/.style={#1}},TikzOpts=\tikzset{tkzgrphextra/.style={#1}}%
 }
 \setKVdefault[GraphiqueTikzStatsCourbe]{%
   Couleur=black,color=black,%
@@ -901,7 +926,8 @@
   DeltaVI={auto},deltafv={auto},%
   Type={},type={},%
   Auto=false,auto=false,%
-  TypeTrace=smooth,tracetype=smooth%
+  TypeTrace=smooth,tracetype=smooth,%
+  OptsTikz={},TikzOpts={}%
 }
 
 \NewDocumentCommand\tkzGrphDefineCurve{ O{} D<>{f} m }{%
@@ -955,7 +981,7 @@
         \ifboolKV[GraphiqueTikzStatsCourbe]{Trace}%
           {%
             \path[draw,pflcourbe,color=\pflstcoulcurve,\pflststylecurve,%
-                  name path global=\pflstnamecurve,spath/save global=\pflstnamecurve]
+                  name path global=\pflstnamecurve,spath/save global=\pflstnamecurve,tkzgrphextra]
               \tkzGrph@allplots ;%
           }%
           {%
@@ -973,7 +999,7 @@
           \clip (0,0) rectangle (\pflstlargeur,\pflsthauteur) ;%
           \ifboolKV[GraphiqueTikzStatsCourbe]{Trace}%
           {%
-            \path[draw,pflcourbe,color=\pflstcoulcurve,\pflststylecurve,name path global=\pflstnamecurve,spath/save global=\pflstnamecurve]
+            \path[draw,pflcourbe,color=\pflstcoulcurve,\pflststylecurve,name path global=\pflstnamecurve,spath/save global=\pflstnamecurve,tkzgrphextra]
             plot[pflplotstyle] coordinates {%
               \xintthecoords\xintfloatexpr
               seq((t,min(max(#2norm(t),\pflMinoffsetV),\pflMaxoffsetV)),
@@ -1010,7 +1036,7 @@
           \clip (0,0) rectangle (\pflstlargeur,\pflsthauteur) ;%
           \ifboolKV[GraphiqueTikzStatsCourbe]{Trace}%
           {%
-            \path[draw,pflcourbe,color=\pflstcoulcurve,\pflststylecurve,name path global=\pflstnamecurve,spath/save global=\pflstnamecurve]
+            \path[draw,pflcourbe,color=\pflstcoulcurve,\pflststylecurve,name path global=\pflstnamecurve,spath/save global=\pflstnamecurve,tkzgrphextra]
             \foreach \ib [evaluate=\ib as \ibdeb using {int(2*\ib-1)},evaluate=\ib as \ibfin using {int(2*\ib)}] in {1,...,\tkzgrphnbbranches}{%
               plot[pflplotstyle] coordinates {%
                 \xintthecoords\xintfloatexpr seq((t,min(max(#2norm(t),\pflMinoffsetV),\pflMaxoffsetV)), t={\tkzintlistebornes[\ibdeb]}..[\pflststep]..{\tkzintlistebornes[\ibfin]},{\tkzintlistebornes[\ibfin]}) \relax}
@@ -1088,7 +1114,7 @@
     \clip (0,0) rectangle (\pflstlargeur,\pflsthauteur) ;%
     \ifboolKV[GraphiqueTikzStatsCourbe]{Trace}%
       {%
-        \path[draw,pflcourbe,\pflststylecurve,color=\pflstcoulcurve,name path global=\pflstnamecurve,spath/save global=\pflstnamecurve]%
+        \path[draw,pflcourbe,\pflststylecurve,color=\pflstcoulcurve,name path global=\pflstnamecurve,spath/save global=\pflstnamecurve,tkzgrphextra]%
           plot[smooth,tension=\pflststtension]%
           coordinates {\pflstinterponorm} ;%
       }%
@@ -1389,7 +1415,7 @@
     \clip (0,0) rectangle (\pflstlargeur,\pflsthauteur) ;%
     \ifboolKV[GraphiqueTikzStatsCourbe]{Trace}%
       {%
-        \path[draw,pflcourbe,\pflststylecurve,color=\pflstcoulcurve,name path global=\pflstnamecurve,spath/save global=\pflstnamecurve] #3 ;
+        \path[draw,pflcourbe,\pflststylecurve,color=\pflstcoulcurve,name path global=\pflstnamecurve,spath/save global=\pflstnamecurve,tkzgrphextra] #3 ;
       }%
       {%
         \path[draw=none,pflcourbe,\pflststylecurve,color=\pflstcoulcurve,name path global=\pflstnamecurve,spath/save global=\pflstnamecurve] #3 ;
@@ -2859,14 +2885,17 @@
   Couleur=\def\pflgsnloicoul{#1},color=\def\pflgsnloicoul{#1},%
   Debut=\def\pflgsnloidebut{#1},start=\def\pflgsnloidebut{#1},%
   Fin=\def\pflgsnloifin{#1},end=\def\pflgsnloifin{#1},%
-  Pas=\def\pflgsnloipas{#1},step=\def\pflgsnloipas{#1}%
+  Pas=\def\pflgsnloipas{#1},step=\def\pflgsnloipas{#1},%
+  OptsTikz=\tikzset{tkzgrphextra/.style={#1}},TikzOpts=\tikzset{tkzgrphextra/.style={#1}}%
+  
 }
 \setKVdefault[GraphiqueTikzStatsNormale]{%
   Nom=gaussienne,name=gaussienne,%
   Couleur=black,color=black,%
   Debut={},start={},%
   Fin={},end={},%
-  Pas={},step={}%
+  Pas={},step={},%
+  OptsTikz={},TikzOpts={}%
 }
 
 \NewDocumentCommand\tkzGrphDefineNormalLaw{ O{} D<>{phi} m m }{%
@@ -2886,7 +2915,7 @@
   % normalisation, le smooth, le clip et les bornes Debut/Fin
   \tkzGrphDefineCurve%
     [Nom=\pflgsnloinom,Couleur=\pflgsnloicoul,Trace,%
-     Debut=\pflgsnloidebut,Fin=\pflgsnloifin,Pas=\pflgsnloipas]%
+     Debut=\pflgsnloidebut,Fin=\pflgsnloifin,Pas=\pflgsnloipas,tkzgrphextra]%
     <pflgsnormtmp>{#2}%
 }
 \NewCommandCopy\tkzGrphTracerLoiNormale\tkzGrphDrawNormalLaw
@@ -3000,7 +3029,8 @@
   StyleTrace=\def\pflgstaylorstyle{#1},curvestyle=\def\pflgstaylorstyle{#1},%
   Debut=\def\pflgstaylordebut{#1},start=\def\pflgstaylordebut{#1},%
   Fin=\def\pflgstaylorfin{#1},end=\def\pflgstaylorfin{#1},%
-  Pas=\def\pflgstaylorpas{#1},step=\def\pflgstaylorpas{#1}%
+  Pas=\def\pflgstaylorpas{#1},step=\def\pflgstaylorpas{#1},%
+  OptsTikz=\tikzset{tkzgrphextra/.style={#1}},TikzOpts=\tikzset{tkzgrphextra/.style={#1}}%
 }
 \setKVdefault[GraphiqueTikzStatsTaylor]{%
   Ordre=5,order=5,%
@@ -3010,7 +3040,8 @@
   StyleTrace={},curvestyle={},%
   Debut={},start={},%
   Fin={},end={},%
-  Pas={},step={}%
+  Pas={},step={},%
+  OptsTikz={},TikzOpts={}%
 }
 
 \NewDocumentCommand\tkzGrphDefineTaylor{ O{} D<>{taylorN} m m }{%
@@ -3033,13 +3064,13 @@
     {%
       \tkzGrphDefineCurve%
         [Couleur=\pflgstaylorcoul,StyleTrace=\pflgstaylorstyle,Trace,%
-         Debut=\pflgstaylordebut,Fin=\pflgstaylorfin,Pas=\pflgstaylorpas]%
+         Debut=\pflgstaylordebut,Fin=\pflgstaylorfin,Pas=\pflgstaylorpas,tkzgrphextra]%
         <#2>{pflgstaylortmp(x)}%
     }%
     {%
       \tkzGrphDefineCurve%
         [Nom=\pflgstaylornom,Couleur=\pflgstaylorcoul,StyleTrace=\pflgstaylorstyle,Trace,%
-         Debut=\pflgstaylordebut,Fin=\pflgstaylorfin,Pas=\pflgstaylorpas]%
+         Debut=\pflgstaylordebut,Fin=\pflgstaylorfin,Pas=\pflgstaylorpas,tkzgrphextra]%
         <#2>{pflgstaylortmp(x)}%
     }%
 }
@@ -3055,7 +3086,8 @@
   StyleTrace=\def\pflgslagrangestyle{#1},curvestyle=\def\pflgslagrangestyle{#1},%
   Debut=\def\pflgslagrangedebut{#1},start=\def\pflgslagrangedebut{#1},%
   Fin=\def\pflgslagrangefin{#1},end=\def\pflgslagrangefin{#1},%
-  Pas=\def\pflgslagrangepas{#1},step=\def\pflgslagrangepas{#1}%
+  Pas=\def\pflgslagrangepas{#1},step=\def\pflgslagrangepas{#1},%
+  OptsTikz=\tikzset{tkzgrphextra/.style={#1}},TikzOpts=\tikzset{tkzgrphextra/.style={#1}}%
 }
 \setKVdefault[GraphiqueTikzStatsLagrange]{%
   Nom={},name={},%
@@ -3063,7 +3095,8 @@
   StyleTrace={},curvestyle={},%
   Debut={},start={},%
   Fin={},end={},%
-  Pas={},step={}%
+  Pas={},step={},%
+  OptsTikz={},TikzOpts={}%
 }
 \NewCommandCopy\tkzGrphDefineLagrange\GenererPolynomeLagrange
 \NewCommandCopy\tkzgdeflagrange\GenererPolynomeLagrange
@@ -3077,13 +3110,13 @@
     {%
       \tkzGrphDefineCurve%
         [Couleur=\pflgslagrangecoul,StyleTrace=\pflgslagrangestyle,Trace,%
-         Debut=\pflgslagrangedebut,Fin=\pflgslagrangefin,Pas=\pflgslagrangepas]%
+         Debut=\pflgslagrangedebut,Fin=\pflgslagrangefin,Pas=\pflgslagrangepas,tkzgrphextra]%
         {pflgslagrangetmp(x)}%
     }%
     {%
       \tkzGrphDefineCurve%
         [Nom=\pflgslagrangenom,Couleur=\pflgslagrangecoul,StyleTrace=\pflgslagrangestyle,Trace,%
-         Debut=\pflgslagrangedebut,Fin=\pflgslagrangefin,Pas=\pflgslagrangepas]%
+         Debut=\pflgslagrangedebut,Fin=\pflgslagrangefin,Pas=\pflgslagrangepas,tkzgrphextra]%
         {pflgslagrangetmp(x)}%
     }%
 }
@@ -3185,7 +3218,7 @@
       {%
         \path[draw,pflcourbe,\pflststylecurve,color=\pflstcoulcurve,%
           use Hobby shortcut,%
-          name path global=\pflstnamecurve,spath/save global=\pflstnamecurve] #3 ;%
+          name path global=\pflstnamecurve,spath/save global=\pflstnamecurve,tkzgrphextra] #3 ;%
       }%
       {%
         \path[draw=none,pflcourbe,\pflststylecurve,color=\pflstcoulcurve,%
@@ -3429,7 +3462,8 @@
   DecD=\def\pflntgkr{#1},right=\def\pflntgkr{#1},%
   Delta=\def\pflntgdelta{#1},delta=\def\pflntgdelta{#1},%
   Sens=\def\pflntgsens{#1},side=\def\pflntgsens{#1},%
-  Style=\def\pflntgstyle{#1},style=\def\pflntgstyle{#1}%
+  Style=\def\pflntgstyle{#1},style=\def\pflntgstyle{#1},%
+  OptsTikz=\tikzset{tkzgrphextra/.style={#1}},TikzOpts=\tikzset{tkzgrphextra/.style={#1}}%
 }
 \setKVdefault[GraphiqueTikzAltTgte]{%
   Couleur=black,color=black,%
@@ -3441,7 +3475,8 @@
   Formule=false,formula=false,%
   Delta=0.01,delta=0.01,%
   Sens=gd,side=lr,%
-  Style=o,style=o%
+  Style=o,style=o,%
+  OptsTikz={},TikzOpts={}%
 }
 
 \NewDocumentCommand\tkzGrphDrawTangent{ O{} m m }{%
@@ -3518,7 +3553,7 @@
       %--- tracé clippé
       \begin{scope}%
         \clip (0,0) rectangle ({\pflstlargeur},{\pflsthauteur}) ;%
-        \draw[pfltrait,color=\pflntgcoul]%
+        \draw[pfltrait,color=\pflntgcoul,tkzgrphextra]%
           ({\pflntgdeb},{\pflntgydeb}) -- ({\pflntgfin},{\pflntgyfin}) ;%
       \end{scope}%
       %--- point de tangence (coords normalisées directes)
@@ -3579,7 +3614,7 @@
       %--- tracé clippé (simple segment, pas de plot)
       \begin{scope}%
         \clip (0,0) rectangle ({\pflstlargeur},{\pflsthauteur}) ;%
-        \draw[pfltrait,color=\pflntgcoul]%
+        \draw[pfltrait,color=\pflntgcoul,tkzgrphextra]%
           ({\pflntgdeb},{\pflntgydeb}) -- ({\pflntgfin},{\pflntgyfin}) ;%
       \end{scope}%
       %--- point de tangence (optionnel)
@@ -3792,11 +3827,13 @@
 %====LIGNES VERTICALES / HORIZONTALES
 \defKV[GraphiqueTikzAltVHL]{%
   Couleur=\def\pflvhlcoul{#1},color=\def\pflvhlcoul{#1},%
-  Style=\def\pflvhlstyle{#1},style=\def\pflvhlstyle{#1}%
+  Style=\def\pflvhlstyle{#1},style=\def\pflvhlstyle{#1},%
+  OptsTikz=\tikzset{tkzgrphextra/.style={#1}},TikzOpts=\tikzset{tkzgrphextra/.style={#1}}%
 }
 \setKVdefault[GraphiqueTikzAltVHL]{%
   Couleur=black,color=black,%
-  Style=solid,style=solid%
+  Style=solid,style=solid,%
+  TikzOpts={},OptsTikz={}%
 }
 
 %--- lignes verticales x = cte
@@ -3809,7 +3846,7 @@
     \foreach \pflvltmpx in {#2}{%
       \xdef\pflvlxn{%
         \xintfloateval{(\pflvltmpx-\pflstxmin)/\pflstampx*\pflstlargeur}}%
-      \draw[pfltraitvoisinage,\pflvhlstyle,color=\pflvhlcoul]
+      \draw[pfltraitvoisinage,\pflvhlstyle,color=\pflvhlcoul,tkzgrphextra]
         ({\pflvlxn},0) -- ({\pflvlxn},{\pflsthauteur}) ;%
     }%
   \end{scope}%
@@ -3828,7 +3865,7 @@
     \foreach \pflhltmpy in {#2}{%
       \xdef\pflhlxn{%
         \xintfloateval{(\pflhltmpy-\pflstymin)/\pflstampy*\pflsthauteur}}%
-      \draw[pfltraitvoisinage,\pflvhlstyle,color=\pflvhlcoul]
+      \draw[pfltraitvoisinage,\pflvhlstyle,color=\pflvhlcoul,tkzgrphextra]
         (0,{\pflhlxn}) -- ({\pflstlargeur},{\pflhlxn}) ;%
     }%
   \end{scope}%
@@ -3903,13 +3940,9 @@
           \xdef\pflwebxny{\xintfloateval{(\x-\pflstymin)/\pflstampy*\pflsthauteur}}%
           %--- tracé des segments de toile
           \ifnum \i=1
-            \ifdim \y pt<\x pt
-              \draw[pfltraitrec,color=\pflrecurcolor]
-                ({\pflwebnx},{\pflwebny})--({\pflwebynx},{\pflwebny}) ;%
-            \else
-              \draw[pfltraitrec,color=\pflrecurcolor]
-                ({\pflwebnx},{\pflwebxny})--({\pflwebnx},{\pflwebny})--({\pflwebynx},{\pflwebny}) ;%
-            \fi
+            %- 1re marche : on part toujours de l'axe des abscisses
+            \draw[pfltraitrec,color=\pflrecurcolor]
+              ({\pflwebnx},{\pflstoy})--({\pflwebnx},{\pflwebny})--({\pflwebynx},{\pflwebny}) ;%
           \else
             \draw[pfltraitrec,color=\pflrecurcolor]
               ({\pflwebnx},{\pflwebxny})--({\pflwebnx},{\pflwebny})--({\pflwebynx},{\pflwebny}) ;%
@@ -3952,16 +3985,9 @@
           \xdef\pflwebxny{\xintfloateval{(\x-\pflstymin)/\pflstampy*\pflsthauteur}}%
           %--- tracé des segments de toile
           \ifnum \i=1
-            %- premier pas : test position par rapport à la bissectrice
-            \ifdim \y pt<\x pt
-              % u_1 < u_0 : horizontal vers la bissectrice
-              \draw[pfltraitrec,color=\pflrecurcolor]
-                ({\pflwebnx},{\pflwebny})--({\pflwebynx},{\pflwebny}) ;%
-            \else
-              % u_1 >= u_0 : depuis la bissectrice, vertical puis horizontal
-              \draw[pfltraitrec,color=\pflrecurcolor]
-                ({\pflwebnx},{\pflwebxny})--({\pflwebnx},{\pflwebny})--({\pflwebynx},{\pflwebny}) ;%
-            \fi
+            %- 1re marche : on part toujours de l'axe des abscisses
+            \draw[pfltraitrec,color=\pflrecurcolor]
+              ({\pflwebnx},{\pflstoy})--({\pflwebnx},{\pflwebny})--({\pflwebynx},{\pflwebny}) ;%
           \else
             \draw[pfltraitrec,color=\pflrecurcolor]
               ({\pflwebnx},{\pflwebxny})--({\pflwebnx},{\pflwebny})--({\pflwebynx},{\pflwebny}) ;%
@@ -3989,6 +4015,117 @@
       }%
   \end{scope}%
 }%
+
+% \NewDocumentCommand\tkzGrphDrawCobweb{ O{} m }{%
+  % % #1 = clés   #2 = nom de courbe (Spline) ou expression f(x) (formule)
+  % \restoreKV[tkzgwebrecurr]%
+  % \setKV[tkzgwebrecurr]{#1}%
+  % %--- sync booléen EN -> FR
+  % \tkzgrphSetKVboolFalse[tkzgwebrecurr]{formula}{Formule}%
+  % \tkzgrphSetKVboolFalse[tkzgwebrecurr]{show terms}{AffTermes}%
+  % \tkzgrphSetKVboolTrue[tkzgwebrecurr]{show dash}{AffPointilles}%
+  % %
+  % \begin{scope}%
+    % \clip (0,0) rectangle ({\pflstlargeur},{\pflsthauteur}) ;%
+    % %
+    % \ifboolKV[tkzgwebrecurr]{Formule}%
+      % {%
+        % %=== Mode Formule : \y = f(\x) via xint ===
+        % \foreach \i [remember=\i as \x (initially \pflrecuruno)] in {1,...,\pflrecurnb}{%
+          % \xdef\y{\xintfloateval{#2(\x)}}%
+          % %--- coords normalisées
+          % \xdef\pflwebnx{\xintfloateval{(\x-\pflstxmin)/\pflstampx*\pflstlargeur}}%
+          % \xdef\pflwebny{\xintfloateval{(\y-\pflstymin)/\pflstampy*\pflsthauteur}}%
+          % \xdef\pflwebynx{\xintfloateval{(\y-\pflstxmin)/\pflstampx*\pflstlargeur}}%
+          % \xdef\pflwebxny{\xintfloateval{(\x-\pflstymin)/\pflstampy*\pflsthauteur}}%
+          % %--- tracé des segments de toile
+          % \ifnum \i=1
+            % \ifdim \y pt<\x pt
+              % \draw[pfltraitrec,color=\pflrecurcolor]
+                % ({\pflwebnx},{\pflwebny})--({\pflwebynx},{\pflwebny}) ;%
+            % \else
+              % \draw[pfltraitrec,color=\pflrecurcolor]
+                % ({\pflwebnx},{\pflwebxny})--({\pflwebnx},{\pflwebny})--({\pflwebynx},{\pflwebny}) ;%
+            % \fi
+          % \else
+            % \draw[pfltraitrec,color=\pflrecurcolor]
+              % ({\pflwebnx},{\pflwebxny})--({\pflwebnx},{\pflwebny})--({\pflwebynx},{\pflwebny}) ;%
+          % \fi
+          % %--- pointillés
+          % \ifboolKV[tkzgwebrecurr]{AffPointilles}%
+            % {%
+              % \def\indice{\fpeval{\i+\pflrecurno-1}}%
+              % \ifboolKV[tkzgwebrecurr]{AffTermes}%
+                % {%
+                  % \draw[pfltraitrecpointill,color=\pflrecurcolor]
+                    % ({\pflwebnx},{\pflwebny})--({\pflwebnx},{\pflstoy})
+                    % node[\pflrecurlabelpos,font=\pflrecurlabelsize]
+                    % {$\pflrecurnom_{\indice}$} ;%
+                % }%
+                % {%
+                  % \draw[pfltraitrecpointill,color=\pflrecurcolor]
+                    % ({\pflwebnx},{\pflwebny})--({\pflwebnx},{\pflstoy}) ;%
+                % }%
+            % }%
+            % {}%
+          % %--- mise à jour pour le \foreach [remember]
+          % \def\i{\xintfloateval{\y}}%
+        % }%
+      % }%
+      % {%
+        % %=== Mode (défaut) : ordonnée par intersection de path ===
+        % \foreach \i [remember=\i as \x (initially \pflrecuruno)] in {1,...,\pflrecurnb}{%
+          % %--- normalisation de \x (abscisse courante, vraie valeur)
+          % \xdef\pflwebnx{\xintfloateval{(\x-\pflstxmin)/\pflstampx*\pflstlargeur}}%
+          % %--- colonne verticale normalisée pour l'intersection
+          % \path[draw=none,pflcourbe,name path=tmprecur]
+            % ({\pflwebnx},{0})--({\pflwebnx},{\pflsthauteur}) ;%
+          % \path[name intersections={of=#2 and tmprecur,name=ZZZZ}] ;%
+          % %--- extraction de la vraie ordonnée (tkzGrphGetY dé-normalise)
+          % \tkzGrphGetY{(ZZZZ-1)}[\y]%
+          % %--- coords normalisées pour \y
+          % \xdef\pflwebny{\xintfloateval{(\y-\pflstymin)/\pflstampy*\pflsthauteur}}%
+          % \xdef\pflwebynx{\xintfloateval{(\y-\pflstxmin)/\pflstampx*\pflstlargeur}}%
+          % \xdef\pflwebxny{\xintfloateval{(\x-\pflstymin)/\pflstampy*\pflsthauteur}}%
+          % %--- tracé des segments de toile
+          % \ifnum \i=1
+            % %- premier pas : test position par rapport à la bissectrice
+            % \ifdim \y pt<\x pt
+              % % u_1 < u_0 : horizontal vers la bissectrice
+              % \draw[pfltraitrec,color=\pflrecurcolor]
+                % ({\pflwebnx},{\pflwebny})--({\pflwebynx},{\pflwebny}) ;%
+            % \else
+              % % u_1 >= u_0 : depuis la bissectrice, vertical puis horizontal
+              % \draw[pfltraitrec,color=\pflrecurcolor]
+                % ({\pflwebnx},{\pflwebxny})--({\pflwebnx},{\pflwebny})--({\pflwebynx},{\pflwebny}) ;%
+            % \fi
+          % \else
+            % \draw[pfltraitrec,color=\pflrecurcolor]
+              % ({\pflwebnx},{\pflwebxny})--({\pflwebnx},{\pflwebny})--({\pflwebynx},{\pflwebny}) ;%
+          % \fi
+          % %--- pointillés (projection verticale vers l'axe des x, y normalisé = 0)
+          % \ifboolKV[tkzgwebrecurr]{AffPointilles}%
+            % {%
+              % \def\indice{\fpeval{\i+\pflrecurno-1}}%
+              % \ifboolKV[tkzgwebrecurr]{AffTermes}%
+                % {%
+                  % \draw[pfltraitrecpointill,color=\pflrecurcolor]
+                    % ({\pflwebnx},{\pflwebny})--({\pflwebnx},{\pflstoy})
+                    % node[\pflrecurlabelpos,font=\pflrecurlabelsize]
+                    % {$\pflrecurnom_{\indice}$} ;%
+                % }%
+                % {%
+                  % \draw[pfltraitrecpointill,color=\pflrecurcolor]
+                    % ({\pflwebnx},{\pflwebny})--({\pflwebnx},{\pflstoy}) ;%
+                % }%
+            % }%
+            % {}%
+          % %--- mise à jour : \y est déjà une vraie ordonnée (dé-normalisée par tkzGrphGetY)
+          % \def\i{\y}%
+        % }%
+      % }%
+  % \end{scope}%
+% }%
 \NewCommandCopy\tkzGrphToileRecurrence\tkzGrphDrawCobweb
 \NewCommandCopy\tkzgrphcobweb\tkzGrphDrawCobweb
 \NewCommandCopy\tkzgtoilerecurr\tkzGrphDrawCobweb

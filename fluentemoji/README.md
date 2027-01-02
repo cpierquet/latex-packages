@@ -1,6 +1,6 @@
 # fluentemoji
 
-> A LaTeX package to use the Fluent UI Emoji of Microsoft (flat style, 1595 emojis) — Un package LaTeX pour utiliser les emojis Fluent UI de Microsoft (style flat, 1595 emojis)
+> A LaTeX package to use the Fluent UI Emoji of Microsoft (flat and high contrast styles, 1595 emojis) — Un package LaTeX pour utiliser les emojis Fluent UI de Microsoft (styles flat et high contrast, 1595 emojis)
 
 ---
 
@@ -9,7 +9,7 @@
 ### Manual installation
 
 1. Download the [repository](https://github.com/cpierquet/latex-packages/tree/main/fluentemoji) (click *Code > Download ZIP*, or clone it).
-2. Place `fluentemoji.sty`, `fluentemoji-list.def` and `fluentemoji-all.pdf` in a directory where LaTeX can find it, for example:
+2. Place `fluentemoji.sty`, `fluentemoji-list.def`, `fluentemoji-all.pdf` and `fluentemoji-highcontrast-all.pdf` in a directory where LaTeX can find it, for example:
    - **TeX Live / Linux**: `~/texmf/tex/latex/fluentemoji/`
    - **MiKTeX / Windows**: `C:\Users\<user>\AppData\Roaming\MiKTeX\tex\latex\fluentemoji\`
    - **macOS (MacTeX)**: `~/Library/texmf/tex/latex/fluentemoji/`
@@ -35,32 +35,29 @@
 Inline \fluentemoji{rocket} version, and \fluentemoji[height=2em]{rocket} a bigger one.
 ```
 
-An emoji is called by its name (its English name, in lowercase, with hyphens). By default it has the size of the text and is aligned on the line.
-The colors are fixed (flat style, default skin tone), so `\textcolor` has no effect on the emojis.
-All the emoji names (and their page in `fluentemoji-all.pdf`) are listed in the documentation.
+An emoji is called by its name (its English name, in lowercase, with hyphens). By default it has the size of the text and is aligned on the line; the size can be set with the `height` key, for example `\fluentemoji[height=2em]{rocket}`.
+All the emoji names (and their page in the PDF files) are listed in the documentation.
 
-### Keys
+Two styles are available, with the same page numbers. The default style is `flat` (colored, with fixed colors: `\textcolor` has no effect). The `highcontrast` style is monochrome and **follows the text color**. The style can be chosen for one emoji, or for the whole document:
 
 ```latex
-\fluentemoji[height=...,strut=...,dstrut=...,trim=...]<includegraphics keys>{name}
+\usepackage[highcontrast]{fluentemoji}                  % package option (or [flat], the default)
+\fluentemojisetup{style=highcontrast}                   % at any time (global)
+{\color{red}\fluentemoji[style=highcontrast]{rocket}}   % for one emoji
 ```
 
-| Key | Effect |
-|---|---|
-| `height` | `dauto` (default, height and depth of the reference characters), `auto` (height only), a length, or `height/depth` |
-| `strut` | reference characters for `height=auto` (default `X`) |
-| `dstrut` | reference characters for `height=dauto` (default `qX`) |
-| `trim` | number of units of the 32 grid cropped on the 4 sides (default `0`) |
+The border of the emojis (about 2 units on the 32 grid) can be cropped with the key `trim`, for one emoji or for the whole document:
 
-The default crop can be set once with `\fluentemojidefaulttrim{2}`.
+```latex
+\fluentemoji[trim=2]{rocket}       % for one emoji
+\fluentemojidefaulttrim{2}         % at any time (global)
+```
 
-### Option `nolist`
-
-By default, the list of all the emojis is loaded (file `fluentemoji-list.def`). With the option `nolist`, it is not loaded, and only the emojis declared by hand are available, with their page in the PDF file:
+The list of the emojis can be skipped with the option `nolist` (then, an emoji is created by hand with its page):
 
 ```latex
 \usepackage[nolist]{fluentemoji}
-\defineFluentEmoji{1307}{star}  % page in fluentemoji-all.pdf
+\defineFluentEmoji{1307}{star}
 ```
 
 ---
@@ -72,5 +69,5 @@ By default, the list of all the emojis is loaded (file `fluentemoji-list.def`). 
 | **Author** | Cédric Pierquet |
 | **Email** | cpierquet@outlook.fr |
 | **License (package)** | Released under the [LaTeX Project Public License v1.3c](http://www.latex-project.org/lppl.txt) or later |
-| **License (emojis)** | [MIT License](https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE) (Microsoft Corporation) — keep `LICENSE-fluentui-emoji.txt` with the emojis |
-| **Source** | Fluent UI Emoji — https://github.com/microsoft/fluentui-emoji (flat style, default skin tone; the 3D, color and high contrast styles and the skin tone variants are not included) |
+| **License (emojis)** | [MIT](https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE) — © Microsoft Corporation (keep `LICENSE-fluentui-emoji.txt` with the emojis) |
+| **Source** | https://github.com/microsoft/fluentui-emoji (flat and high contrast styles, default skin tone; the 3D and color styles and the skin tone variants are not included) |

@@ -1025,7 +1025,8 @@
   DeltaVI=\def\pfldeltavi{#1},%
   h=\def\pflhderiv{#1},%
   ValeursInterdites=\def\pflvalsinterdites{#1},%
-  Sens=\def\pflsensparab{#1}
+  Sens=\def\pflsensparab{#1},%
+  OptsTikz=\tikzset{tkzgrphextra/.style={#1}}%
 }
 \setKVdefault[GraphiqueTikzCourbe]{%
   Couleur=black,%
@@ -1044,7 +1045,8 @@
   Spline=false,%
   ValeursInterdites={},%
   Sens=V,%
-  DefGlobale=false
+  DefGlobale=false,%
+  OptsTikz={}
 }
 
 \NewDocumentCommand\DefinirFonction{ O{} D<>{f} m }{%old version
@@ -1066,7 +1068,7 @@
   %suite
   \ifboolKV[GraphiqueTikzCourbe]{Trace}%
   {%
-    \path[draw,pflcourbe,\pflstylecurve,color=\pflcoulcurve,name path global=\pflnamecurve]
+    \path[draw,pflcourbe,\pflstylecurve,color=\pflcoulcurve,name path global=\pflnamecurve,tkzgrphextra]
     plot[smooth] coordinates {%
       \xintthecoords\xintfloatexpr seq((x,#2(x)),x={\useKV[GraphiqueTikzCourbe]{Debut}}..[\pflstepcurve]..{\useKV[GraphiqueTikzCourbe]{Fin}},{\useKV[GraphiqueTikzCourbe]{Fin}})
       \relax}
@@ -1105,7 +1107,7 @@
       {%
         \ifboolKV[GraphiqueTikzCourbe]{RestreindreY}%
         {%
-          \path[draw,pflcourbe,\pflstylecurve,color=\pflcoulcurve,name path global=\pflnamecurve]
+          \path[draw,pflcourbe,\pflstylecurve,color=\pflcoulcurve,name path global=\pflnamecurve,tkzgrphextra]
             plot[smooth] coordinates {%
             \xintthecoords\xintfloatexpr
             seq((x,min(max(#2(x),\pflMinoffsetV),\pflMaxoffsetV)),x={\useKV[GraphiqueTikzCourbe]{Debut}}..[\pflstepcurve]..{\useKV[GraphiqueTikzCourbe]{Fin}},{\useKV[GraphiqueTikzCourbe]{Fin}})
@@ -1113,7 +1115,7 @@
           };
         }%
         {%
-          \path[draw,pflcourbe,\pflstylecurve,color=\pflcoulcurve,name path global=\pflnamecurve]
+          \path[draw,pflcourbe,\pflstylecurve,color=\pflcoulcurve,name path global=\pflnamecurve,tkzgrphextra]
             plot[smooth] coordinates {%
             \xintthecoords\xintfloatexpr
             seq((x,#2(x)),x={\useKV[GraphiqueTikzCourbe]{Debut}}..[\pflstepcurve]..{\useKV[GraphiqueTikzCourbe]{Fin}},{\useKV[GraphiqueTikzCourbe]{Fin}})
@@ -1168,14 +1170,14 @@
       \ifboolKV[GraphiqueTikzCourbe]{Clip}{\begin{scope}\clip ({\pflxmin},{\pflymin}) rectangle ({\pflxmax},{\pflymax});}{}
       \ifboolKV[GraphiqueTikzCourbe]{Trace}%
         {%
-          \path[draw,pflcourbe,\pflstylecurve,color=\pflcoulcurve,name path global=\pflnamecurve]
+          \path[draw,pflcourbe,\pflstylecurve,color=\pflcoulcurve,name path global=\pflnamecurve,tkzgrphextra]
             \foreach \ib [evaluate=\ib as \ibdeb using {int(2*\ib-1)},evaluate=\ib as \ibfin using {int(2*\ib)}] in {1,...,\tkzgrphnbbranches}{%
               plot[smooth] coordinates {%
                 \xintthecoords\xintfloatexpr seq((x,min(max(#2(x),\pflMinoffsetV),\pflMaxoffsetV)), x={\tkzintlistebornes[\ibdeb]}..[\pflstepcurve]..{\tkzintlistebornes[\ibfin]},{\tkzintlistebornes[\ibfin]}) \relax}
              } ;%
         }%
         {%
-          \path[draw=none,pflcourbe,\pflstylecurve,color=\pflcoulcurve,name path global=\pflnamecurve]
+          \path[draw=none,pflcourbe,\pflstylecurve,color=\pflcoulcurve,name path global=\pflnamecurve,tkzgrphextra]
             \foreach \ib [evaluate=\ib as \ibdeb using {int(2*\ib-1)},evaluate=\ib as \ibfin using {int(2*\ib)}] in {1,...,\tkzgrphnbbranches}{%
               plot[smooth] coordinates {%
                 \xintthecoords\xintfloatexpr seq((x,min(max(#2(x),\pflMinoffsetV),\pflMaxoffsetV)), x={\tkzintlistebornes[\ibdeb]}..[\pflstepcurve]..{\tkzintlistebornes[\ibfin]},{\tkzintlistebornes[\ibfin]}) \relax}
@@ -1205,7 +1207,7 @@
         {%
           \ifboolKV[GraphiqueTikzCourbe]{RestreindreY}%
             {%
-              \draw[pflcourbe,\pflstylecurve,color=\pflcoulcurve]
+              \draw[pflcourbe,\pflstylecurve,color=\pflcoulcurve,tkzgrphextra]
                 plot[smooth] coordinates {%
                 \xintthecoords\xintfloatexpr
                 seq((x,min(max(#3,\pflMinoffsetV),\pflMaxoffsetV)),x={\useKV[GraphiqueTikzCourbe]{Debut}}..[\pflstepcurve]..{\useKV[GraphiqueTikzCourbe]{Fin}},{\useKV[GraphiqueTikzCourbe]{Fin}})
@@ -1213,7 +1215,7 @@
               };
             }%
             {%
-              \draw[pflcourbe,\pflstylecurve,color=\pflcoulcurve]
+              \draw[pflcourbe,\pflstylecurve,color=\pflcoulcurve,tkzgrphextra]
                 plot[smooth] coordinates {%
                 \xintthecoords\xintfloatexpr
                 seq((x,#3),x={\useKV[GraphiqueTikzCourbe]{Debut}}..[\pflstepcurve]..{\useKV[GraphiqueTikzCourbe]{Fin}},{\useKV[GraphiqueTikzCourbe]{Fin}})
@@ -1224,7 +1226,7 @@
         {%
           \ifboolKV[GraphiqueTikzCourbe]{RestreindreY}%
             {%
-              \draw[pflcourbe,\pflstylecurve,color=\pflcoulcurve,name path global=\pflnamecurve]
+              \draw[pflcourbe,\pflstylecurve,color=\pflcoulcurve,name path global=\pflnamecurve,tkzgrphextra]
                 plot[smooth] coordinates {%
                 \xintthecoords\xintfloatexpr
                 seq((x,min(max(#3,\pflMinoffsetV),\pflMaxoffsetV)),x={\useKV[GraphiqueTikzCourbe]{Debut}}..[\pflstepcurve]..{\useKV[GraphiqueTikzCourbe]{Fin}},{\useKV[GraphiqueTikzCourbe]{Fin}})
@@ -1232,7 +1234,7 @@
               };
             }%
             {%
-              \draw[pflcourbe,\pflstylecurve,color=\pflcoulcurve,name path global=\pflnamecurve]
+              \draw[pflcourbe,\pflstylecurve,color=\pflcoulcurve,name path global=\pflnamecurve,tkzgrphextra]
                 plot[smooth] coordinates {%
                 \xintthecoords\xintfloatexpr
                 seq((x,#3),x={\useKV[GraphiqueTikzCourbe]{Debut}}..[\pflstepcurve]..{\useKV[GraphiqueTikzCourbe]{Fin}},{\useKV[GraphiqueTikzCourbe]{Fin}})
@@ -1268,14 +1270,14 @@
       \ifboolKV[GraphiqueTikzCourbe]{Clip}{\begin{scope}\clip ({\pflxmin},{\pflymin}) rectangle ({\pflxmax},{\pflymax});}{}
       \IfStrEq{\pflnamecurve}{}%
         {%
-          \draw[pflcourbe,\pflstylecurve,color=\pflcoulcurve]
+          \draw[pflcourbe,\pflstylecurve,color=\pflcoulcurve,tkzgrphextra]
             \foreach \ib [evaluate=\ib as \ibdeb using {int(2*\ib-1)},evaluate=\ib as \ibfin using {int(2*\ib)}] in {1,...,\tkzgrphnbbranches}{%
               plot[smooth] coordinates {%
                 \xintthecoords\xintfloatexpr seq((x,min(max(#3,\pflMinoffsetV),\pflMaxoffsetV)), x={\tkzintlistebornes[\ibdeb]}..[\pflstepcurve]..{\tkzintlistebornes[\ibfin]},{\tkzintlistebornes[\ibfin]}) \relax}
             } ;%
         }%
         {%
-          \draw[pflcourbe,\pflstylecurve,color=\pflcoulcurve,name path global=\pflnamecurve]
+          \draw[pflcourbe,\pflstylecurve,color=\pflcoulcurve,name path global=\pflnamecurve,tkzgrphextra]
             \foreach \ib [evaluate=\ib as \ibdeb using {int(2*\ib-1)},evaluate=\ib as \ibfin using {int(2*\ib)}] in {1,...,\tkzgrphnbbranches}{%
               plot[smooth] coordinates {%
                 \xintthecoords\xintfloatexpr seq((x,min(max(#3,\pflMinoffsetV),\pflMaxoffsetV)), x={\tkzintlistebornes[\ibdeb]}..[\pflstepcurve]..{\tkzintlistebornes[\ibfin]},{\tkzintlistebornes[\ibfin]}) \relax}
@@ -2036,7 +2038,7 @@
   {%
     \ifboolKV[GraphiqueTikzCourbe]{Restreindre}%
     {%
-      \path[draw,pflcourbe,\pflstylecurve,color=\pflcoulcurve,name path global=\pflnamecurve] plot[smooth] coordinates {%
+      \path[draw,pflcourbe,\pflstylecurve,color=\pflcoulcurve,name path global=\pflnamecurve,tkzgrphextra] plot[smooth] coordinates {%
         \xintthecoords\xintfloatexpr
           seq((min(max(#2(t),\pflMinoffsetH),\pflMaxoffsetH), min(max(#3(t),\pflMinoffsetV),\pflMaxoffsetV)),
           t=\useKV[GraphiqueTikzCourbe]{Debut}%
@@ -2047,7 +2049,7 @@
       };
     }%
     {%
-      \path[draw,pflcourbe,\pflstylecurve,color=\pflcoulcurve,name path global=\pflnamecurve] plot[smooth] coordinates {%
+      \path[draw,pflcourbe,\pflstylecurve,color=\pflcoulcurve,name path global=\pflnamecurve,tkzgrphextra] plot[smooth] coordinates {%
         \xintthecoords\xintfloatexpr
           seq((#2(t),#3(t)),
           t=\useKV[GraphiqueTikzCourbe]{Debut}%
@@ -2111,7 +2113,7 @@
   {%
     \ifboolKV[GraphiqueTikzCourbe]{RestreindreY}%
     {%
-      \draw[pflcourbe,\pflstylecurve,color=\pflcoulcurve] plot[smooth] coordinates {%
+      \draw[pflcourbe,\pflstylecurve,color=\pflcoulcurve,tkzgrphextra] plot[smooth] coordinates {%
         \xintthecoords\xintfloatexpr
           seq((min(max(#3,\pflMinoffsetH),\pflMaxoffsetH), min(max(#4,\pflMinoffsetV),\pflMaxoffsetV)),
           t=\useKV[GraphiqueTikzCourbe]{Debut}%
@@ -2122,7 +2124,7 @@
       };
     }%
     {%
-      \draw[pflcourbe,\pflstylecurve,color=\pflcoulcurve] plot[smooth] coordinates {%
+      \draw[pflcourbe,\pflstylecurve,color=\pflcoulcurve,tkzgrphextra] plot[smooth] coordinates {%
         \xintthecoords\xintfloatexpr
           seq((#3,#4),
           t=\useKV[GraphiqueTikzCourbe]{Debut}%
@@ -2136,7 +2138,7 @@
   {%
     \ifboolKV[GraphiqueTikzCourbe]{RestreindreY}%
     {%
-      \path[draw,pflcourbe,\pflstylecurve,color=\pflcoulcurve,name path global=\pflnamecurve] plot[smooth] coordinates {%
+      \path[draw,pflcourbe,\pflstylecurve,color=\pflcoulcurve,name path global=\pflnamecurve,tkzgrphextra] plot[smooth] coordinates {%
         \xintthecoords\xintfloatexpr
           seq((min(max(#3,\pflMinoffsetH),\pflMaxoffsetH), min(max(#4,\pflMinoffsetV),\pflMaxoffsetV)),
           t=\useKV[GraphiqueTikzCourbe]{Debut}%
@@ -2147,7 +2149,7 @@
       };
     }%
     {%
-      \path[draw,pflcourbe,\pflstylecurve,color=\pflcoulcurve,name path global=\pflnamecurve] plot[smooth] coordinates {%
+      \path[draw,pflcourbe,\pflstylecurve,color=\pflcoulcurve,name path global=\pflnamecurve,tkzgrphextra] plot[smooth] coordinates {%
         \xintthecoords\xintfloatexpr
           seq((#3,#4),
           t=\useKV[GraphiqueTikzCourbe]{Debut}%
@@ -2221,10 +2223,10 @@
       \ifboolKV[GraphiqueTikzCourbe]{Clip}{\begin{scope}\clip ({\pflxmin},{\pflymin}) rectangle ({\pflxmax},{\pflymax});}{}%
       \IfEq{\pflnamecurve}{}%
         {%
-          \draw[pflcourbe,\pflstylecurve,color=\pflcoulcurve] plot[smooth] coordinates {\pfllistederivspline} ;
+          \draw[pflcourbe,\pflstylecurve,color=\pflcoulcurve,tkzgrphextra] plot[smooth] coordinates {\pfllistederivspline} ;
         }%
         {%
-          \draw[pflcourbe,\pflstylecurve,color=\pflcoulcurve,name path global=\pflnamecurve] plot[smooth] coordinates {\pfllistederivspline} ;
+          \draw[pflcourbe,\pflstylecurve,color=\pflcoulcurve,name path global=\pflnamecurve,tkzgrphextra] plot[smooth] coordinates {\pfllistederivspline} ;
         }%
       \ifboolKV[GraphiqueTikzCourbe]{Clip}{\end{scope}}{}%
     }%
@@ -2239,7 +2241,7 @@
       {\begin{scope}\clip ({\pflxmin},{\pflymin}) rectangle ({\pflxmax},{\pflymax});}{}%
         \IfEq{\pflnamecurve}{}%
           {%
-            \draw[pflcourbe,\pflstylecurve,color=\pflcoulcurve]
+            \draw[pflcourbe,\pflstylecurve,color=\pflcoulcurve,tkzgrphextra]
               plot[smooth] coordinates {%
                 \xintthecoords\xintfloatexpr
                 seq((x,pflnumderiv(x)),
@@ -2249,7 +2251,7 @@
               };%
           }%
           {%
-            \draw[pflcourbe,\pflstylecurve,color=\pflcoulcurve,name path global=\pflnamecurve]
+            \draw[pflcourbe,\pflstylecurve,color=\pflcoulcurve,name path global=\pflnamecurve,tkzgrphextra]
               plot[smooth] coordinates {%
                 \xintthecoords\xintfloatexpr
                 seq((x,pflnumderiv(x)),
@@ -2302,7 +2304,7 @@
     {\begin{scope}\clip ({\pflxmin},{\pflymin}) rectangle ({\pflxmax},{\pflymax});}{}%
   \IfEq{\pflnamecurve}{}%
     {%
-      \draw[pflcourbe,\pflstylecurve,color=\pflcoulcurve]
+      \draw[pflcourbe,\pflstylecurve,color=\pflcoulcurve,tkzgrphextra]
         plot[smooth] coordinates {%
           \xintthecoords\xintfloatexpr
           seq((x,pflnumprimitive(x)),
@@ -2312,7 +2314,7 @@
         };%
     }%
     {%
-      \path[draw,pflcourbe,\pflstylecurve,color=\pflcoulcurve,name path global=\pflnamecurve]
+      \path[draw,pflcourbe,\pflstylecurve,color=\pflcoulcurve,name path global=\pflnamecurve,tkzgrphextra]
         plot[smooth] coordinates {%
           \xintthecoords\xintfloatexpr
           seq((x,pflnumprimitive(x)),
@@ -2334,7 +2336,7 @@
   \begin{scope}
     \ifboolKV[GraphiqueTikzCourbe]{Trace}%
       {%
-        \path[draw,pflcourbe,\pflstylecurve,color=\pflcoulcurve,name path global=\pflnamecurve] plot[smooth,tension={\useKV[GraphiqueTikzCourbe]{Tension}}] coordinates {#2};
+        \path[draw,pflcourbe,\pflstylecurve,color=\pflcoulcurve,name path global=\pflnamecurve,tkzgrphextra] plot[smooth,tension={\useKV[GraphiqueTikzCourbe]{Tension}}] coordinates {#2};
       }%
       {%
         \path[draw=none,pflcourbe,color=\pflcoulcurve,name path global=\pflnamecurve] plot[smooth,tension={\useKV[GraphiqueTikzCourbe]{Tension}}] coordinates {#2};
@@ -2347,7 +2349,7 @@
   \restoreKV[GraphiqueTikzCourbe]%
   \setKV[GraphiqueTikzCourbe]{#1}%
   \begin{scope}
-    \draw[pflcourbe,\pflstylecurve,color=\pflcoulcurve] plot [smooth,tension={\useKV[GraphiqueTikzCourbe]{Tension}}] coordinates {#2} ;
+    \draw[pflcourbe,\pflstylecurve,color=\pflcoulcurve,tkzgrphextra] plot [smooth,tension={\useKV[GraphiqueTikzCourbe]{Tension}}] coordinates {#2} ;
   \end{scope}
 }
 
@@ -2373,7 +2375,8 @@
   Couleur=\def\pflsplinecolor{#1},%
   Nom=\def\pflsplinename{#1},%
   Coeffs=\def\pflsplinecoeffs{#1},%
-  StyleTrace=\def\pflsplinestyle{#1}
+  StyleTrace=\def\pflsplinestyle{#1},%
+  OptsTikz=\tikzset{tkzgrphextra/.style={#1}}%
 }
 
 \setKVdefault[GraphiqueTikzSpline]{%
@@ -2382,7 +2385,8 @@
   Coeffs=3,%
   Trace=false,%
   Alt=false,%
-  StyleTrace={}
+  StyleTrace={},%
+  OptsTikz={}%
 }
 
 \NewDocumentCommand\GenererSpline{ s m m O{\monspline} }{%
@@ -2444,7 +2448,7 @@
   \begin{scope}
     \ifboolKV[GraphiqueTikzSpline]{Trace}%
       {%
-        \path[draw,pflcourbe,\pflsplinestyle,color=\pflsplinecolor,name path global=\pflsplinename] #3 ;
+        \path[draw,pflcourbe,\pflsplinestyle,color=\pflsplinecolor,name path global=\pflsplinename,tkzgrphextra] #3 ;
       }%
       {%
         \path[draw=none,pflcourbe,name path global=\pflsplinename] #3 ;
@@ -2460,7 +2464,7 @@
   \begin{scope}
     \ifboolKV[GraphiqueTikzSpline]{Trace}%
       {%
-        \path[draw,pflcourbe,\pflsplinestyle,color=\pflsplinecolor,name path global=\pflsplinename] #3 ;
+        \path[draw,pflcourbe,\pflsplinestyle,color=\pflsplinecolor,name path global=\pflsplinename,tkzgrphextra] #3 ;
       }%
       {%
         \path[draw=none,pflcourbe,name path global=\pflsplinename] #3 ;
@@ -2480,7 +2484,7 @@
       \GenererSpline{#2}{\pflsplinecoeffs}[#3]%
     }%
   \begin{scope}
-    \draw[pflcourbe,\pflsplinestyle,color=\pflsplinecolor] #3 ;
+    \draw[pflcourbe,\pflsplinestyle,color=\pflsplinecolor,tkzgrphextra] #3 ;
   \end{scope}
 }
 
@@ -2490,7 +2494,7 @@
   \setKV[GraphiqueTikzSpline]{#1}%
   \GenererSpline{#2}{\pflsplinecoeffs}[#3]%
   \begin{scope}
-    \draw[pflcourbe,\pflsplinestyle,color=\pflsplinecolor] #3 ;
+    \draw[pflcourbe,\pflsplinestyle,color=\pflsplinecolor,tkzgrphextra] #3 ;
   \end{scope}
 }
 
@@ -2506,13 +2510,15 @@
 \defKV[GraphiqueTikzSplineHobby]{%
   Nom=\def\pflhobbyname{#1},%
   Couleur=\def\pflhobbycoul{#1},%
-  StyleTrace=\def\pflhobbystyle{#1}%
+  StyleTrace=\def\pflhobbystyle{#1},%
+  OptsTikz=\tikzset{tkzgrphextra/.style={#1}}%
 }
 \setKVdefault[GraphiqueTikzSplineHobby]{%
   Nom=spline,%
   Couleur=black,%
   StyleTrace={},%
-  Trace=false%
+  Trace=false,%
+  OptsTikz={}%
 }
 
 \NewDocumentCommand\GenererSplineHobby{ O{} m O{\monsplinehobby} }{%
@@ -2552,7 +2558,7 @@
     \ifboolKV[GraphiqueTikzSplineHobby]{Trace}%
     {%
       \path[draw,pflcourbe,\pflhobbystyle,use Hobby shortcut,%
-      color=\pflhobbycoul,name path global=\pflhobbyname] #3 ;%
+      color=\pflhobbycoul,name path global=\pflhobbyname,tkzgrphextra] #3 ;%
     }%
     {%
       \path[draw=none,pflcourbe,use Hobby shortcut,%
@@ -2567,7 +2573,7 @@
   \GenererSplineHobby[#1]{#2}%
   \begin{scope}
     \draw[pflcourbe,\pflhobbystyle,use Hobby shortcut,%
-      color=\pflhobbycoul] \monsplinehobby ;%
+      color=\pflhobbycoul,tkzgrphextra] \monsplinehobby ;%
   \end{scope}
 }
 
@@ -3363,17 +3369,9 @@
         \path[name intersections={of=#2 and tmprecur,name=ZZZZ}] ;
         %\coordinate (\pflrecurnoms) at (ZZZZ-1) ;
         \GetYcoord{(ZZZZ-1)}[\y]
-        %test de la position courbe / bissectrice ?
+        %1re marche : on part toujours de l'axe des abscisses
         \ifnum \i=1
-          \newdimen \X
-          \newdimen \Y
-          \X = \x pt
-          \Y = \y pt
-          \ifdim \Y < \X
-            \draw[pfltraitrec,color=\pflrecurcolor] (\x,\y)--(\y,\y) ;
-          \else
-            \draw[pfltraitrec,color=\pflrecurcolor] (\x,\x)--(\x,\y)--(\y,\y) ;
-          \fi
+          \draw[pfltraitrec,color=\pflrecurcolor] (\x,\pflOy)--(\x,\y)--(\y,\y) ;
         \else
           \draw[pfltraitrec,color=\pflrecurcolor] (\x,\x)--(\x,\y)--(\y,\y) ;
         \fi
@@ -3395,17 +3393,9 @@
     {%
       \foreach \i [remember=\i as \x (initially \pflrecuruno)] in {1,...,\pflrecurnb}{%
         \xdef\y{\xintfloateval{#2(\x)}}%
-        %test de la position courbe / bissectrice ?
+        %1re marche : on part toujours de l'axe des abscisses
         \ifnum \i=1
-          \newdimen \X
-          \newdimen \Y
-          \X = \x pt
-          \Y = \y pt
-          \ifdim \Y < \X
-            \draw[pfltraitrec,color=\pflrecurcolor] (\x,\y)--(\y,\y) ;
-          \else
-            \draw[pfltraitrec,color=\pflrecurcolor] (\x,\x)--(\x,\y)--(\y,\y) ;
-          \fi
+          \draw[pfltraitrec,color=\pflrecurcolor] (\x,\pflOy)--(\x,\y)--(\y,\y) ;
         \else
           \draw[pfltraitrec,color=\pflrecurcolor] (\x,\x)--(\x,\y)--(\y,\y) ;
         \fi
@@ -3425,6 +3415,85 @@
       }%
     }%
 }
+
+% \NewDocumentCommand\TracerToileRecurrence{ O{} m }{
+  % %<clés> + fonction/courbe
+  % \useKVdefault[tkzwebrecurr]%
+  % \setKV[tkzwebrecurr]{#1}% on paramètres les nouvelles clés et on les simplifie
+  % \ifboolKV[tkzwebrecurr]{Spline}%
+    % {%
+      % \foreach \i [remember=\i as \x (initially \pflrecuruno)] in {1,...,\pflrecurnb}{%
+        % %\xdef\y{\xintfloateval{#2(\x)}}%
+        % \path[draw=none,pflcourbe,name path=tmprecur] ({\x},{\pflymin})--({\x},{\pflymax}) ;
+        % \path[name intersections={of=#2 and tmprecur,name=ZZZZ}] ;
+        % %\coordinate (\pflrecurnoms) at (ZZZZ-1) ;
+        % \GetYcoord{(ZZZZ-1)}[\y]
+        % %test de la position courbe / bissectrice ?
+        % \ifnum \i=1
+          % \newdimen \X
+          % \newdimen \Y
+          % \X = \x pt
+          % \Y = \y pt
+          % \ifdim \Y < \X
+            % \draw[pfltraitrec,color=\pflrecurcolor] (\x,\y)--(\y,\y) ;
+          % \else
+            % \edef\pflrecurystart{\fpeval{min(max(\x,\pflymin),\pflymax)}}%
+            % \draw[pfltraitrec,color=\pflrecurcolor] (\x,\pflrecurystart)--(\x,\y)--(\y,\y) ;
+            % %\draw[pfltraitrec,color=\pflrecurcolor] (\x,\x)--(\x,\y)--(\y,\y) ;
+          % \fi
+        % \else
+          % \draw[pfltraitrec,color=\pflrecurcolor] (\x,\x)--(\x,\y)--(\y,\y) ;
+        % \fi
+        % \ifboolKV[tkzwebrecurr]{AffPointilles}%
+          % {%
+            % \def\indice{\fpeval{\i+\pflrecurno-1}}%
+            % \ifboolKV[tkzwebrecurr]{AffTermes}%
+              % {%
+                % \draw[pfltraitrecpointill,color=\pflrecurcolor] (\x,\y)--(\x,\pflOy) node[\pflrecurlabelpos,font=\pflrecurlabelsize]{$\pflrecurnom_{\indice}$};%
+              % }%
+              % {%
+                % \draw[pfltraitrecpointill,color=\pflrecurcolor] (\x,\y)--(\x,\pflOy) ;%
+              % }%
+          % }%
+          % {}
+        % \def\i{\y}%
+      % }%
+    % }%
+    % {%
+      % \foreach \i [remember=\i as \x (initially \pflrecuruno)] in {1,...,\pflrecurnb}{%
+        % \xdef\y{\xintfloateval{#2(\x)}}%
+        % %test de la position courbe / bissectrice ?
+        % \ifnum \i=1
+          % \newdimen \X
+          % \newdimen \Y
+          % \X = \x pt
+          % \Y = \y pt
+          % \ifdim \Y < \X
+            % \draw[pfltraitrec,color=\pflrecurcolor] (\x,\y)--(\y,\y) ;
+          % \else
+            % \edef\pflrecurystart{\fpeval{min(max(\x,\pflymin),\pflymax)}}%
+            % \draw[pfltraitrec,color=\pflrecurcolor] (\x,\pflrecurystart)--(\x,\y)--(\y,\y) ;
+            % %\draw[pfltraitrec,color=\pflrecurcolor] (\x,\x)--(\x,\y)--(\y,\y) ;
+          % \fi
+        % \else
+          % \draw[pfltraitrec,color=\pflrecurcolor] (\x,\x)--(\x,\y)--(\y,\y) ;
+        % \fi
+        % \ifboolKV[tkzwebrecurr]{AffPointilles}%
+          % {%
+            % \def\indice{\fpeval{\i+\pflrecurno-1}}%
+            % \ifboolKV[tkzwebrecurr]{AffTermes}%
+              % {%
+                % \draw[pfltraitrecpointill,color=\pflrecurcolor] (\x,\y)--(\x,\pflOy) node[\pflrecurlabelpos,font=\pflrecurlabelsize]{$\pflrecurnom_{\indice}$};%
+              % }%
+              % {%
+                % \draw[pfltraitrecpointill,color=\pflrecurcolor] (\x,\y)--(\x,\pflOy) ;%
+              % }%
+          % }%
+          % {}
+        % \def\i{\xintfloateval{\y}}%
+      % }%
+    % }%
+% }
 
 \defKV[GraphiqueTikzNuageSuiteF]{%
   CouleurNuage=\def\pflnuagetmpcolor{#1},%
@@ -4003,7 +4072,8 @@
   DecD=\def\pfltgttikzkr{#1},%
   h=\def\pfltgttikzh{#1},%
   Sens=\def\pfltgttikzsens{#1},%
-  Delta=\def\tmptgtedelta{#1}
+  Delta=\def\tmptgtedelta{#1},%
+  OptsTikz=\tikzset{tkzgrphextra/.style={#1}}%
 }
 \setKVdefault[GraphiqueTikzTgte]{%
   Couleurs=black,%
@@ -4015,7 +4085,8 @@
   Sens=gd,%
   Noeud=false,%
   Delta=0.01,%
-  Style=o
+  Style=o,%
+  OptsTikz={}%
 }
 
 \NewDocumentCommand\TracerTangente{ O{} m m D<>{} }{%
@@ -4086,7 +4157,7 @@
         \def\tztangentLFn{(\tzTANRRY-\tzTANLLY)/(\tzTANRRX-\tzTANLLX)*(\x-\tzTANLLX)+\tzTANLLY}%
         \begin{scope}
           \clip ({\pflxmin},{\pflymin}) rectangle ({\pflxmax},{\pflymax}) ;
-          \draw[pfltrait,color=\pfltgttikzline,domain=\tmptgtdeb:\tmptgtfin,samples=2,#4] plot (\x,{\tztangentLFn}) ;
+          \draw[pfltrait,color=\pfltgttikzline,domain=\tmptgtdeb:\tmptgtfin,samples=2,#4,tkzgrphextra] plot (\x,{\tztangentLFn}) ;
         \end{scope}
     }%
     {%
@@ -4099,7 +4170,7 @@
         }%
       \begin{scope}
         \clip ({\pflxmin},{\pflymin}) rectangle ({\pflxmax},{\pflymax}) ;
-        \draw[pfltrait,color=\pfltgttikzline,#4] plot[smooth] coordinates {%
+        \draw[pfltrait,color=\pfltgttikzline,#4,tkzgrphextra] plot[smooth] coordinates {%
           \xintthecoords\xintfloatexpr
           seq((x,\TmpResNbDeriv*(x-(\pfltgttikzx))+#2(\pfltgttikzx)),x=\tmptgtdeb,\tmptgtfin)
           \relax
@@ -4126,7 +4197,8 @@
 \defKV[GraphiqueTikzGaussienne]{%
   Pas=\def\pflgaussstep{#1},%
   Nom=\def\pflgaussname{#1},%
-  StyleTrace=\def\pflgaussstyle{#1}
+  StyleTrace=\def\pflgaussstyle{#1},%
+  OptsTikz=\tikzset{tkzgrphextra/.style={#1}}%
 }
 
 \setKVdefault[GraphiqueTikzGaussienne]{%
@@ -4136,7 +4208,8 @@
   Pas={},%
   Debut={\pflxmin},%
   Fin={\pflxmax},%
-  StyleTrace={}
+  StyleTrace={},%
+  OptsTikz={}%
 }
 
 \NewDocumentCommand\DefinirLoiNormale{ O{} D<>{phi} m m }{%
@@ -4155,7 +4228,7 @@
     \clip ({\pflxmin},{\pflymin}) rectangle ({\pflxmax},{\pflymax});
     \ifboolKV[GraphiqueTikzGaussienne]{Trace}%
       {%
-        \path[draw,pflcourbe,\pflgaussstyle,color={\useKV[GraphiqueTikzGaussienne]{Couleur}},name path global=\pflgaussname] plot[smooth] coordinates {%
+        \path[draw,pflcourbe,\pflgaussstyle,color={\useKV[GraphiqueTikzGaussienne]{Couleur}},name path global=\pflgaussname,tkzgrphextra] plot[smooth] coordinates {%
           \xintthecoords\xintfloatexpr
           seq((x,#2(x)),x={\useKV[GraphiqueTikzGaussienne]{Debut}}..[\pflgaussstep]..{\useKV[GraphiqueTikzGaussienne]{Fin}},{\useKV[GraphiqueTikzGaussienne]{Fin}})
           \relax
@@ -4184,7 +4257,7 @@
     {}%
   \begin{scope}
     \clip ({\pflxmin},{\pflymin}) rectangle ({\pflxmax},{\pflymax});
-    \draw[pflcourbe,\pflgaussstyle,color={\useKV[GraphiqueTikzGaussienne]{Couleur}}]  plot[smooth] coordinates {%
+    \draw[pflcourbe,\pflgaussstyle,color={\useKV[GraphiqueTikzGaussienne]{Couleur}},tkzgrphextra]  plot[smooth] coordinates {%
       \xintthecoords\xintfloatexpr
       seq((x,#2),x={\useKV[GraphiqueTikzGaussienne]{Debut}}..[\pflgaussstep]..{\useKV[GraphiqueTikzGaussienne]{Fin}},{\useKV[GraphiqueTikzGaussienne]{Fin}})
       \relax
@@ -4208,7 +4281,7 @@
     \clip ({\pflxmin},{\pflymin}) rectangle ({\pflxmax},{\pflymax});
     \ifboolKV[GraphiqueTikzGaussienne]{Trace}%
       {%
-        \path[draw,pflcourbe,\pflgaussstyle,color={\useKV[GraphiqueTikzGaussienne]{Couleur}},name path global=\pflgaussname] plot[smooth] coordinates {%
+        \path[draw,pflcourbe,\pflgaussstyle,color={\useKV[GraphiqueTikzGaussienne]{Couleur}},name path global=\pflgaussname,tkzgrphextra] plot[smooth] coordinates {%
           \xintthecoords\xintfloatexpr
           seq((x,#2(x)),x={\useKV[GraphiqueTikzGaussienne]{Debut}}..[\pflgaussstep]..{\useKV[GraphiqueTikzGaussienne]{Fin}},{\useKV[GraphiqueTikzGaussienne]{Fin}})
           \relax
@@ -4237,7 +4310,7 @@
     {}%
   \begin{scope}
     \clip ({\pflxmin},{\pflymin}) rectangle ({\pflxmax},{\pflymax});
-    \draw[pflcourbe,\pflgaussstyle,color={\useKV[GraphiqueTikzGaussienne]{Couleur}}]  plot[smooth] coordinates {%
+    \draw[pflcourbe,\pflgaussstyle,color={\useKV[GraphiqueTikzGaussienne]{Couleur}},tkzgrphextra] plot[smooth] coordinates {%
       \xintthecoords\xintfloatexpr
       seq((x,#2),x={\useKV[GraphiqueTikzGaussienne]{Debut}}..[\pflgaussstep]..{\useKV[GraphiqueTikzGaussienne]{Fin}},{\useKV[GraphiqueTikzGaussienne]{Fin}})
       \relax
@@ -4248,7 +4321,8 @@
 %====DROITE
 \defKV[GraphiquetikzDroite]{%
   Nom=\def\pfldroitename{#1},%
-  StyleTrace=\def\pfldroitestyle{#1}
+  StyleTrace=\def\pfldroitestyle{#1},%
+  OptsTikz=\tikzset{tkzgrphextra/.style={#1}}%
 }
 
 \setKVdefault[GraphiquetikzDroite]{%
@@ -4257,7 +4331,8 @@
   Debut={\pflxmin},%
   Fin={\pflxmax},%
   Nom={},%
-  StyleTrace={}
+  StyleTrace={},%
+  OptsTikz={}%
 }
 
 \NewDocumentCommand\TracerDroite{ O{} m m D<>{} }{%
@@ -4286,19 +4361,19 @@
       {%
         \IfEq{\pfldroitename}{}%
           {%
-            \draw[pfltrait,\pfldroitestyle,color={\useKV[GraphiquetikzDroite]{Couleur}},#4] (\pfldtetikzxA,\pflymin) -- (\pfldtetikzxA,\pflymax) ;
+            \draw[pfltrait,\pfldroitestyle,color={\useKV[GraphiquetikzDroite]{Couleur}},#4,tkzgrphextra] (\pfldtetikzxA,\pflymin) -- (\pfldtetikzxA,\pflymax) ;
           }%
           {%
-            \draw[pfltrait,\pfldroitestyle,color={\useKV[GraphiquetikzDroite]{Couleur}},#4,name path global=\pfldroitename] (\pfldtetikzxA,\pflymin) -- (\pfldtetikzxA,\pflymax) ;
+            \draw[pfltrait,\pfldroitestyle,color={\useKV[GraphiquetikzDroite]{Couleur}},#4,name path global=\pfldroitename,tkzgrphextra] (\pfldtetikzxA,\pflymin) -- (\pfldtetikzxA,\pflymax) ;
           }%
       }%
       {%
         \IfEq{\pfldroitename}{}%
           {%
-            \draw[pfltrait,\pfldroitestyle,color={\useKV[GraphiquetikzDroite]{Couleur}},domain={\useKV[GraphiquetikzDroite]{Debut}}:{\useKV[GraphiquetikzDroite]{Fin}},samples=2,#4] plot (\x,{\pfldtepente*(\x-\pfldtetikzxA)+\pfldtetikzyA}) ;
+            \draw[pfltrait,\pfldroitestyle,color={\useKV[GraphiquetikzDroite]{Couleur}},domain={\useKV[GraphiquetikzDroite]{Debut}}:{\useKV[GraphiquetikzDroite]{Fin}},samples=2,#4,tkzgrphextra] plot (\x,{\pfldtepente*(\x-\pfldtetikzxA)+\pfldtetikzyA}) ;
           }%
           {%
-            \draw[pfltrait,\pfldroitestyle,color={\useKV[GraphiquetikzDroite]{Couleur}},domain={\useKV[GraphiquetikzDroite]{Debut}}:{\useKV[GraphiquetikzDroite]{Fin}},samples=2,name path global=\pfldroitename,#4] plot (\x,{\pfldtepente*(\x-\pfldtetikzxA)+\pfldtetikzyA}) ;
+            \draw[pfltrait,\pfldroitestyle,color={\useKV[GraphiquetikzDroite]{Couleur}},domain={\useKV[GraphiquetikzDroite]{Debut}}:{\useKV[GraphiquetikzDroite]{Fin}},samples=2,name path global=\pfldroitename,#4,tkzgrphextra] plot (\x,{\pfldtepente*(\x-\pfldtetikzxA)+\pfldtetikzyA}) ;
           }%
       }%
   \end{scope}
@@ -4309,7 +4384,7 @@
   \restoreKV[GraphiquetikzDroite]%
   \setKV[GraphiquetikzDroite]{#1}%
   %tracé
-  \draw[pfltrait,\pfldroitestyle,color={\useKV[GraphiquetikzDroite]{Couleur}},#3] ({#2},{\pflymin})--({#2},{\pflymax}) ;
+  \draw[pfltrait,\pfldroitestyle,color={\useKV[GraphiquetikzDroite]{Couleur}},#3,tkzgrphextra] ({#2},{\pflymin})--({#2},{\pflymax}) ;
 }
 
 
@@ -4992,7 +5067,8 @@
   StyleTrace=\def\pflstyletransfo{#1},%
   Pas=\def\pflsteptransfo{#1},%
   Coeffs=\def\pflcoeffstransfo{#1},%
-  Tension=\def\pfltensiontransfo{#1}
+  Tension=\def\pfltensiontransfo{#1},%
+  OptsTikz=\tikzset{tkzgrphextra/.style={#1}}%
 }
 
 \setKVdefault[GraphiqueTikzTransfo]{%
@@ -5007,7 +5083,8 @@
   Alt=false,%
   Coeffs=3,%
   Tension=0.5,%
-  StyleTrace={}%
+  StyleTrace={},%
+  OptsTikz={}%
 }
 
 \NewDocumentCommand\TracerTransformee{ O{} m m m }{%
@@ -5030,7 +5107,7 @@
         Couleur={\useKV[GraphiqueTikzTransfo]{Couleur}},%
         Nom=\pflnametransfo,%
         StyleTrace=\pflstyletransfo,%
-        Coeffs=\pflcoeffstransfo]%
+        Coeffs=\pflcoeffstransfo,tkzgrphextra]%
         {\TRFlistedecaleespline}%
     }%
     {%
@@ -5039,7 +5116,7 @@
         Couleur={\useKV[GraphiqueTikzTransfo]{Couleur}},%
         Nom=\pflnametransfo,%
         StyleTrace=\pflstyletransfo,%
-        Coeffs=\pflcoeffstransfo]%
+        Coeffs=\pflcoeffstransfo,tkzgrphextra]%
         {\TRFlistedecaleespline}%
     }%
   }%
@@ -5053,7 +5130,7 @@
         Couleur={\useKV[GraphiqueTikzTransfo]{Couleur}},%
         Nom=\pflnametransfo,%
         StyleTrace=\pflstyletransfo,%
-        Tension=\pfltensiontransfo]%
+        Tension=\pfltensiontransfo,tkzgrphextra]%
         {\TRFlistedecaleeinterpo}%
     }%
     {%
@@ -5073,7 +5150,7 @@
         \IfEq{\pflnametransfo}{}%
         {%
           \draw[pflcourbe,\pflstyletransfo,%
-          color={\useKV[GraphiqueTikzTransfo]{Couleur}}]
+          color={\useKV[GraphiqueTikzTransfo]{Couleur}},tkzgrphextra]
           plot[smooth] coordinates {%
             \xintthecoords\xintfloatexpr
             seq((x, pfltransfo(x)),
@@ -5087,7 +5164,7 @@
         {%
           \path[draw,pflcourbe,\pflstyletransfo,%
           color={\useKV[GraphiqueTikzTransfo]{Couleur}},%
-          name path global=\pflnametransfo]
+          name path global=\pflnametransfo,tkzgrphextra]
           plot[smooth] coordinates {%
             \xintthecoords\xintfloatexpr
             seq((x, pfltransfo(x)),
@@ -5109,7 +5186,8 @@
   StyleTrace=\def\pflstylereflexion{#1},%
   Pas=\def\pflstepreflexion{#1},%
   Coeffs=\def\pflcoeffsreflexion{#1},%
-  Tension=\def\pfltensiontransfo{#1}
+  Tension=\def\pfltensiontransfo{#1},%
+  OptsTikz=\tikzset{tkzgrphextra/.style={#1}}%
 }
 
 \setKVdefault[GraphiqueTikzReflexion]{%
@@ -5125,7 +5203,8 @@
   Alt=false,%
   Coeffs=3,%
   Tension=0.5,%
-  StyleTrace={}%
+  StyleTrace={},%
+  OptsTikz={}%
 }
 
 \NewDocumentCommand\TracerReflexion{ O{} m }{%
@@ -5154,10 +5233,10 @@
       \begin{scope}[cm={0,1,1,0,(0,0)}]%
         \IfEq{\pflnamereflexion}{}%
         {%
-          \draw[pflcourbe,\pflstylereflexion,color={\useKV[GraphiqueTikzReflexion]{Couleur}}] \RFXcheminspline ;%
+          \draw[pflcourbe,\pflstylereflexion,color={\useKV[GraphiqueTikzReflexion]{Couleur}},tkzgrphextra] \RFXcheminspline ;%
         }%
         {%
-          \path[draw,pflcourbe,\pflstylereflexion,color={\useKV[GraphiqueTikzReflexion]{Couleur}},name path global=\pflnamereflexion] \RFXcheminspline ;%
+          \path[draw,pflcourbe,\pflstylereflexion,color={\useKV[GraphiqueTikzReflexion]{Couleur}},name path global=\pflnamereflexion,tkzgrphextra] \RFXcheminspline ;%
         }%
       \end{scope}%
     }%
@@ -5170,7 +5249,7 @@
           Couleur={\useKV[GraphiqueTikzReflexion]{Couleur}},%
           Nom=\pflnamereflexion,%
           StyleTrace=\pflstylereflexion,%
-          Coeffs=\pflcoeffsreflexion]%
+          Coeffs=\pflcoeffsreflexion,tkzgrphextra]%
           {\RFXlistedecaleespline}%
       }%
       {%
@@ -5179,7 +5258,7 @@
           Couleur={\useKV[GraphiqueTikzReflexion]{Couleur}},%
           Nom=\pflnamereflexion,%
           StyleTrace=\pflstylereflexion,%
-          Coeffs=\pflcoeffsreflexion]%
+          Coeffs=\pflcoeffsreflexion,tkzgrphextra]%
           {\RFXlistedecaleespline}%
       }%
     }%
@@ -5194,7 +5273,7 @@
         Couleur={\useKV[GraphiqueTikzReflexion]{Couleur}},%
         Nom=\pflnamereflexion,%
         StyleTrace=\pflstylereflexion,%
-        Tension=\pfltensiontransfo]%
+        Tension=\pfltensiontransfo,tkzgrphextra]%
         {\RFXlistedecaleeinterpo}%
     }%
     {%
@@ -5229,7 +5308,7 @@
           \IfEq{\pflnamereflexion}{}%
           {%
             \draw[pflcourbe,\pflstylereflexion,%
-            color={\useKV[GraphiqueTikzReflexion]{Couleur}}]
+            color={\useKV[GraphiqueTikzReflexion]{Couleur}},tkzgrphextra]
             plot[smooth] coordinates {%
               \xintthecoords\xintfloatexpr
               seq((#2(t), t),
@@ -5243,7 +5322,7 @@
           {%
             \path[draw,pflcourbe,\pflstylereflexion,%
             color={\useKV[GraphiqueTikzReflexion]{Couleur}},%
-            name path global=\pflnamereflexion]
+            name path global=\pflnamereflexion,tkzgrphextra]
             plot[smooth] coordinates {%
               \xintthecoords\xintfloatexpr
               seq((#2(t), t),
@@ -5260,7 +5339,7 @@
           \IfEq{\pflnamereflexion}{}%
           {%
             \draw[pflcourbe,\pflstylereflexion,%
-            color={\useKV[GraphiqueTikzReflexion]{Couleur}}]
+            color={\useKV[GraphiqueTikzReflexion]{Couleur}},tkzgrphextra]
             plot[smooth] coordinates {%
               \xintthecoords\xintfloatexpr
               seq((x, pflreflexion(x)),
@@ -5274,7 +5353,7 @@
           {%
             \path[draw,pflcourbe,\pflstylereflexion,%
             color={\useKV[GraphiqueTikzReflexion]{Couleur}},%
-            name path global=\pflnamereflexion]
+            name path global=\pflnamereflexion,tkzgrphextra]
             plot[smooth] coordinates {%
               \xintthecoords\xintfloatexpr
               seq((x, pflreflexion(x)),
@@ -5297,7 +5376,8 @@
   h=\def\pfltaylorh{#1},%
   Nom=\def\pfltaylornom{#1},%
   StyleTrace=\def\pfltaylorstyle{#1},%
-  Pas=\def\pfltaylorpas{#1}%
+  Pas=\def\pfltaylorpas{#1},%
+  OptsTikz=\tikzset{tkzgrphextra/.style={#1}}%
 }
 
 \setKVdefault[GraphiqueTikzTaylor]{%
@@ -5310,7 +5390,8 @@
   Clip=true,%
   Trace=false,%
   Nom={},%
-  StyleTrace={}%
+  StyleTrace={},%
+  OptsTikz={}%
 }
 
 \NewDocumentCommand\DefinirTaylor{ O{} D<>{taylorN} m m }{%
@@ -5339,7 +5420,7 @@
     {%
       \IfEq{\pfltaylornom}{}%
       {%
-        \draw[pflcourbe,\pfltaylorstyle,color={\useKV[GraphiqueTikzTaylor]{Couleur}}]
+        \draw[pflcourbe,\pfltaylorstyle,color={\useKV[GraphiqueTikzTaylor]{Couleur}},tkzgrphextra]
         plot[smooth] coordinates {%
           \xintthecoords\xintfloatexpr
           seq((x, min(max(pfltaylorpoly(x),\pflMinoffsetV),\pflMaxoffsetV)),
@@ -5353,7 +5434,7 @@
       {%
         \path[draw,pflcourbe,\pfltaylorstyle,%
         color={\useKV[GraphiqueTikzTaylor]{Couleur}},%
-        name path global=\pfltaylornom]
+        name path global=\pfltaylornom,tkzgrphextra]
         plot[smooth] coordinates {%
           \xintthecoords\xintfloatexpr
           seq((x, min(max(pfltaylorpoly(x),\pflMinoffsetV),\pflMaxoffsetV)),
@@ -5407,7 +5488,7 @@
     {}%
     \IfEq{\pfltaylornom}{}%
     {%
-      \draw[pflcourbe,\pfltaylorstyle,color={\useKV[GraphiqueTikzTaylor]{Couleur}}]
+      \draw[pflcourbe,\pfltaylorstyle,color={\useKV[GraphiqueTikzTaylor]{Couleur}},tkzgrphextra]
       plot[smooth] coordinates {%
         \xintthecoords\xintfloatexpr
         seq((x, min(max(pfltaylorpoly(x),\pflMinoffsetV),\pflMaxoffsetV)),
@@ -5421,7 +5502,7 @@
     {%
       \path[draw,pflcourbe,\pfltaylorstyle,%
       color={\useKV[GraphiqueTikzTaylor]{Couleur}},%
-      name path global=\pfltaylornom]
+      name path global=\pfltaylornom,tkzgrphextra]
       plot[smooth] coordinates {%
         \xintthecoords\xintfloatexpr
         seq((x, min(max(pfltaylorpoly(x),\pflMinoffsetV),\pflMaxoffsetV)),
@@ -5438,7 +5519,8 @@
 %====LOI EXPO
 \defKV[GraphiqueTikzLoiProbasCont]{%
   Pas=\def\pflloiprobastep{#1},%
-  Nom=\def\pflloiprobaname{#1}
+  Nom=\def\pflloiprobaname{#1},%
+  OptsTikz=\tikzset{tkzgrphextra/.style={#1}}%
 }
 
 \setKVdefault[GraphiqueTikzLoiProbasCont]{%
@@ -5447,7 +5529,8 @@
   Trace=false,%
   Pas={},%
   Debut={\pflxmin},%
-  Fin={\pflxmax}
+  Fin={\pflxmax},%
+  OptsTikz={}%
 }
 
 \NewDocumentCommand\DefinirLoiExponentielle{ O{} D<>{fdexpo} m }{%
@@ -5466,7 +5549,7 @@
     \clip ({\pflxmin},{\pflymin}) rectangle ({\pflxmax},{\pflymax});
     \ifboolKV[GraphiqueTikzLoiProbasCont]{Trace}%
     {%
-      \path[draw,pflcourbe,color={\useKV[GraphiqueTikzLoiProbasCont]{Couleur}},name path global=\pflloiprobaname] plot[smooth] coordinates {%
+      \path[draw,pflcourbe,color={\useKV[GraphiqueTikzLoiProbasCont]{Couleur}},name path global=\pflloiprobaname,tkzgrphextra] plot[smooth] coordinates {%
         \xintthecoords\xintfloatexpr
         seq((x,#2(x)),x={\useKV[GraphiqueTikzLoiProbasCont]{Debut}}..[\pflloiprobastep]..{\useKV[GraphiqueTikzLoiProbasCont]{Fin}},{\useKV[GraphiqueTikzLoiProbasCont]{Fin}})
         \relax
@@ -5495,7 +5578,7 @@
   {}%
   \begin{scope}
     \clip ({\pflxmin},{\pflymin}) rectangle ({\pflxmax},{\pflymax});
-    \draw[pflcourbe,color={\useKV[GraphiqueTikzLoiProbasCont]{Couleur}}]  plot[smooth] coordinates {%
+    \draw[pflcourbe,color={\useKV[GraphiqueTikzLoiProbasCont]{Couleur}},tkzgrphextra]  plot[smooth] coordinates {%
       \xintthecoords\xintfloatexpr
       seq((x,#2),x={\useKV[GraphiqueTikzLoiProbasCont]{Debut}}..[\pflloiprobastep]..{\useKV[GraphiqueTikzLoiProbasCont]{Fin}},{\useKV[GraphiqueTikzLoiProbasCont]{Fin}})
       \relax
@@ -5522,7 +5605,7 @@
     \clip ({\pflxmin},{\pflymin}) rectangle ({\pflxmax},{\pflymax});
     \ifboolKV[GraphiqueTikzLoiProbasCont]{Trace}%
     {%
-      \path[draw,pflcourbe,color={\useKV[GraphiqueTikzLoiProbasCont]{Couleur}},name path global=\pflloiprobaname]
+      \path[draw,pflcourbe,color={\useKV[GraphiqueTikzLoiProbasCont]{Couleur}},name path global=\pflloiprobaname,tkzgrphextra]
         plot[smooth] coordinates {%
           \xintthecoords\xintfloatexpr
           seq((x,#2(x)),
@@ -5559,7 +5642,7 @@
   }{}%
   \begin{scope}
     \clip ({\pflxmin},{\pflymin}) rectangle ({\pflxmax},{\pflymax});
-    \draw[pflcourbe,color={\useKV[GraphiqueTikzLoiProbasCont]{Couleur}}]
+    \draw[pflcourbe,color={\useKV[GraphiqueTikzLoiProbasCont]{Couleur}},tkzgrphextra]
       plot[smooth] coordinates {%
         \xintthecoords\xintfloatexpr
         seq((x,#2),
@@ -5594,7 +5677,7 @@
     \clip ({\pflxmin},{\pflymin}) rectangle ({\pflxmax},{\pflymax});
     \ifboolKV[GraphiqueTikzLoiProbasCont]{Trace}%
     {%
-      \path[draw,pflcourbe,color={\useKV[GraphiqueTikzLoiProbasCont]{Couleur}},name path global=\pflloiprobaname]
+      \path[draw,pflcourbe,color={\useKV[GraphiqueTikzLoiProbasCont]{Couleur}},name path global=\pflloiprobaname,tkzgrphextra]
         plot[smooth] coordinates {%
           \xintthecoords\xintfloatexpr
           seq((x,#2(x)),
@@ -5632,7 +5715,7 @@
   \xdef\tmpminloifischer{\xintfloateval{max(0.001,\useKV[GraphiqueTikzLoiProbasCont]{Debut})}}%
   \begin{scope}
     \clip ({\pflxmin},{\pflymin}) rectangle ({\pflxmax},{\pflymax});
-    \draw[pflcourbe,color={\useKV[GraphiqueTikzLoiProbasCont]{Couleur}}]
+    \draw[pflcourbe,color={\useKV[GraphiqueTikzLoiProbasCont]{Couleur}},tkzgrphextra]
       plot[smooth] coordinates {%
         \xintthecoords\xintfloatexpr
         seq((x,#2),
@@ -6107,7 +6190,8 @@
   CouleurBase=\def\pflfamcouleurbase{#1},%
   Debut=\def\pflfamdebut{#1},%
   Fin=\def\pflfamfin{#1},%
-  Pas=\def\pflfampas{#1}
+  Pas=\def\pflfampas{#1},%
+  OptsTikz=\tikzset{tkzgrphextra/.style={#1}}%
 }
 \setKVdefault[GraphiqueTikzFamille]{%
   Couleur=black,%
@@ -6119,7 +6203,8 @@
   Trace=false,%
   Clip=true,%
   RestreindreY=false,%
-  DefGlobale=false
+  DefGlobale=false,%
+  OptsTikz={}%
 }
 
 \NewDocumentCommand\DefinirFamilleCourbes{ O{} D<>{f} m m m }{%
@@ -6171,7 +6256,7 @@
             \ifboolKV[GraphiqueTikzFamille]{RestreindreY}%
               {%
                 \path[draw,pflcourbe,\pflstylecurve,color=\tmpcoulcourante,%
-                  name path global=\pflnamecurve]
+                  name path global=\pflnamecurve,tkzgrphextra]
                   plot[smooth] coordinates {%
                   \xintthecoords\xintfloatexpr
                   seq((x,min(max(#2_##1(x),\pflMinoffsetV),\pflMaxoffsetV)),%
@@ -6182,7 +6267,7 @@
               }%
               {%
                 \path[draw,pflcourbe,\pflstylecurve,color=\tmpcoulcourante,%
-                  name path global=\pflnamecurve]
+                  name path global=\pflnamecurve,tkzgrphextra]
                   plot[smooth] coordinates {%
                   \xintthecoords\xintfloatexpr
                   seq((x,#2_##1(x)),%
@@ -6238,7 +6323,7 @@
         \ifboolKV[GraphiqueTikzFamille]{Trace}%
           {%
             \path[draw,pflcourbe,\pflstylecurve,color=\tmpcoulcourante,%
-              name path global=\pflnamecurve]
+              name path global=\pflnamecurve,tkzgrphextra]
               \foreach \ib [evaluate=\ib as \ibdeb using {int(2*\ib-1)},%
                 evaluate=\ib as \ibfin using {int(2*\ib)}]%
                 in {1,...,\tkzgrphnbbranches}{%
@@ -6316,7 +6401,7 @@
           {\begin{scope}\clip ({\pflxmin},{\pflymin}) rectangle ({\pflxmax},{\pflymax});}{}%
         \ifboolKV[GraphiqueTikzFamille]{RestreindreY}%
           {%
-            \draw[pflcourbe,\pflstylecurve,color=\tmpcoulcourante]
+            \draw[pflcourbe,\pflstylecurve,color=\tmpcoulcourante,tkzgrphextra]
               plot[smooth] coordinates {%
               \xintthecoords\xintfloatexpr
               seq((x,min(max(#2_##1(x),\pflMinoffsetV),\pflMaxoffsetV)),%
@@ -6326,7 +6411,7 @@
             };%
           }%
           {%
-            \draw[pflcourbe,\pflstylecurve,color=\tmpcoulcourante]
+            \draw[pflcourbe,\pflstylecurve,color=\tmpcoulcourante,tkzgrphextra]
               plot[smooth] coordinates {%
               \xintthecoords\xintfloatexpr
               seq((x,#2_##1(x)),%
@@ -6353,7 +6438,7 @@
         \xdef\tkzgrphnbbranches{\fpeval{\tkzintlisteborneslen/2}}%
         \ifboolKV[GraphiqueTikzFamille]{Clip}%
           {\begin{scope}\clip ({\pflxmin},{\pflymin}) rectangle ({\pflxmax},{\pflymax});}{}%
-        \draw[pflcourbe,\pflstylecurve,color=\tmpcoulcourante]
+        \draw[pflcourbe,\pflstylecurve,color=\tmpcoulcourante,tkzgrphextra]
           \foreach \ib [evaluate=\ib as \ibdeb using {int(2*\ib-1)},%
             evaluate=\ib as \ibfin using {int(2*\ib)}]%
             in {1,...,\tkzgrphnbbranches}{%
