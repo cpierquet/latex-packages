@@ -1,0 +1,567 @@
+% !TeX program = lualatex
+
+\documentclass{article}
+\usepackage[margin=0.75in]{geometry}
+\usepackage{libertinus-otf}
+\setmonofont{IBMPlexMono}[Extension=.otf,UprightFont=*-Regular, BoldFont=*-Bold,ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic,Scale=MatchLowercase]
+\usepackage[nott]{mpluscode-otf}
+\usepackage{listings}
+\usepackage[table,dvipsnames]{xcolor}
+\usepackage[most]{tcolorbox}
+% piton (LuaLaTeX only) : coloration avec LPeg; les operateurs sans couleur gardent les ligatures (->, <-, |->...)
+\usepackage{piton}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{needspace}
+\usepackage{longtable}
+\usepackage{unicodefonttable}
+\usepackage{graphicx}
+\usepackage{array}
+\newcolumntype{R}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlength{\parindent}{0pt}
+\newfontfamily\mpluscodeoff{MPLUSCodeLIGLatin60}[Scale=MatchLowercase,Contextuals=AlternateOff]
+
+%---------- design
+\definecolor{mmmain}{HTML}{4A5568}   % slate grey
+\definecolor{mmdark}{HTML}{2B2D3A}
+\definecolor{mmsoft}{HTML}{EEF0F3}
+\SetPitonStyle{Operator={},Operator.Word=\bfseries}% no colour on operators : the colour whatsits would split the ligatures
+\PitonOptions{background-color=mmsoft}
+\definecolor{mmaccent}{HTML}{C3CAD6}
+\definecolor{mmgrey}{HTML}{6B7280}
+\arrayrulecolor{mmmain!60}
+\renewcommand\arraystretch{1.25}
+\rowcolors{2}{mmsoft}{white}
+\AddToHook{env/tabular/begin}{\global\rownum=1\relax}% reset the row counter for each table
+\setlist[itemize]{label=\textcolor{mmmain}{\textbullet},itemsep=1pt,topsep=3pt}
+\titleformat{\section}{\Large\bfseries\color{mmdark}}{\color{mmmain}\thesection}{0.6em}{}[\vspace{-0.5ex}{\color{mmmain}\titlerule[1.2pt]}]
+\titleformat{\subsection}{\large\bfseries\color{mmdark}}{\color{mmmain}\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{mmmain}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{2.2ex}{1.4ex}
+\pagestyle{fancy}\fancyhf{}
+\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\color{mmgrey}\mpluscode mpluscode-otf}
+\fancyfoot[R]{\small\color{mmgrey}\mpluscode\thepage}
+\renewcommand{\footrulewidth}{0.4pt}\renewcommand{\footrule}{{\color{mmmain!60}\hrule width\headwidth height\footrulewidth\vskip-\footrulewidth}}
+\newtcolorbox{tipbox}[1][]{enhanced,breakable,colback=mmsoft,colframe=mmmain,boxrule=0pt,leftrule=3pt,arc=0pt,
+  left=8pt,right=8pt,top=5pt,bottom=5pt,fonttitle=\bfseries\color{mmmain},coltitle=mmmain,attach boxed title to top left={yshift=-1mm,xshift=2mm},
+  boxed title style={colback=white,colframe=white,boxrule=0pt,left=2pt,right=2pt,top=0pt,bottom=0pt},#1}
+\newcommand\hd[1]{\textcolor{white}{\bfseries #1}}
+%rendering of a feature : default vs feature; the arguments are verbatim
+\NewDocumentCommand\mprow{vvvvv}{\texttt{#1} & \texttt{#2} & #3 & {\mpluscode #4} & {\mpluscode\addfontfeature{#5}#4} \\}
+
+\newcommand\demotext{For \textsterling 45, almost anything can be found floating in fields.\\
+	!`THE DAZED BROWN FOX QUICKLY GAVE 12345--67890 JUMPS!\\
+	--- ?`But aren't Kafka's Schlo\ss{} and \AE sop's \OE uvres often na\"\i ve vis-\`a-vis the d\ae monic ph\oe nix's official r\^ole in fluffy souffl\'es?
+}
+\newcommand\samplettxt{oO08 iIlL1 g9qCGQ <=> -> !=}
+\newcommand\samplett[1][]{#1\samplettxt}
+\newcommand\samplettit[1][]{#1\textit{\samplettxt}}
+\newcommand\samplettbf[1][]{#1\textbf{\samplettxt}}
+
+\lstdefinestyle{doc}{language={[latex]TeX},basicstyle=\small\ttfamily,commentstyle=\itshape\color{gray},keywordstyle=\color{mmmain},tabsize=4,frame=none,backgroundcolor=\color{mmsoft},xleftmargin=4pt,xrightmargin=4pt,aboveskip=6pt,belowskip=6pt,framexleftmargin=4pt}
+% keep the ligatures in listings : LaTeX (\@noligs) inserts a \kern between < > - , ' in verbatim modes
+\makeatletter\def\verbatim@nolig@list{}\makeatother
+\lstdefinestyle{code}{language=python,columns=flexible,keepspaces=true,basicstyle=\small\mpluscode,commentstyle=\color{gray},keywordstyle=\bfseries\color{mmmain},tabsize=4,frame=none,backgroundcolor=\color{mmsoft},showstringspaces=false}
+\NewDocumentCommand\code{v}{\texttt{#1}}
+
+\begin{document}
+
+\begin{tcolorbox}[enhanced,colback=mmdark,colframe=mmdark,arc=3mm,boxrule=0pt,left=8mm,right=8mm,top=6mm,bottom=5mm]
+{\color{white}\mpluscode\fontsize{28}{32}\selectfont\bfseries mpluscode-otf}\hfill{\color{mmaccent}\mpluscode\large v1.000 (2027/01/02)}\par\medskip
+{\color{mmaccent}\mpluscode\itshape\large M PLUS Code Latin for XeLaTeX \& LuaLaTeX, width 50 or 60\par}\medskip
+{\color{white!85!mmdark}\mpluscode\large -> => != <= >= === ::  <|> \&\& |>\par}
+\end{tcolorbox}
+
+\smallskip
+
+\begin{tcolorbox}[enhanced,colback=white,colframe=mmmain,arc=2mm,boxrule=1pt,title={\mpluscode\bfseries Quick start},fonttitle=\large,coltitle=white,colbacktitle=mmmain,left=6pt,right=6pt]
+\begin{lstlisting}[style=doc,backgroundcolor=\color{white},xleftmargin=0pt,xrightmargin=0pt]
+\usepackage{mpluscode-otf}                         %Regular, width 60, ligatures
+\usepackage[width=50]{mpluscode-otf}               %compact version (width 50)
+\usepackage[weight=Light,stdmw]{mpluscode-otf}     %lighter, standard M W w
+\usepackage[nolig,StylisticSet=1]{mpluscode-otf}   %no ligatures, standard zero
+\end{lstlisting}
+
+\begin{itemize}[noitemsep]
+  \item 7 weights, from Thin to Bold, in 2 widths : 50 (compact) and 60 (default);
+  \item Latin characters only (no kana, no kanji) : about 90~kB per file;
+  \item the italic is a synthetic slant;
+  \item ligatures active by default, switched off with \code{nolig};
+  \item a few features : \texttt{ss01}, \texttt{cv01}, \texttt{cv02}, fractions, ordinals, superscripts;
+  \item the renderings of all the features are in section~\ref{sec:renderings}.
+\end{itemize}
+\end{tcolorbox}
+
+\smallskip
+
+\tableofcontents
+
+\pagebreak
+
+\section{Usages}
+
+With \code{\usepackage{fontspec}} (so with \texttt{XeTeX} or \texttt{LuaLaTeX} compilation), you can use the \texttt{M PLUS Code Latin LIG} fonts (\href{https://github.com/coz-m/MPLUS_FONTS}{\texttt{github.com/\allowbreak coz-m/\allowbreak MPLUS\_FONTS}}), in 7 weights and 2 widths, \texttt{50} and \texttt{60} (OpenType \texttt{.otf}). The version of the package follows the version of the fonts (\texttt{1.000}) :
+
+\begin{lstlisting}[style=doc]
+MPLUSCodeLIGLatin50-<Weight>.otf         MPLUSCodeLIGLatin60-<Weight>.otf
+
+<Weight> : Thin, ExtraLight, Light, Regular, Medium, SemiBold, Bold
+\end{lstlisting}
+
+The fonts have \texttt{calt} ligatures, \textit{on by default}, which can be disabled (\code{Contextuals=AlternateOff}), and the features \texttt{ss01}, \texttt{cv01}, \texttt{cv02}.
+
+\begin{tipbox}[title={No true italic}]
+There is \textit{no italic} in the fonts : the italic is a synthetic slant (\code{AutoFakeSlant=0.2}) set in the \texttt{fontspec} config files.
+\end{tipbox}
+
+\medskip
+
+\begin{tipbox}[title={Latin only}]
+These fonts are the \texttt{M PLUS 1 Code} fonts without the Japanese part : the 718 characters (French is fully covered) are the Latin ones of \texttt{M PLUS 1 Code}, but there are no kana and no kanji. In width 50, the outlines are exactly the same as those of \texttt{M PLUS 1 Code}; in width 60, the outlines are different (adapted to the wider advance). For Japanese, use the package \texttt{mplus1code-otf}.
+\end{tipbox}
+
+\section{The default settings}
+
+The \texttt{fontspec} config for the Regular version (bold = Bold) :
+
+\begin{lstlisting}[style=doc]
+\defaultfontfeatures[MPLUSCodeLIGLatin60]
+    {Extension=.otf,
+    UprightFont=MPLUSCodeLIGLatin60-Regular,
+    BoldFont=MPLUSCodeLIGLatin60-Bold,
+    AutoFakeSlant=0.2}
+\end{lstlisting}
+
+For the other weights, there is one file per weight (\texttt{-Thin}, \texttt{-ExtraLight}, \texttt{-Light}, \texttt{-Medium}, \texttt{-SemiBold}, \texttt{-Bold}), with the bold mapped three weights further (limited to Bold) :
+
+\needspace{9\baselineskip}
+\medskip
+
+\begin{tabular}{R{6cm}R{4cm}}
+	\rowcolor{mmmain}\hd{Weight} & \hd{Bold} \\
+	Thin & Regular \\
+	ExtraLight & Medium \\
+	Light & SemiBold \\
+	Regular, Medium, SemiBold, Bold & Bold \\
+\end{tabular}
+
+\medskip
+
+There are 14 config files : \texttt{MPLUSCodeLIGLatin50} and \texttt{MPLUSCodeLIGLatin60} (Regular), then \texttt{-Thin}, \texttt{-ExtraLight}, \texttt{-Light}, \texttt{-Medium}, \texttt{-SemiBold}, \texttt{-Bold} for each width.
+
+\subsection{With config files}
+
+\begin{lstlisting}[style=doc]
+\usepackage{fontspec}
+\setmonofont{MPLUSCodeLIGLatin60}[options]                  %Regular, width 60, ligatures
+\setmonofont{MPLUSCodeLIGLatin50}[options]                  %Regular, width 50
+\setmonofont{MPLUSCodeLIGLatin60}[Contextuals=AlternateOff] %without ligatures
+\setmonofont{MPLUSCodeLIGLatin60-Light}[options]            %other weight
+\end{lstlisting}
+
+\subsection{With the package loading}
+
+With \code{\usepackage[options]{mpluscode-otf}}, \texttt{fontspec} is loaded and the \textit{default monospace font} is set with \code{\setmonofont} (so \code{\texttt}, \code{\ttfamily} and \texttt{verbatim} use it). These families are also defined :
+
+\begin{lstlisting}[style=doc]
+\mpluscode       \mpluscodethin       \mpluscodeextralight
+\mpluscodelight  \mpluscodemedium     \mpluscodesemibold
+\mpluscodebold                                  %width chosen by the option width
+
+\mpluscodefifty  \mpluscodefiftythin  \mpluscodefiftyextralight ...  %always width 50
+\mpluscodesixty  \mpluscodesixtythin  \mpluscodesixtyextralight ...  %always width 60
+\end{lstlisting}
+
+\medskip
+
+\begin{tabular}{R{4.6cm}R{11.2cm}}
+	\rowcolor{mmmain}\hd{Option} & \hd{Effect} \\
+	\code{weight=...}            & weight of the default monospace font : \texttt{Thin}, \texttt{ExtraLight}, \texttt{Light}, \texttt{Regular} (default), \texttt{Medium}, \texttt{SemiBold}, \texttt{Bold} \\
+	\code{width=...}             & width of the default monospace font : \texttt{50} (compact) or \texttt{60} (default) \\
+	\code{nolig}                 & disables the ligatures (adds \code{Contextuals=AlternateOff}); alias : \code{noligatures} \\
+	\code{stdmw}                 & standard \texttt{M}, \texttt{W}, \texttt{w} (adds \code{CharacterVariant=2}) \\
+	\code{nott}                  & does \textit{not} set the default monospace font : only the \texttt{fontspec} files and the font families \\
+	\code{scale=...}             & scale of the font (default \texttt{MatchLowercase}) \\
+	\code{StylisticSet}, \code{CharacterVariant}, \code{RawFeature} & other \texttt{fontspec} features, added to the fonts \\
+\end{tabular}
+
+\medskip
+
+The options apply to the default monospace font \textit{and} to the families (for example, \code{nolig} disables the ligatures of \code{\mpluscode}). The option \code{width} chooses the width of \code{\mpluscode} and of the families without width in their name.
+
+\begin{lstlisting}[style=doc]
+\usepackage{mpluscode-otf}                      %mono = Regular, ligatures
+\usepackage[nolig,weight=Light]{mpluscode-otf}  %mono = Light, no ligatures
+\usepackage[width=50]{mpluscode-otf}            %mono = Regular, width 50
+\usepackage[nott]{mpluscode-otf}                %only fontspec + families
+\end{lstlisting}
+
+\begin{tipbox}[title={Combining features}]
+Several features can be loaded at once, either with a list (\code{CharacterVariant={1,2}}) or by repeating the key (\code{CharacterVariant=1,CharacterVariant=2}) : \code{StylisticSet}, \code{CharacterVariant} and \code{RawFeature} are all cumulative.
+\end{tipbox}
+
+\subsection{Widths 50 and 60}
+
+The advance of every character is $0{,}50$~em (width 50) or $0{,}60$~em (width 60). The same text takes 20\,\% more room with the width 60, which is airier and closer to the usual monospace fonts, whereas the width 50 is compact (it is also the width of \texttt{M PLUS 1 Code}).
+
+\medskip
+
+\begin{tabular}{R{2.4cm}R{13.4cm}}
+	\rowcolor{mmmain}\hd{Width} & \hd{Rendering (the same ruler of 40 characters)} \\
+	\code{50} & {\small\mpluscodefifty 0123456789012345678901234567890123456789} \\
+	\code{60} & {\small\mpluscodesixty 0123456789012345678901234567890123456789} \\
+	\code{50} & {\small\mpluscodefifty def f(x) : return x**2 -> !=} \\
+	\code{60} & {\small\mpluscodesixty def f(x) : return x**2 -> !=} \\
+\end{tabular}
+
+\subsection{OpenType features}\label{sec:renderings}
+
+The fonts have ligatures (\texttt{calt}, on by default) and a few other features. Each row shows the same text without (\textit{Default}) and with the feature.
+
+\begin{longtable}{p{4.9cm}p{1.1cm}p{3.1cm}p{3.1cm}p{3.1cm}}
+\rowcolor{mmmain}\hd{Option} & \hd{Tag} & \hd{Changes} & \hd{Default} & \hd{With feature} \\
+\endhead
+\mprow¤Contextuals=AlternateOff¤¤-calt¤¤ligatures off¤¤-> != == <=¤¤Contextuals=AlternateOff¤
+\mprow¤StylisticSet=1¤¤ss01¤¤zero, standard form¤¤0 O 0123¤¤StylisticSet=1¤
+\mprow¤CharacterVariant=1¤¤cv01¤¤zero, dotted form¤¤0 O 0123¤¤CharacterVariant=1¤
+\mprow¤CharacterVariant=2¤¤cv02¤¤M W w, standard forms¤¤M W w MW¤¤CharacterVariant=2¤
+\mprow¤Fractions=On¤¤frac¤¤fractions¤¤1/2 3/4 1/3 5/8¤¤Fractions=On¤
+\mprow¤VerticalPosition=Ordinal¤¤ordn¤¤ordinals¤¤1a 2o 1o 2a¤¤VerticalPosition=Ordinal¤
+\mprow¤VerticalPosition=Superior¤¤sups¤¤superscripts¤¤x2 10th 0123¤¤VerticalPosition=Superior¤
+\hline
+\end{longtable}
+
+\begin{tipbox}[title={Notes}]
+\texttt{stdmw} is the package option for \texttt{cv02}. The features are the same in the two widths and in \texttt{M PLUS 1 Code}. The features \texttt{pnum} and \texttt{tnum} are also present, but they change nothing visible in a monospaced font; \texttt{frac} only builds some fractions (\texttt{1/2}, \texttt{3/4}).
+\end{tipbox}
+
+\section{Font Samples}
+
+\subsection{Thin (bold : Regular)}
+
+{\mpluscodethin\small\raggedright\demotext\par\smallskip
+\textit{\demotext}\par\smallskip
+\textbf{\demotext}\par}
+
+\subsection{ExtraLight (bold : Medium)}
+
+{\mpluscodeextralight\small\raggedright\demotext\par\smallskip
+\textit{\demotext}\par\smallskip
+\textbf{\demotext}\par}
+
+\subsection{Light (bold : SemiBold)}
+
+{\mpluscodelight\small\raggedright\demotext\par\smallskip
+\textit{\demotext}\par\smallskip
+\textbf{\demotext}\par}
+
+\subsection{Regular (bold : Bold)}
+
+{\mpluscode\small\raggedright\demotext\par\smallskip
+\textit{\demotext}\par\smallskip
+\textbf{\demotext}\par}
+
+\subsection{Medium (bold : Bold)}
+
+{\mpluscodemedium\small\raggedright\demotext\par\smallskip
+\textit{\demotext}\par\smallskip
+\textbf{\demotext}\par}
+
+\subsection{SemiBold (bold : Bold)}
+
+{\mpluscodesemibold\small\raggedright\demotext\par\smallskip
+\textit{\demotext}\par\smallskip
+\textbf{\demotext}\par}
+
+\subsection{Bold (bold : Bold)}
+
+{\mpluscodebold\small\raggedright\demotext\par\smallskip
+\textit{\demotext}\par\smallskip
+\textbf{\demotext}\par}
+
+\section{Algorithm samples : with and without ligatures}
+
+The same code, with the ligatures (default, left) and without (\code{Contextuals=AlternateOff}, right). The samples are \textit{not} real programs : the code is written (\textit{with a little cheating}) to show as many ligatures as possible.
+
+\subsection{Simple code samples}
+
+\noindent{\begin{tabular}{llll}
+    \rowcolor{mmmain}\hd{Weight} & \hd{Normal} & \hd{Italic (fake)} & \hd{Bold} \\
+    Thin & \samplett[\mpluscodethin] & \samplettit[\mpluscodethin] & \samplettbf[\mpluscodethin] \\ \hline
+    ExtraLight & \samplett[\mpluscodeextralight] & \samplettit[\mpluscodeextralight] & \samplettbf[\mpluscodeextralight] \\ \hline
+    Light & \samplett[\mpluscodelight] & \samplettit[\mpluscodelight] & \samplettbf[\mpluscodelight] \\ \hline
+    Regular & \samplett[\mpluscode] & \samplettit[\mpluscode] & \samplettbf[\mpluscode] \\ \hline
+    Medium & \samplett[\mpluscodemedium] & \samplettit[\mpluscodemedium] & \samplettbf[\mpluscodemedium] \\ \hline
+    SemiBold & \samplett[\mpluscodesemibold] & \samplettit[\mpluscodesemibold] & \samplettbf[\mpluscodesemibold] \\ \hline
+    Bold & \samplett[\mpluscodebold] & \samplettit[\mpluscodebold] & \samplettbf[\mpluscodebold] \\ \hline
+\end{tabular}}
+
+\Needspace{14\baselineskip}
+\subsection{Python (the classic)}
+
+\noindent\begin{minipage}[t]{0.49\textwidth}
+\textbf{With ligatures (default)}
+
+\begin{Piton}[language=python,font-command=\small\mpluscode]
+def Fibonacci(n) :
+  # Check the input
+  if n < 0 :
+    print("Incorrect input")
+  elif n == 0 or n != 1 :
+    return 0
+  elif n >= 1 and n <= 2 :
+    return 1
+  else :
+    return Fibonacci(n-1) + Fibonacci(n-2)
+\end{Piton}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\textbf{Without ligatures}
+
+\begin{Piton}[language=python,font-command=\small\mpluscodeoff]
+def Fibonacci(n) :
+  # Check the input
+  if n < 0 :
+    print("Incorrect input")
+  elif n == 0 or n != 1 :
+    return 0
+  elif n >= 1 and n <= 2 :
+    return 1
+  else :
+    return Fibonacci(n-1) + Fibonacci(n-2)
+\end{Piton}
+\end{minipage}
+
+\medskip
+
+\Needspace{14\baselineskip}
+\subsection{Functional style (Haskell-like, with a little cheating)}
+
+\noindent\begin{minipage}[t]{0.49\textwidth}
+\textbf{With ligatures (default)}
+
+\begin{Piton}[language=minimal,font-command=\small\mpluscode]
+-- pipeline of transformations
+pipeline :: [Int] -> Maybe Int
+pipeline xs = xs
+  |> filter (>= 0)
+  |> map (<< 1)
+  |> foldr (+) 0 <$> Just
+  >>= check <|> fallback
+
+check n | n /= 0 && n <= 100 = Just n
+        | otherwise          = Nothing
+\end{Piton}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\textbf{Without ligatures}
+
+\begin{Piton}[language=minimal,font-command=\small\mpluscodeoff]
+-- pipeline of transformations
+pipeline :: [Int] -> Maybe Int
+pipeline xs = xs
+  |> filter (>= 0)
+  |> map (<< 1)
+  |> foldr (+) 0 <$> Just
+  >>= check <|> fallback
+
+check n | n /= 0 && n <= 100 = Just n
+        | otherwise          = Nothing
+\end{Piton}
+\end{minipage}
+
+\medskip
+
+\Needspace{14\baselineskip}
+\subsection{JavaScript (arrows, comparisons, operators)}
+
+\noindent\begin{minipage}[t]{0.49\textwidth}
+\textbf{With ligatures (default)}
+
+\begin{Piton}[language=minimal,font-command=\small\mpluscode]
+// arrow functions
+const same = (a, b) => a === b;
+const diff = (a, b) => a !== b || a != b;
+
+/* optional chaining */
+const n = user?.name ?? "anonymous";
+
+i++; i += 2; j <<= 1; k >>>= 1;
+if (i >= 10 && j <= 5) { i = i ** 2; }
+const v = <div className="x" />;
+\end{Piton}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\textbf{Without ligatures}
+
+\begin{Piton}[language=minimal,font-command=\small\mpluscodeoff]
+// arrow functions
+const same = (a, b) => a === b;
+const diff = (a, b) => a !== b || a != b;
+
+/* optional chaining */
+const n = user?.name ?? "anonymous";
+
+i++; i += 2; j <<= 1; k >>>= 1;
+if (i >= 10 && j <= 5) { i = i ** 2; }
+const v = <div className="x" />;
+\end{Piton}
+\end{minipage}
+
+\medskip
+
+\Needspace{13\baselineskip}
+\subsection{Shell and C (preprocessor, pointers, redirections)}
+
+\noindent\begin{minipage}[t]{0.49\textwidth}
+\textbf{With ligatures (default)}
+
+\begin{Piton}[language=minimal,font-command=\small\mpluscode]
+#!/bin/bash
+## build and test
+make && make test || exit 1
+cat in.txt >> out.txt 2>&1
+echo "${HOME}" $(pwd);;
+
+/* a linked list */
+for (;;) { i--; i++; p->next = q; }
+if (a != b && c == d || e >= f)
+\end{Piton}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\textbf{Without ligatures}
+
+\begin{Piton}[language=minimal,font-command=\small\mpluscodeoff]
+#!/bin/bash
+## build and test
+make && make test || exit 1
+cat in.txt >> out.txt 2>&1
+echo "${HOME}" $(pwd);;
+
+/* a linked list */
+for (;;) { i--; i++; p->next = q; }
+if (a != b && c == d || e >= f)
+\end{Piton}
+\end{minipage}
+
+\medskip
+
+\Needspace{13\baselineskip}
+\subsection{The arrow and operator zoo (pure cheating)}
+
+\noindent\begin{minipage}[t]{0.49\textwidth}
+\textbf{With ligatures (default)}
+
+\begin{Piton}[language=minimal,font-command=\small\mpluscode]
+for j in 0..=n { x -> y }
+A -> B --> C ---> D ~> E ~~> F
+A => B ==> C ===> D |-> E |=> F
+A <- B <-- C <--- D <~ E <~~ F
+A <-> B <--> C <==> D <=> E
+
+X |> f |> g <|> h <$> j <*> k
+0 <= n <= 9    x != y    x !== y
+a :: b ::: c   x := 1   ;; .. ...
+<!-- note -->  </>  />  {| |}  [| |]
+\end{Piton}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\textbf{Without ligatures}
+
+\begin{Piton}[language=minimal,font-command=\small\mpluscodeoff]
+for j in 0..=n { x -> y }
+A -> B --> C ---> D ~> E ~~> F
+A => B ==> C ===> D |-> E |=> F
+A <- B <-- C <--- D <~ E <~~ F
+A <-> B <--> C <==> D <=> E
+
+X |> f |> g <|> h <$> j <*> k
+0 <= n <= 9    x != y    x !== y
+a :: b ::: c   x := 1   ;; .. ...
+<!-- note -->  </>  />  {| |}  [| |]
+\end{Piton}
+\end{minipage}
+
+\pagebreak
+
+\subsection{Some ligatured symbols}
+
+Some ligatured symbols (default \textit{vs} \texttt{nolig}) :
+
+\medskip
+
+\noindent\begin{tabular}{lcclcc}
+	\rowcolor{mmmain}\hd{Typed} & \hd{With} & \hd{Without} & \hd{Typed} & \hd{With} & \hd{Without} \\
+	\texttt{->} & {\mpluscode ->} & {\mpluscodeoff ->} & \texttt{<*>} & {\mpluscode <*>} & {\mpluscodeoff <*>} \\
+	\texttt{-->} & {\mpluscode -->} & {\mpluscodeoff -->} & \texttt{\&\&} & {\mpluscode \&\&} & {\mpluscodeoff \&\&} \\
+	\texttt{=>} & {\mpluscode =>} & {\mpluscodeoff =>} & \texttt{||} & {\mpluscode ||} & {\mpluscodeoff ||} \\
+	\texttt{==>} & {\mpluscode ==>} & {\mpluscodeoff ==>} & \texttt{::} & {\mpluscode ::} & {\mpluscodeoff ::} \\
+	\texttt{<-} & {\mpluscode <-} & {\mpluscodeoff <-} & \texttt{:=} & {\mpluscode :=} & {\mpluscodeoff :=} \\
+	\texttt{<--} & {\mpluscode <--} & {\mpluscodeoff <--} & \texttt{..} & {\mpluscode ..} & {\mpluscodeoff ..} \\
+	\texttt{<->} & {\mpluscode <->} & {\mpluscodeoff <->} & \texttt{...} & {\mpluscode ...} & {\mpluscodeoff ...} \\
+	\texttt{<=>} & {\mpluscode <=>} & {\mpluscodeoff <=>} & \texttt{..<} & {\mpluscode ..<} & {\mpluscodeoff ..<} \\
+	\texttt{<==>} & {\mpluscode <==>} & {\mpluscodeoff <==>} & \texttt{++} & {\mpluscode ++} & {\mpluscodeoff ++} \\
+	\texttt{==} & {\mpluscode ==} & {\mpluscodeoff ==} & \texttt{--} & {\mpluscode --} & {\mpluscodeoff --} \\
+	\texttt{===} & {\mpluscode ===} & {\mpluscodeoff ===} & \texttt{**} & {\mpluscode **} & {\mpluscodeoff **} \\
+	\texttt{!=} & {\mpluscode !=} & {\mpluscodeoff !=} & \texttt{//} & {\mpluscode //} & {\mpluscodeoff //} \\
+	\texttt{!==} & {\mpluscode !==} & {\mpluscodeoff !==} & \texttt{/*} & {\mpluscode /*} & {\mpluscodeoff /*} \\
+	\texttt{<=} & {\mpluscode <=} & {\mpluscodeoff <=} & \texttt{*/} & {\mpluscode */} & {\mpluscodeoff */} \\
+	\texttt{>=} & {\mpluscode >=} & {\mpluscodeoff >=} & \texttt{\#!} & {\mpluscode \#!} & {\mpluscodeoff \#!} \\
+	\texttt{<>} & {\mpluscode <>} & {\mpluscodeoff <>} & \texttt{\#\#} & {\mpluscode \#\#} & {\mpluscodeoff \#\#} \\
+	\texttt{>>} & {\mpluscode >>} & {\mpluscodeoff >>} & \texttt{<!--} & {\mpluscode <!--} & {\mpluscodeoff <!--} \\
+	\texttt{<<} & {\mpluscode <<} & {\mpluscodeoff <<} & \texttt{</>} & {\mpluscode </>} & {\mpluscodeoff </>} \\
+	\texttt{>>=} & {\mpluscode >>=} & {\mpluscodeoff >>=} & \texttt{/>} & {\mpluscode />} & {\mpluscodeoff />} \\
+	\texttt{<<=} & {\mpluscode <<=} & {\mpluscodeoff <<=} & \texttt{|-} & {\mpluscode |-} & {\mpluscodeoff |-} \\
+	\texttt{|>} & {\mpluscode |>} & {\mpluscodeoff |>} & \texttt{-|} & {\mpluscode -|} & {\mpluscodeoff -|} \\
+	\texttt{<|} & {\mpluscode <|} & {\mpluscodeoff <|} & \texttt{\textasciitilde{}>} & {\mpluscode \textasciitilde{}>} & {\mpluscodeoff \textasciitilde{}>} \\
+	\texttt{<|>} & {\mpluscode <|>} & {\mpluscodeoff <|>} & \texttt{\textasciitilde{}=} & {\mpluscode \textasciitilde{}=} & {\mpluscodeoff \textasciitilde{}=} \\
+	\texttt{<\$>} & {\mpluscode <\$>} & {\mpluscodeoff <\$>} & \texttt{=\textasciitilde{}} & {\mpluscode =\textasciitilde{}} & {\mpluscodeoff =\textasciitilde{}} \\
+	\hline
+\end{tabular}
+
+\clearpage
+
+\section{Ligatures \&\ Glyph table}
+
+\subsection{Ligatures}
+
+The ligatures (\texttt{calt}) of the fonts, by programming language (charts from the repository of the fonts) : \texttt{LIG} is the rendering with the ligature, \texttt{NO} the rendering without (with the option \code{nolig}).
+
+\medskip
+
+\begin{center}
+\fbox{\includegraphics[width=\linewidth,height=0.42\textheight,trim=1.5bp 1.5bp 1.5bp 1.5bp,clip,keepaspectratio]{ligature-list-01.pdf}}
+
+\medskip
+
+\fbox{\includegraphics[width=\linewidth,height=0.42\textheight,trim=1.5bp 1.5bp 1.5bp 1.5bp,clip,keepaspectratio]{ligature-list-02.pdf}}
+\end{center}
+
+\clearpage
+
+\subsection{Glyph table}
+
+All the characters of the fonts (718), with the \texttt{unicodefonttable} package (\texttt{XeLaTeX} or \texttt{LuaLaTeX}) : the table is split on several pages by \texttt{longtable}. The characters are the same in the 14 files.
+
+\begin{lstlisting}[style=doc]
+\usepackage{unicodefonttable}
+\fonttablesetup{display-block=none}
+\displayfonttable{MPLUSCodeLIGLatin60-Regular.otf}
+\end{lstlisting}
+
+{\fonttablesetup{display-block=none}\displayfonttable{MPLUSCodeLIGLatin60-Regular.otf}}
+
+\section{History}
+
+\begin{verbatim}
+v1.000 Initial version (M PLUS Code Latin LIG fonts v1.000, widths 50 and 60,
+       derived from the package mplus1code-otf)
+\end{verbatim}
+
+\medskip
+
+\end{document}

@@ -1,0 +1,6 @@
+\defaultfontfeatures[MPLUSCodeLIGLatin60-Light]
+   {Extension=.otf,
+    UprightFont=MPLUSCodeLIGLatin60-Light,
+    BoldFont=MPLUSCodeLIGLatin60-SemiBold,
+    AutoFakeSlant=0.2
+}

@@ -1,0 +1,105 @@
+% mpluscode-otf.sty
+% C. Pierquet 2026-2027
+% M PLUS Code Latin (LIG) typeface (https://github.com/coz-m/MPLUS_FONTS)
+% is available under the SIL Open Font License 1.1 license.
+% This file is distributed under the terms of the LaTeX Project Public
+% License from CTAN archives in directory  macros/latex/base/lppl.txt.
+% Either version 1.3 or, at your option, any later version.
+
+\ProvidesPackage{mpluscode-otf}[2027/01/02 v1.000 Supports M PLUS Code Latin LIG fonts for lualatex and xelatex (v1.000)]
+
+\RequirePackage{iftex}
+\RequireTUTeX
+\RequirePackage{fontspec}
+
+\makeatletter
+\def\MPLUSC@weight{Regular}
+\def\MPLUSC@width{60}
+\def\MPLUSC@scale{MatchLowercase}
+\def\MPLUSC@feat{}
+\newif\ifMPLUSC@nott
+\newif\ifMPLUSC@nolig
+\newif\ifMPLUSC@stdmw
+
+\newcommand*{\MPLUSC@addfeat}[2]{\g@addto@macro\MPLUSC@feat{,#1={#2}}}
+
+\DeclareKeys
+{
+  weight.code           = \def\MPLUSC@weight{#1}            ,% Thin, ExtraLight, Light, Regular, Medium, SemiBold, Bold
+  width.code            = \def\MPLUSC@width{#1}             ,% 50 (compact) or 60 (default)
+  scale.code            = \def\MPLUSC@scale{#1}             ,%
+  nott.if               = MPLUSC@nott                       ,% only fontspec + fontfamilies, no default monofont
+  nolig.if              = MPLUSC@nolig                      ,% disable the ligatures (calt)
+  noligatures.if        = MPLUSC@nolig                      ,% alias of nolig
+  stdmw.if              = MPLUSC@stdmw                      ,% standard M, W, w (cv02)
+  StylisticSet.code     = \MPLUSC@addfeat{StylisticSet}{#1}     ,%
+  CharacterVariant.code = \MPLUSC@addfeat{CharacterVariant}{#1} ,%
+  RawFeature.code       = \MPLUSC@addfeat{RawFeature}{#1}
+}
+\ProcessKeyOptions
+
+%====check of the width
+\def\MPLUSC@wa{50}\def\MPLUSC@wb{60}
+\ifx\MPLUSC@width\MPLUSC@wa\else
+  \ifx\MPLUSC@width\MPLUSC@wb\else
+    \PackageError{mpluscode-otf}{Unknown width '\MPLUSC@width'}{The option width must be 50 or 60.}%
+    \def\MPLUSC@width{60}%
+  \fi
+\fi
+
+\ifMPLUSC@nolig \g@addto@macro\MPLUSC@feat{,Contextuals=AlternateOff}\fi
+\ifMPLUSC@stdmw \g@addto@macro\MPLUSC@feat{,CharacterVariant={2}}\fi
+
+% the features are passed to each font (the global \defaultfontfeatures of the user are left untouched)
+\edef\MPLUSC@all{HyphenChar=None,Scale=\MPLUSC@scale\MPLUSC@feat}
+
+%====default monofont (weight = Regular uses MPLUSCodeLIGLatinXX.fontspec)
+\ifMPLUSC@nott
+\else
+  \def\MPLUSC@regular{Regular}
+  \ifx\MPLUSC@weight\MPLUSC@regular
+    \edef\MPLUSC@name{MPLUSCodeLIGLatin\MPLUSC@width}%
+  \else
+    \edef\MPLUSC@name{MPLUSCodeLIGLatin\MPLUSC@width-\MPLUSC@weight}%
+  \fi
+  \edef\MPLUSC@file{MPLUSCodeLIGLatin\MPLUSC@width-\MPLUSC@weight.otf}%
+  \expandafter\IfFontExistsTF\expandafter{\MPLUSC@file}{%
+    \edef\MPLUSC@cmd{\noexpand\setmonofont{\MPLUSC@name}[\MPLUSC@all]}\MPLUSC@cmd
+  }{%
+    \PackageWarning{mpluscode-otf}{Font file '\MPLUSC@file' not found (check the weight and the width)}%
+  }%
+\fi
+
+%====fontfamilies (ligatures on by default, off with nolig)
+% \MPLUSC@fam{<macro>}{<width>}{<weight suffix, with the dash>}
+\newcommand*{\MPLUSC@fam}[3]{%
+  \edef\MPLUSC@cmd{\noexpand\newfontfamily\noexpand#1{MPLUSCodeLIGLatin#2#3}[\MPLUSC@all]}%
+  \MPLUSC@cmd
+}
+% width chosen with the option width
+\MPLUSC@fam\mpluscode{\MPLUSC@width}{}
+\MPLUSC@fam\mpluscodethin{\MPLUSC@width}{-Thin}
+\MPLUSC@fam\mpluscodeextralight{\MPLUSC@width}{-ExtraLight}
+\MPLUSC@fam\mpluscodelight{\MPLUSC@width}{-Light}
+\MPLUSC@fam\mpluscodemedium{\MPLUSC@width}{-Medium}
+\MPLUSC@fam\mpluscodesemibold{\MPLUSC@width}{-SemiBold}
+\MPLUSC@fam\mpluscodebold{\MPLUSC@width}{-Bold}
+% width 50 (always)
+\MPLUSC@fam\mpluscodefifty{50}{}
+\MPLUSC@fam\mpluscodefiftythin{50}{-Thin}
+\MPLUSC@fam\mpluscodefiftyextralight{50}{-ExtraLight}
+\MPLUSC@fam\mpluscodefiftylight{50}{-Light}
+\MPLUSC@fam\mpluscodefiftymedium{50}{-Medium}
+\MPLUSC@fam\mpluscodefiftysemibold{50}{-SemiBold}
+\MPLUSC@fam\mpluscodefiftybold{50}{-Bold}
+% width 60 (always)
+\MPLUSC@fam\mpluscodesixty{60}{}
+\MPLUSC@fam\mpluscodesixtythin{60}{-Thin}
+\MPLUSC@fam\mpluscodesixtyextralight{60}{-ExtraLight}
+\MPLUSC@fam\mpluscodesixtylight{60}{-Light}
+\MPLUSC@fam\mpluscodesixtymedium{60}{-Medium}
+\MPLUSC@fam\mpluscodesixtysemibold{60}{-SemiBold}
+\MPLUSC@fam\mpluscodesixtybold{60}{-Bold}
+\makeatother
+
+\endinput
